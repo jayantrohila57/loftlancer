@@ -5,6 +5,7 @@ import Shell from "@packages/ui/components/shell"
 import { Spinner } from "@packages/ui/components/spinner"
 import { useTranslations } from "next-intl"
 import { useOrgAppPaths } from "../org.app-paths.client"
+import { OrgInvitationVerifyEmailPrompt } from "./org.invitation-verify-email-prompt.client"
 import { InvitationAcceptDialog } from "./org.invitations-accept.client"
 import type { InvitationOptions } from "./org.invitations-context.client"
 import {
@@ -30,6 +31,7 @@ function InvitationContent() {
     joinedNeedsRecovery,
     retryJoinedOrganization,
     busy,
+    verifyRequired,
   } = useInvitations()
   return (
     <Shell.Section
@@ -51,6 +53,7 @@ function InvitationContent() {
               <span>{t("loading")}</span>
             </div>
           ) : null}
+          {verifyRequired ? <OrgInvitationVerifyEmailPrompt /> : null}
           {error || (paginated && pages.isError && !pages.data) ? (
             <div role="alert" className="space-y-2 text-sm text-destructive">
               <p>{error || t("invitationsLoadError")}</p>

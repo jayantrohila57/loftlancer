@@ -32,9 +32,22 @@ export const dataExportRequestResultSchema = z
   .object({
     requestId: z.string().min(1),
     submittedAt: z.string().min(1),
+    downloadUrl: z.string().url().optional(),
+    expiresAt: z.string().min(1).optional(),
   })
   .strict()
 
 export const dataExportRequestResponseSchema = serviceResponseSchema(
   dataExportRequestResultSchema
+)
+
+export const privacyLegalAcceptanceSchema = z
+  .object({
+    termsVersion: z.string().min(1),
+    acceptedAt: z.string().min(1),
+  })
+  .strict()
+
+export const privacyLegalAcceptanceResponseSchema = serviceResponseSchema(
+  privacyLegalAcceptanceSchema.nullable()
 )

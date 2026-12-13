@@ -1,6 +1,7 @@
 import "@packages/t3-env/server"
 import { createI18nNextPluginForApp } from "@features/i18n/plugin"
 import {
+  createBaselineSecurityHeaders,
   createSentryBuildOptions,
   readMonorepoAppVersion,
 } from "@packages/sentry/next-config"
@@ -16,6 +17,33 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: createBaselineSecurityHeaders(),
+      },
+    ]
+  },
+  async redirects() {
+    return [
+      {
+        source: "/:lang/product/website-builder",
+        destination: "/:lang/product/planning-workspace",
+        permanent: true,
+      },
+      {
+        source: "/:lang/product/cloud-platform",
+        destination: "/:lang/product/client-validation",
+        permanent: true,
+      },
+      {
+        source: "/:lang/product/analytics",
+        destination: "/:lang/product/scope-insights",
+        permanent: true,
+      },
+    ]
+  },
   transpilePackages: [
     "@packages/better-auth",
     "@packages/billing",
@@ -32,6 +60,8 @@ const nextConfig: NextConfig = {
     "@features/i18n",
     "@modules/shell",
     "@modules/auth",
+    "@packages/resend",
+    "@packages/brand",
   ],
 }
 

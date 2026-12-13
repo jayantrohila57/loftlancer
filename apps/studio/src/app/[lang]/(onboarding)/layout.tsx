@@ -2,6 +2,8 @@ import Shell from "@packages/ui/components/shell"
 import type { ReactNode } from "react"
 import { StudioOnboardingHeader } from "@/shared/shell/studio-onboarding-header"
 
+export const instant = false
+
 export default function OnboardingLayout({
   children,
 }: {

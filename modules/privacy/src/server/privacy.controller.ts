@@ -8,10 +8,12 @@ import {
   dataExportRequestResponseSchema,
   privacyConsentsResponseSchema,
   privacyConsentsUpdateSchema,
+  privacyLegalAcceptanceResponseSchema,
 } from "../utils/validation/privacy.schema"
 import {
   privacyConsentsService,
   privacyDataExportService,
+  privacyLegalAcceptanceService,
 } from "./services/privacy.service"
 
 export const privacyRouter = {
@@ -57,6 +59,16 @@ export const privacyRouter = {
         )
       ),
   },
+  legalAcceptance: {
+    get: protectedProcedure
+      .route(privacyRoutes.legalAcceptance.get)
+      .output(privacyLegalAcceptanceResponseSchema)
+      .handler(async ({ context }) =>
+        privacyLegalAcceptanceResponseSchema.parse(
+          await privacyLegalAcceptanceService.get(context.auth.user.id)
+        )
+      ),
+  },
   dataExport: {
     request: protectedProcedure
       .route(privacyRoutes.dataExport.request)
@@ -66,6 +78,7 @@ export const privacyRouter = {
         dataExportRequestResponseSchema.parse(
           await privacyDataExportService.request(
             context.auth.user.id,
+            context.auth.user.email,
             input.payload
           )
         )

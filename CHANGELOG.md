@@ -33,6 +33,14 @@ to write entries.
 - Studio onboarding plan and teammate steps now use the shared step layout.
 - Studio onboarding's organization step now has a shared header, page tabs, and progress-aware footer.
 - Studio onboarding now shows the proposed steps in an aside.
+- Auth account support tickets (create and view in Help & support) with email to support.
+- Auth account help overview links to the public help center and contact page on the marketing site.
+- Public legal pages (Terms, Privacy, Cookie Policy) on the marketing site with localized copy (`en-us`, `en-in`, `es-es`).
+- Sign-in legal notice and recording of terms acceptance for new accounts.
+- Cookie consent banner on web, auth, and studio; analytics loads only after consent.
+- Email verification on sign-up, a verify-email landing page, and **Resend verification** on the profile screen; organization invitations require a verified email before accept, with a clear prompt to verify.
+- Change email from profile (confirmation to your current address, then verification at the new address).
+- Sign-up and magic link reject disposable email domains; OAuth sign-in explains when an email is already registered with another provider and should be linked from Connected accounts.
 - Studio now includes the full Auth organization, billing, subscription, AI usage, storage, and resource activity screens, including AI model usage, usage history, limits and alerts, storage files, storage activity, and trash.
 - Studio organization home: a short onboarding flow when you have no organization, an organization switcher, and org-scoped pages for members, invitations, roles, ownership, billing, usage, and activity.
 - Marketing pricing page with Starter, Pro, Studio, and Enterprise tiers (placeholder prices), a comparison table and FAQ, a sign-in gate before Pro checkout, and success, cancel, and failure pages after subscription purchase.

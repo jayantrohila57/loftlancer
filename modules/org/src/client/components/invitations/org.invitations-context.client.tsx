@@ -10,6 +10,7 @@ import {
   useEffect,
   useState,
 } from "react"
+import { isOrgInvitationEmailVerificationError } from "../../../utils/org.invitation-email-verification"
 import { isInvitationAcceptable } from "../../../utils/validation/org.invitation-role"
 import type { InvitationCounts } from "./org.invitations-pagination.client"
 import { useInvitationPages } from "./org.invitations-pagination.client"
@@ -89,6 +90,7 @@ function useInvitationState({
   } | null>(null)
   const [declineTarget, setDeclineTarget] = useState<Invitation | null>(null)
   const [acceptTarget, setAcceptTarget] = useState<Invitation | null>(null)
+  const [verifyRequired, setVerifyRequired] = useState(false)
   const load = useCallback(async () => {
     if (paginated) {
       const result = await pages.refetch()
@@ -136,17 +138,20 @@ function useInvitationState({
     let joined = false
     let acceptedData: unknown
     try {
+      const result = accept
+        ? await authClient.organization.acceptInvitation({ invitationId: id })
+        : await authClient.organization.rejectInvitation({ invitationId: id })
+      if (result.error) {
+        if (accept && isOrgInvitationEmailVerificationError(result.error)) {
+          setVerifyRequired(true)
+          setError(null)
+          return false
+        }
+        throw new Error(result.error.message || t("invitationActionError"))
+      }
+      setVerifyRequired(false)
       await toastManager.promise(
         (async () => {
-          const result = accept
-            ? await authClient.organization.acceptInvitation({
-                invitationId: id,
-              })
-            : await authClient.organization.rejectInvitation({
-                invitationId: id,
-              })
-          if (result.error)
-            throw new Error(result.error.message || t("invitationActionError"))
           if (accept) {
             joined = true
             acceptedData = result.data
@@ -260,6 +265,7 @@ function useInvitationState({
     respond,
     confirmDecline,
     refreshInvitations,
+    verifyRequired,
   }
 }
 type InvitationState = ReturnType<typeof useInvitationState>

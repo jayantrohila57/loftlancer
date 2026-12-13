@@ -1,0 +1,448 @@
+{
+  "lastUpdatedLabel": "Última actualización",
+  "lastUpdatedDate": "17 de noviembre de 2026",
+  "lastUpdatedLine": "Última actualización: 17 de noviembre de 2026",
+  "terms": {
+    "title": "Términos del servicio",
+    "description": "Estos Términos regulan su acceso y uso de Loftlancer, un espacio de planificación y validación para desarrolladores de software freelance.",
+    "sections": [
+      {
+        "heading": "1. Acuerdo",
+        "paragraphs": [
+          "Estos Términos del servicio (\"Términos\") constituyen un acuerdo vinculante entre usted y Loftlancer (\"Loftlancer\", \"nosotros\" o \"nuestro\") para el uso de los sitios y aplicaciones en loftlancer.com, incluido el sitio de marketing, el servicio de autenticación (/auth), Studio (/studio) y Console (/console) (el \"Servicio\").",
+          "Al crear una cuenta o usar el Servicio, acepta estos Términos y nuestra Política de privacidad. Si no está de acuerdo, no utilice el Servicio."
+        ]
+      },
+      {
+        "heading": "2. Quién puede usar el Servicio",
+        "paragraphs": [
+          "Debe tener al menos 16 años y capacidad para celebrar un contrato. Si usa el Servicio en nombre de una organización, declara que tiene autoridad para vincularla.",
+          "Es responsable de proteger sus métodos de acceso y de la actividad en su cuenta."
+        ]
+      },
+      {
+        "heading": "3. Cuentas y autenticación",
+        "paragraphs": [
+          "Ofrecemos acceso sin contraseña mediante GitHub, Google (si está configurado) y enlaces mágicos por correo con Resend. Debe proporcionar información veraz y mantenerla actualizada.",
+          "Podemos suspender o cerrar cuentas que incumplan estos Términos o supongan riesgo de seguridad o abuso."
+        ]
+      },
+      {
+        "heading": "4. Planes, facturación y pagos",
+        "paragraphs": [
+          "Loftlancer ofrece planes gratuitos y de pago para organizaciones. Los planes de pago se gestionan con Autumn y se facturan con Stripe.",
+          "Las suscripciones se renuevan automáticamente hasta que las cancele. Los impuestos pueden aplicarse. El impago puede conllevar degradación o suspensión tras el periodo de gracia comunicado."
+        ]
+      },
+      {
+        "heading": "5. Su contenido y organizaciones",
+        "paragraphs": [
+          "Usted conserva la titularidad del contenido que envía. Nos concede una licencia limitada para alojar y procesarlo solo para operar el Servicio.",
+          "Los propietarios y administradores de la organización controlan el acceso dentro del espacio de trabajo."
+        ]
+      },
+      {
+        "heading": "6. Uso aceptable",
+        "paragraphs": [
+          "No debe hacer un uso indebido del Servicio, incluido el acceso no autorizado, malware, uso ilícito o incumplimiento de derechos de terceros.",
+          "Pueden aplicarse reglas adicionales en nuestra Política de uso aceptable."
+        ]
+      },
+      {
+        "heading": "7. Servicios de terceros",
+        "paragraphs": [
+          "Integramos proveedores como Vercel, Neon, Vercel Blob, Autumn, Stripe, Resend, analítica (GA4, PostHog, Vercel Web Analytics) y Sentry. Su uso puede estar sujeto a sus condiciones.",
+          "Loftlancer no es responsable de productos de terceros que usted conecte fuera del Servicio."
+        ]
+      },
+      {
+        "heading": "8. Propiedad intelectual",
+        "paragraphs": [
+          "Loftlancer y sus licenciantes son titulares del Servicio, salvo su contenido. No se conceden derechos salvo los expresamente indicados.",
+          "Podemos usar comentarios que nos envíe para mejorar el Servicio."
+        ]
+      },
+      {
+        "heading": "9. Exclusiones de garantía",
+        "paragraphs": [
+          "El Servicio se proporciona \"tal cual\". No garantizamos funcionamiento ininterrumpido ni libre de errores.",
+          "Loftlancer no ofrece asesoramiento legal, fiscal o profesional."
+        ]
+      },
+      {
+        "heading": "10. Limitación de responsabilidad",
+        "paragraphs": [
+          "En la medida permitida por la ley, no seremos responsables de daños indirectos, incidentales o lucro cesante.",
+          "Nuestra responsabilidad agregada se limita al mayor entre (a) lo pagado en los doce meses anteriores o (b) cien dólares estadounidenses, salvo cuando la ley no lo permita."
+        ]
+      },
+      {
+        "heading": "11. Indemnización",
+        "paragraphs": [
+          "Usted defenderá e indemnizará a Loftlancer frente a reclamaciones derivadas de su contenido, su uso del Servicio o el incumplimiento de estos Términos."
+        ]
+      },
+      {
+        "heading": "12. Terminación",
+        "paragraphs": [
+          "Puede dejar de usar el Servicio en cualquier momento y eliminar su cuenta desde los ajustes, con la retención descrita en la Política de privacidad.",
+          "Podemos suspender o terminar el acceso por incumplimiento material o por motivos de seguridad u operativos."
+        ]
+      },
+      {
+        "heading": "13. Cambios",
+        "paragraphs": [
+          "Podemos actualizar estos Términos publicando la versión revisada con nueva fecha. El uso continuado tras los cambios implica aceptación cuando la ley lo permita."
+        ]
+      },
+      {
+        "heading": "14. Ley aplicable",
+        "paragraphs": [
+          "Estos Términos se rigen por las leyes de la India, sin perjuicio de protecciones imperativas del consumidor en su país de residencia.",
+          "Antes de reclamar judicialmente, escríbanos a support@loftlancer.com. Los tribunales de Nueva Delhi (India) tendrán jurisdicción cuando la ley lo permita."
+        ]
+      },
+      {
+        "heading": "15. Contacto",
+        "paragraphs": [
+          "Preguntas sobre estos Términos: support@loftlancer.com."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Política de privacidad",
+    "description": "Cómo Loftlancer recopila, usa y protege datos personales cuando utiliza nuestros sitios y aplicaciones.",
+    "sections": [
+      {
+        "heading": "1. Introducción",
+        "paragraphs": [
+          "Loftlancer opera loftlancer.com y aplicaciones relacionadas. Esta política explica qué datos personales tratamos, con qué fines, con quién los compartimos y sus derechos.",
+          "Responsable: Loftlancer. Privacidad: privacy@loftlancer.com. Soporte: support@loftlancer.com."
+        ]
+      },
+      {
+        "heading": "2. Datos que recopilamos",
+        "paragraphs": [
+          "Datos de cuenta: nombre, correo, imagen de perfil, identificadores de proveedores de acceso, pertenencia a organizaciones y preferencias.",
+          "Datos técnicos y de uso: páginas vistas, interacciones, tipo de dispositivo, dirección IP, ubicación aproximada (si está habilitada), marcas de tiempo y registros.",
+          "Datos de facturación: plan, estado de suscripción y metadatos de pago en Stripe (no guardamos números completos de tarjeta).",
+          "Contenido que sube: datos de organizaciones y proyectos, archivos en Vercel Blob y comunicaciones transaccionales.",
+          "Cookies: según nuestra Política de cookies."
+        ]
+      },
+      {
+        "heading": "3. Cómo usamos los datos",
+        "paragraphs": [
+          "Usamos datos personales para prestar y asegurar el Servicio, autenticar usuarios, operar organizaciones y facturación, enviar correos transaccionales, mejorar el producto y cumplir la ley.",
+          "El correo de marketing solo se envía con su consentimiento. La analítica de producto solo se activa si acepta en el banner de cookies o en los ajustes de privacidad de la cuenta."
+        ]
+      },
+      {
+        "heading": "4. Bases legales (EEE/Reino Unido)",
+        "paragraphs": [
+          "Cuando aplica el RGPD, nos basamos en ejecución de contrato, interés legítimo (seguridad y mejora con salvaguardas), consentimiento (marketing y analítica no esencial) y obligación legal."
+        ]
+      },
+      {
+        "heading": "5. Encargados del tratamiento",
+        "paragraphs": [
+          "Utilizamos Vercel, Neon, Stripe, Autumn, Resend, PostHog, Google Analytics 4 (si da consentimiento), Sentry y GitHub/Google para autenticación, bajo acuerdos que exigen seguridad adecuada."
+        ]
+      },
+      {
+        "heading": "6. Conservación",
+        "paragraphs": [
+          "Conservamos datos de cuenta mientras esté activa y después según necesidades de seguridad, facturación y obligaciones legales.",
+          "Las cuentas eliminadas pueden conservarse en modo de borrado lógico hasta purga manual o plazo legal.",
+          "Los registros y datos analíticos se conservan por periodos limitados según cada proveedor."
+        ]
+      },
+      {
+        "heading": "7. Sus derechos",
+        "paragraphs": [
+          "Según su ubicación, puede tener derecho de acceso, rectificación, supresión, exportación, limitación u oposición, y a retirar el consentimiento.",
+          "India (Ley de protección de datos personales digitales): puede ejercer derechos de acceso, corrección, supresión y reclamación. Contacto: privacy@loftlancer.com.",
+          "Eliminación de cuenta en ajustes. Exportación de datos en ajustes de privacidad o por correo a privacy@loftlancer.com."
+        ]
+      },
+      {
+        "heading": "8. Transferencias internacionales",
+        "paragraphs": [
+          "Podemos tratar datos en Estados Unidos, Unión Europea, India y otras regiones donde operan nuestros proveedores, con salvaguardas adecuadas cuando la ley lo exige."
+        ]
+      },
+      {
+        "heading": "9. Seguridad",
+        "paragraphs": [
+          "Aplicamos cifrado en tránsito, controles de acceso y prácticas razonables para un SaaS. Ningún método es completamente seguro."
+        ]
+      },
+      {
+        "heading": "10. Menores",
+        "paragraphs": ["El Servicio no está dirigido a menores de 16 años."]
+      },
+      {
+        "heading": "11. Cambios",
+        "paragraphs": [
+          "Podemos actualizar esta política publicando la nueva versión con fecha actualizada."
+        ]
+      },
+      {
+        "heading": "12. Contacto",
+        "paragraphs": [
+          "Privacidad: privacy@loftlancer.com. Soporte: support@loftlancer.com."
+        ]
+      }
+    ]
+  },
+  "cookies": {
+    "title": "Política de cookies",
+    "description": "Cómo Loftlancer usa cookies y tecnologías similares en nuestros sitios y aplicaciones.",
+    "sections": [
+      {
+        "heading": "1. Qué son las cookies",
+        "paragraphs": [
+          "Las cookies son pequeños archivos de texto en su dispositivo. También usamos almacenamiento local y scripts de analítica según se describe abajo."
+        ]
+      },
+      {
+        "heading": "2. Cookies esenciales",
+        "paragraphs": [
+          "Son necesarias para el funcionamiento del Servicio: sesión y autenticación (Better Auth), seguridad, idioma, contexto de organización en Studio y preferencias de interfaz.",
+          "No requieren consentimiento y no pueden desactivarse desde el banner sin afectar el acceso."
+        ]
+      },
+      {
+        "heading": "3. Cookies de analítica (opcionales)",
+        "paragraphs": [
+          "Con su consentimiento cargamos Google Analytics 4 (si está configurado), PostHog y Vercel Web Analytics.",
+          "Estas herramientas pueden establecer sus propias cookies. Permanece bloqueadas hasta que acepte en el banner o active la analítica en la cuenta."
+        ]
+      },
+      {
+        "heading": "4. Gestionar preferencias",
+        "paragraphs": [
+          "Use el banner para aceptar o rechazar analítica. Los usuarios registrados pueden cambiar preferencias en Privacidad y datos → Consentimientos.",
+          "También puede gestionar cookies en su navegador."
+        ]
+      },
+      {
+        "heading": "5. Conservación",
+        "paragraphs": [
+          "La cookie de consentimiento de analítica se guarda hasta un año. Las cookies de sesión expiran al cerrar sesión o el navegador según el tipo."
+        ]
+      },
+      {
+        "heading": "6. Cambios y contacto",
+        "paragraphs": [
+          "Podemos actualizar esta política. Consulte la fecha al inicio de la página.",
+          "Preguntas: privacy@loftlancer.com."
+        ]
+      }
+    ]
+  },
+  "acceptableUse": {
+    "title": "Política de uso aceptable",
+    "description": "Normas para usar Loftlancer SaaS de forma segura y conforme a la ley.",
+    "sections": [
+      {
+        "heading": "1. Ámbito",
+        "paragraphs": [
+          "Esta política aplica a todos los usuarios de sitios y aplicaciones Loftlancer operados desde India.",
+          "Complementa nuestros Términos del servicio."
+        ]
+      },
+      {
+        "heading": "2. Conducta prohibida",
+        "paragraphs": [
+          "No intentes acceso no autorizado, distribuyas malware ni interfieras con otros usuarios.",
+          "No uses el servicio para spam, acoso, contenido ilícito ni datos sujetos a exportación sin cumplimiento."
+        ]
+      },
+      {
+        "heading": "3. Contenido y datos de clientes",
+        "paragraphs": [
+          "Eres responsable de los derechos sobre datos de clientes que subas.",
+          "No almacenes categorías especiales de datos personales sin base legal y consentimiento."
+        ]
+      },
+      {
+        "heading": "4. Automatización y scraping",
+        "paragraphs": [
+          "Respeta límites de velocidad. El scraping automatizado sin permiso escrito está prohibido."
+        ]
+      },
+      {
+        "heading": "5. Aplicación",
+        "paragraphs": [
+          "Podemos suspender cuentas que violen esta política. Informa abusos a support@loftlancer.com."
+        ]
+      }
+    ]
+  },
+  "refund": {
+    "title": "Política de reembolso",
+    "description": "Cómo funcionan los reembolsos en suscripciones de pago.",
+    "sections": [
+      {
+        "heading": "1. General",
+        "paragraphs": [
+          "Los planes de pago se facturan por adelantado vía Stripe y Autumn.",
+          "Salvo obligación legal, las tasas no son reembolsables tras la ventana indicada."
+        ]
+      },
+      {
+        "heading": "2. Primer cargo",
+        "paragraphs": [
+          "Si cancelas en 14 días desde el primer cargo de pago sin consumir cuota de pago de forma sustancial, contacta support@loftlancer.com."
+        ]
+      },
+      {
+        "heading": "3. Renovaciones",
+        "paragraphs": [
+          "Los cargos de renovación generalmente no son reembolsables. Cancela antes de renovar."
+        ]
+      },
+      {
+        "heading": "4. Contracargos",
+        "paragraphs": [
+          "Contáctanos antes de un contracargo para resolver facturación."
+        ]
+      }
+    ]
+  },
+  "disclaimer": {
+    "title": "Aviso legal",
+    "description": "Limitaciones importantes sobre la información de Loftlancer.",
+    "sections": [
+      {
+        "heading": "1. No es asesoramiento profesional",
+        "paragraphs": [
+          "Loftlancer no ofrece asesoramiento legal, fiscal ni contractual.",
+          "Valida con profesionales y con tus clientes."
+        ]
+      },
+      {
+        "heading": "2. Sin garantía adicional",
+        "paragraphs": [
+          "El marketing y funciones beta pueden cambiar.",
+          "El servicio se ofrece según los Términos sin garantías adicionales."
+        ]
+      },
+      {
+        "heading": "3. Enlaces de terceros",
+        "paragraphs": [
+          "Enlaces a Stripe, GitHub u otros proveedores son de conveniencia; aplican sus términos."
+        ]
+      }
+    ]
+  },
+  "licenses": {
+    "title": "Licencias de código abierto",
+    "description": "Principales componentes de código abierto de Loftlancer.",
+    "sections": [
+      {
+        "heading": "1. Stack de la aplicación",
+        "paragraphs": [
+          "Construido con Next.js (MIT), React (MIT), TypeScript, Tailwind CSS, Drizzle ORM, Better Auth y otros paquetes OSS.",
+          "Cada dependencia tiene su propia licencia."
+        ]
+      },
+      {
+        "heading": "2. Avisos",
+        "paragraphs": [
+          "Los textos completos están en NOTICE y archivos de licencias del repositorio.",
+          "Para divulgación OSS de compras, escribe a support@loftlancer.com."
+        ]
+      }
+    ]
+  },
+  "overview": {
+    "title": "Resumen legal",
+    "description": "Índice de documentos legales de Loftlancer.",
+    "indexTitle": "Todos los documentos legales",
+    "sections": [
+      {
+        "heading": "Políticas",
+        "paragraphs": [
+          "Términos (/legal/terms), Privacidad (/legal/privacy), Cookies (/legal/cookies), Uso aceptable (/legal/acceptable-use), Reembolsos (/legal/refund)."
+        ]
+      },
+      {
+        "heading": "Cumplimiento y confianza",
+        "paragraphs": [
+          "Seguridad (/legal/security), Subencargados (/legal/subprocessors), Aviso legal (/legal/disclaimer), Licencias OSS (/legal/licenses)."
+        ]
+      },
+      {
+        "heading": "Controles de privacidad",
+        "paragraphs": [
+          "Gestiona privacidad en la cuenta en /auth/{locale}/account/privacy-data.",
+          "Derechos RGPD y DPDP India en la Política de privacidad; privacy@loftlancer.com."
+        ]
+      }
+    ]
+  },
+  "security": {
+    "title": "Seguridad",
+    "description": "Cómo protegemos datos y gestionamos informes.",
+    "sections": [
+      {
+        "heading": "1. Prácticas",
+        "paragraphs": [
+          "Cifrado en tránsito, infraestructura en la nube (Vercel, Neon), controles de acceso y monitorización (Sentry)."
+        ]
+      },
+      {
+        "heading": "2. Divulgación responsable",
+        "paragraphs": [
+          "Informa vulnerabilidades a security@loftlancer.com con pasos de reproducción.",
+          "Permite tiempo razonable antes de divulgación pública."
+        ]
+      },
+      {
+        "heading": "3. Contacto",
+        "paragraphs": [
+          "Preguntas generales de seguridad también a support@loftlancer.com."
+        ]
+      }
+    ]
+  },
+  "subprocessors": {
+    "title": "Subencargados del tratamiento",
+    "description": "Terceros que tratan datos personales por cuenta de Loftlancer.",
+    "sections": [
+      {
+        "heading": "1. Infraestructura",
+        "paragraphs": [
+          "Vercel — hosting, analítica, almacenamiento blob.",
+          "Neon — base de datos Postgres.",
+          "Upstash — caché y limitación de velocidad cuando está habilitado."
+        ]
+      },
+      {
+        "heading": "2. Pagos",
+        "paragraphs": [
+          "Stripe — procesamiento de pagos.",
+          "Autumn — derechos de suscripción y medición."
+        ]
+      },
+      {
+        "heading": "3. Comunicación y observabilidad",
+        "paragraphs": [
+          "Resend — correo transaccional.",
+          "Sentry — monitorización de errores.",
+          "PostHog y Google Analytics 4 — analítica con consentimiento."
+        ]
+      },
+      {
+        "heading": "4. Actualizaciones",
+        "paragraphs": [
+          "Actualizamos esta lista cuando cambian subencargados de forma relevante.",
+          "Privacidad: privacy@loftlancer.com."
+        ]
+      }
+    ]
+  }
+}
