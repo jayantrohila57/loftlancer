@@ -8,12 +8,14 @@ import { AuthRouteBoundary } from "./auth-route-boundary.client"
 type AuthRouteErrorPageProps = {
   readonly error: Error & { digest?: string }
   readonly reset: () => void
+  readonly retry?: () => void
 }
 
 function AuthRouteErrorPage({
   chromeTier,
   error,
   reset,
+  retry,
   surface,
 }: AuthRouteErrorPageProps & {
   readonly chromeTier?: "account" | "section"
@@ -29,7 +31,8 @@ function AuthRouteErrorPage({
   return (
     <AuthRouteBoundary
       chromeTier={chromeTier}
-      onRetry={reset}
+      errorDigest={error.digest}
+      onRetry={retry ?? reset}
       surface={surface}
       variant="error"
     />

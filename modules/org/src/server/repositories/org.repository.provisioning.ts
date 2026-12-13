@@ -18,15 +18,29 @@ import {
   user,
 } from "@packages/drizzle/schema"
 import { and, eq, inArray, sql } from "drizzle-orm"
-import type { OrganizationSetup } from "../../utils/validation/org.create.schema"
+import type {
+  MinimalOrganizationSetup,
+  OrganizationSetup,
+} from "../../utils/validation/org.create.schema"
 import type { OrganizationSetupV2 } from "../../utils/validation/org.setup.schema"
 import { provisionOrganizationSetupV2 } from "./org.repository.setup-provision"
 
 export async function provisionOrganizationSetupRows(input: {
   organizationId: string
-  setup: OrganizationSetup | OrganizationSetupV2
+  setup: OrganizationSetup | OrganizationSetupV2 | MinimalOrganizationSetup
   tx: OrgProvisioningDbExecutor
 }) {
+  if ("version" in input.setup && input.setup.version === 3) {
+    await input.tx
+      .insert(organizationProfile)
+      .values({
+        organizationId: input.organizationId,
+        type: input.setup.type,
+        description: input.setup.description || null,
+      })
+      .onConflictDoNothing()
+    return
+  }
   if ("version" in input.setup && input.setup.version === 2) {
     await provisionOrganizationSetupV2({
       organizationId: input.organizationId,

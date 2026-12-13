@@ -104,7 +104,10 @@ export function buildOrgOrganizationPluginOptions(): BetterAuthOrganizationPlugi
           name: data.organization.name ?? "",
           slug: data.organization.slug ?? "",
           logo: data.organization.logo ?? undefined,
-          setup: metadata?.setup ?? rawMetadata,
+          setup:
+            metadata && Object.keys(metadata).length === 0
+              ? undefined
+              : (metadata?.setup ?? rawMetadata),
         })
         if (!validated.success) {
           throw APIError.from("BAD_REQUEST", {
@@ -120,16 +123,10 @@ export function buildOrgOrganizationPluginOptions(): BetterAuthOrganizationPlugi
             ? JSON.parse(data.organization.metadata)
             : data.organization.metadata
         const setup = parseOrganizationMetadataSetup(metadata?.setup)
-        if (!setup) {
-          throw APIError.from("BAD_REQUEST", {
-            code: "INVALID_ORGANIZATION_SETUP",
-            message: "Missing organization setup",
-          })
-        }
         try {
           await provisionOrganizationOnCreate({
             organizationId: data.organization.id,
-            setup,
+            setup: setup ?? undefined,
             organizationName: data.organization.name,
             ownerEmail: data.user.email,
           })

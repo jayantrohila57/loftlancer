@@ -2,12 +2,12 @@
 
 import { Toast } from "@base-ui/react/toast"
 import { buttonVariants } from "@packages/ui/components/button"
+import { Spinner } from "@packages/ui/components/spinner"
 import { cn } from "@packages/ui/lib/utils"
 import {
   CircleAlertIcon,
   CircleCheckIcon,
   InfoIcon,
-  LoaderCircleIcon,
   TriangleAlertIcon,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -16,7 +16,6 @@ import type React from "react"
 const TOAST_ICONS = {
   error: CircleAlertIcon,
   info: InfoIcon,
-  loading: LoaderCircleIcon,
   success: CircleCheckIcon,
   warning: TriangleAlertIcon,
 } as const
@@ -153,12 +152,16 @@ function Toasts({
             >
               <Toast.Content className="pointer-events-auto flex items-center justify-between gap-1.5 overflow-hidden px-3.5 py-3 text-sm transition-opacity duration-250 data-behind:opacity-0 data-behind:not-data-expanded:pointer-events-none data-expanded:opacity-100">
                 <div className="flex gap-2">
-                  {Icon && (
+                  {(Icon || toast.type === "loading") && (
                     <div
                       className="[&_svg]:pointer-events-none [&_svg]:shrink-0 [&>svg]:h-lh [&>svg]:w-4"
                       data-slot="toast-icon"
                     >
-                      <Icon className="in-data-[type=error]:text-destructive in-data-[type=info]:text-info in-data-[type=loading]:animate-spin in-data-[type=loading]:opacity-80 in-data-[type=success]:text-success in-data-[type=warning]:text-warning" />
+                      {toast.type === "loading" ? (
+                        <Spinner aria-hidden="true" className="opacity-80" />
+                      ) : Icon ? (
+                        <Icon className="in-data-[type=error]:text-destructive in-data-[type=info]:text-info in-data-[type=success]:text-success in-data-[type=warning]:text-warning" />
+                      ) : null}
                     </div>
                   )}
 

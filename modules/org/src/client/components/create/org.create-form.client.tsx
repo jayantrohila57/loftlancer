@@ -224,7 +224,7 @@ export function OrgCreateForm({
             )
           }
           await activateOrganizationAfterJoin(
-            authClient.organization.setActive.bind(authClient.organization),
+            (input) => authClient.organization.setActive(input),
             response.data,
             { switchErrorMessage: t("couldNotSwitchOrganization") }
           )

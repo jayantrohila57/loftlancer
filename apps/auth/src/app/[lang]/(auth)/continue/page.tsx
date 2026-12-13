@@ -2,6 +2,7 @@ import { SecurityLocationPrompt } from "@modules/location"
 import { resolvePostSignInDestination } from "@/shared/auth/auth.post-sign-in"
 import { pickReturnTo } from "@/shared/auth/auth.return-to"
 import { requireAccountSession } from "@/shared/auth/auth.session"
+import { AuthContinueLoading } from "@/shared/auth/auth-continue-loading"
 import type { LangPageProps } from "@/shared/types/auth.app.types"
 
 type ContinuePageProps = LangPageProps & {
@@ -19,5 +20,10 @@ export default async function ContinuePage({
     lang: routeParams.lang,
     returnTo,
   })
-  return <SecurityLocationPrompt destination={destination} />
+  return (
+    <>
+      <AuthContinueLoading />
+      <SecurityLocationPrompt destination={destination} />
+    </>
+  )
 }

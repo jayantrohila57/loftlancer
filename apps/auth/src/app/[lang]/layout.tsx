@@ -20,6 +20,7 @@ import {
   initRequestI18n,
 } from "@/shared/i18n/auth.i18n.server"
 import { AuthShellNavigationProvider } from "@/shared/shell/auth-shell-navigation"
+import { AuthSupportEmailProvider } from "@/shared/shell/auth-support-email.client"
 import type { LangLayoutProps } from "@/shared/types/auth.app.types"
 
 export async function generateMetadata({
@@ -67,9 +68,11 @@ export default async function LangLayout({
                     <AuthSentry />
                     <AuthAutumnProvider>
                       <AuthAppearancePreferencesEffects />
-                      <AuthShellNavigationProvider>
-                        {children}
-                      </AuthShellNavigationProvider>
+                      <AuthSupportEmailProvider email={serverEnv.SUPPORT_EMAIL}>
+                        <AuthShellNavigationProvider>
+                          {children}
+                        </AuthShellNavigationProvider>
+                      </AuthSupportEmailProvider>
                     </AuthAutumnProvider>
                   </AuthQueryProvider>
                 </ToastProvider>

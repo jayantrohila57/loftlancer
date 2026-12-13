@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { Suspense } from "react"
 import { requireStudioOrganization } from "@/shared/auth/studio.session"
 import { StudioRememberOrgCookie } from "@/shared/org/studio-org-cookie.client"
+import { StudioWorkspaceShell } from "@/shared/shell/studio-workspace-shell"
 import type { OrgLayoutProps } from "@/shared/types/studio.app.types"
 
 export default async function StudioSettingsOrgLayout({
@@ -15,9 +16,9 @@ export default async function StudioSettingsOrgLayout({
   const { lang, org } = await params
   await requireStudioOrganization(lang, org)
   return (
-    <>
+    <StudioWorkspaceShell params={params}>
       <StudioRememberOrgCookie slug={org} />
       <Suspense fallback={<ShellAccountLoading />}>{children}</Suspense>
-    </>
+    </StudioWorkspaceShell>
   )
 }

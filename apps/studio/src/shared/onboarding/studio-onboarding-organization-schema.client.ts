@@ -40,6 +40,7 @@ export function studioOnboardingOrganizationSchema(t: UiT) {
         t("organizationSlugInvalid")
       ),
     type: z.enum(["freelancer", "studio", "agency", "company"]),
+    description: z.string().trim().max(500).optional(),
     contact: z.object({
       primaryEmail: z
         .string()

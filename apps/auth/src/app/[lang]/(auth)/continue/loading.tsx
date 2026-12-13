@@ -1,5 +1,5 @@
-import Shell from "@packages/ui/components/shell"
+import { AuthContinueLoading } from "@/shared/auth/auth-continue-loading"
 
 export default function Loading() {
-  return <Shell.Section variant="center">{null}</Shell.Section>
+  return <AuthContinueLoading />
 }

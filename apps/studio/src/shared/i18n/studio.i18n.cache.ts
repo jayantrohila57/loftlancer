@@ -1,18 +1,15 @@
-"use cache"
-
-import { cacheLife, cacheTag } from "next/cache"
+import enIn from "./messages/studio.en-in.json"
+import enUs from "./messages/studio.en-us.json"
+import esEs from "./messages/studio.es-es.json"
 
 export async function getStudioCachedMessages(locale: string) {
-  cacheTag(`studio:i18n-messages:${locale}`)
-  cacheLife("max")
-
   switch (locale) {
     case "en-us":
-      return (await import("./messages/studio.en-us.json")).default
+      return enUs
     case "en-in":
-      return (await import("./messages/studio.en-in.json")).default
+      return enIn
     case "es-es":
-      return (await import("./messages/studio.es-es.json")).default
+      return esEs
     default:
       throw new Error(`Unsupported locale: ${locale}`)
   }

@@ -1,7 +1,7 @@
-import { redirectStudioOnboardingEntry } from "@/shared/onboarding/studio-onboarding.guard.server"
+import { redirectStudio } from "@/shared/org/studio-org.redirect"
 import type { LangPageProps } from "@/shared/types/studio.app.types"
 
-export default async function StudioOnboardingPage({ params }: LangPageProps) {
+export default async function OnboardingPage({ params }: LangPageProps) {
   const { lang } = await params
-  await redirectStudioOnboardingEntry(lang)
+  redirectStudio(lang, "/onboarding/organization")
 }

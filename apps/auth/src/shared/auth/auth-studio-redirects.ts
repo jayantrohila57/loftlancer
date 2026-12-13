@@ -1,5 +1,3 @@
-import { buildStudioLocalePath } from "./auth-studio-app-url"
-
 export type AuthAppRedirectRule = {
   readonly source: string
   readonly destination: string
@@ -8,7 +6,9 @@ export type AuthAppRedirectRule = {
 }
 
 /** Permanent Auth → Studio redirects for organization surfaces moved out of Auth. */
-export function buildAuthMigratedStudioRedirects(): AuthAppRedirectRule[] {
+export function buildAuthMigratedStudioRedirects(
+  studioOrigin: string
+): AuthAppRedirectRule[] {
   const rules: Array<{
     readonly source: string
     readonly studioPath: string
@@ -36,9 +36,12 @@ export function buildAuthMigratedStudioRedirects(): AuthAppRedirectRule[] {
     { source: "/:lang/account/storage/:path*", studioPath: "/organizations" },
   ]
 
-  return rules.map(({ source, studioPath }) => ({
-    source,
-    destination: buildStudioLocalePath(":lang", studioPath),
-    permanent: true,
-  }))
+  return rules.map(({ source, studioPath }) => {
+    const suffix = studioPath.startsWith("/") ? studioPath : `/${studioPath}`
+    return {
+      source,
+      destination: `${studioOrigin}/:lang${suffix}`,
+      permanent: true,
+    }
+  })
 }

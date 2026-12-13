@@ -3,6 +3,7 @@ export {
   HydrationBoundary,
   QueryClient,
   QueryClientProvider,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,

@@ -1,20 +1,18 @@
 import type { ReactNode } from "react"
-import { StudioOnboardingCreateSubheader } from "@/shared/onboarding/studio-onboarding-create-subheader"
-import { StudioOnboardingInviteFooterClient } from "@/shared/onboarding/studio-onboarding-invite-footer.client"
-import { StudioOnboardingStepFrame } from "@/shared/onboarding/studio-onboarding-step-frame"
-import type { LangLayoutProps } from "@/shared/types/studio.app.types"
+import { StudioOnboardingStepHeader } from "@/shared/onboarding/studio-onboarding-step-header.client"
+import { StudioOnboardingStepLayout } from "@/shared/onboarding/studio-onboarding-step-layout"
 
-export default function StudioOnboardingInviteLayout({
+export default function InviteStepLayout({
   children,
-  params,
-}: LangLayoutProps & { readonly children: ReactNode }) {
+}: {
+  readonly children: ReactNode
+}) {
   return (
-    <StudioOnboardingCreateSubheader params={params} step="invite">
-      <StudioOnboardingStepFrame
-        footer={<StudioOnboardingInviteFooterClient />}
-      >
-        {children}
-      </StudioOnboardingStepFrame>
-    </StudioOnboardingCreateSubheader>
+    <StudioOnboardingStepLayout
+      header={<StudioOnboardingStepHeader step="invite" />}
+      step="invite"
+    >
+      {children}
+    </StudioOnboardingStepLayout>
   )
 }

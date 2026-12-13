@@ -6,6 +6,9 @@ import {
   billingBeginUpgradeService,
 } from "@modules/billing/server"
 import { studioOnboardingPlanCheckoutReturnUrls } from "@modules/billing/utils/billing.checkout-return-url"
+import { getDb } from "@packages/drizzle"
+import { invitation, member, organization } from "@packages/drizzle/schema"
+import { and, eq } from "drizzle-orm"
 import {
   listStudioOrganizationsForSession,
   requireStudioAccess,
@@ -23,6 +26,7 @@ import {
   upsertStudioOnboardingProgress,
 } from "@/shared/onboarding/studio-onboarding.state.server"
 import { redirectStudio } from "@/shared/org/studio-org.redirect"
+import { listStudioUserOrganizations } from "@/shared/org/studio-org.server"
 
 async function guardOnboardingStep(
   lang: string,
@@ -144,4 +148,42 @@ export async function syncStudioOnboardingAfterOrganizationCreate(
   await upsertStudioOnboardingProgress(session.user.id, {
     completedSteps: [...completed],
   })
+}
+
+export async function finishStudioOnboardingAfterAcceptedInvitation(
+  lang: string,
+  invitationId: string
+) {
+  const session = await requireStudioAccess(lang)
+  const db = getDb()
+  if (!db) throw new Error("Database unavailable")
+  const [joined] = await db
+    .select({ slug: organization.slug })
+    .from(invitation)
+    .innerJoin(organization, eq(organization.id, invitation.organizationId))
+    .innerJoin(
+      member,
+      and(
+        eq(member.organizationId, organization.id),
+        eq(member.userId, session.user.id)
+      )
+    )
+    .where(
+      and(
+        eq(invitation.id, invitationId),
+        eq(invitation.email, session.user.email),
+        eq(invitation.status, "accepted")
+      )
+    )
+    .limit(1)
+  if (!joined) throw new Error("Accepted invitation not found")
+  const organizations = await listStudioUserOrganizations(session.user.id)
+  const view = await loadStudioOnboardingView(session.user.id, organizations)
+  await upsertStudioOnboardingProgress(session.user.id, {
+    completedSteps: [
+      ...new Set([...view.completedSteps, "organization" as const]),
+    ],
+    finished: true,
+  })
+  return { slug: joined.slug }
 }
