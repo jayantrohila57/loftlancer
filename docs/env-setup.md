@@ -33,8 +33,6 @@ Shared secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `ENCRYPTION_KEY`, OAuth, R
 | studio  | 3003 | `apps/studio/.env`         | `apps/studio/.env.local`         |
 | console | 3004 | `apps/console/.env`        | `apps/console/.env.local`      |
 
-**Local workspace snapshot:** if you maintain a full key/value dump of your machine’s gitignored files, use repo-root **`ENV-README.md`** (gitignored — never commit).
-
 ---
 
 ## App URLs (development defaults)
