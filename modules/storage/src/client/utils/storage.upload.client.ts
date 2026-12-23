@@ -4,6 +4,7 @@ import { securityRpc } from "@modules/security/client"
 import { clientEnv } from "@packages/t3-env/client"
 import { z } from "zod"
 
+import { storageUploadUrl } from "../../utils/storage.upload-url"
 import { callStorageRpc } from "../hooks/storage.hook.rpc"
 
 const uploadCompleteSchema = z.object({
@@ -42,15 +43,14 @@ export async function uploadOrgStorageFileAfterInit(input: {
   body.set("file", input.file)
   body.set("itemId", input.itemId)
 
-  const base = new URL(clientEnv.NEXT_PUBLIC_AUTH_APP_URL).pathname.replace(
-    /\/$/,
-    ""
+  const response = await fetch(
+    storageUploadUrl(clientEnv.NEXT_PUBLIC_AUTH_APP_URL),
+    {
+      method: "POST",
+      body,
+      credentials: "include",
+    }
   )
-  const response = await fetch(`${base}/api/storage/upload`, {
-    method: "POST",
-    body,
-    credentials: "include",
-  })
 
   let result: unknown
   try {
