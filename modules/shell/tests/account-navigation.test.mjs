@@ -10,6 +10,16 @@ registerHooks({
     try {
       return nextResolve(specifier, context)
     } catch (error) {
+      // Auth resolves icons from its app-level dependency; use the same locked version.
+      if (
+        error.code === "ERR_MODULE_NOT_FOUND" &&
+        specifier === "lucide-react"
+      ) {
+        return nextResolve(specifier, {
+          ...context,
+          parentURL: import.meta.url,
+        })
+      }
       if (
         error.code === "ERR_MODULE_NOT_FOUND" &&
         specifier.startsWith(".") &&
@@ -120,5 +130,39 @@ test("breadcrumbs follow activity grouping without exposing the old security nes
       (item) => item.label
     ),
     ["account", "security", "sessions"]
+  )
+})
+
+test("security and privacy command actions use the same group identities as navigation", async () => {
+  const { defineSessionsCommandActions } = await import(
+    "../../sessions/src/utils/config/sessions.config.command-actions.ts"
+  )
+  const { defineConnectedAccountsCommandActions } = await import(
+    "../../connected-accounts/src/utils/config/connected-accounts.config.command-actions.ts"
+  )
+  const { defineDeviceAuthorizationCommandActions } = await import(
+    "../../device-authorization/src/utils/config/device-authorization.config.command-actions.ts"
+  )
+  const { defineAccountDeletionCommandActions } = await import(
+    "../../security/src/utils/config/security.config.command-actions.ts"
+  )
+  const actions = [
+    ...defineSessionsCommandActions(t),
+    ...defineConnectedAccountsCommandActions(t),
+    ...defineDeviceAuthorizationCommandActions(t),
+    ...defineAccountDeletionCommandActions(t),
+  ]
+  for (const action of actions) {
+    const navGroup = groups.find((group) => group.id === action.groupId)
+    assert.equal(navGroup?.label, action.groupLabel)
+  }
+  assert.equal(
+    actions.filter((action) => action.groupId === "security-and-activity")
+      .length,
+    3
+  )
+  assert.equal(
+    actions.filter((action) => action.groupId === "account").length,
+    1
   )
 })

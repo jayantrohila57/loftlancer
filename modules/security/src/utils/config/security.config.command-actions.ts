@@ -4,7 +4,7 @@ import { UserRoundX } from "lucide-react"
 export type SecurityCommandTranslate = (
   key:
     | "deleteAccountPageDescription"
-    | "privacyAndData"
+    | "account"
     | "accountDeletion"
     | "deleteAccount"
 ) => string
@@ -17,7 +17,7 @@ export function defineAccountDeletionCommandActions(
       activityActionId: "security.account.delete",
       description: translate("deleteAccountPageDescription"),
       groupId: "account",
-      groupLabel: translate("privacyAndData"),
+      groupLabel: translate("account"),
       handler: {
         href: "/account/privacy-data/account-deletion",
         kind: "href",

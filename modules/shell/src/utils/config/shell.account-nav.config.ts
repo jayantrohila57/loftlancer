@@ -65,6 +65,7 @@ export interface AccountSidebarNavItem {
   readonly subItems?: readonly ShellSidebarNavSubItem[]
 }
 export interface AccountSidebarNavGroup {
+  readonly id: string
   readonly items: readonly AccountSidebarNavItem[]
   readonly label: string
 }
@@ -98,6 +99,7 @@ export function accountSidebarNavGroups(
 
   return [
     {
+      id: "account",
       label: translate("account"),
       items: [
         {
@@ -115,6 +117,7 @@ export function accountSidebarNavGroups(
       ],
     },
     {
+      id: "security-and-activity",
       label: translate("securityAndActivity"),
       items: [
         section(
@@ -132,6 +135,7 @@ export function accountSidebarNavGroups(
       ],
     },
     {
+      id: "personalization",
       label: translate("personalization"),
       items: [
         section(
@@ -155,6 +159,7 @@ export function accountSidebarNavGroups(
       ],
     },
     {
+      id: "help-and-support",
       label: translate("helpAndSupport"),
       items: [
         {

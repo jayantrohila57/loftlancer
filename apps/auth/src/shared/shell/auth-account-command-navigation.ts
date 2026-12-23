@@ -27,7 +27,7 @@ export function defineAuthAccountNavigationItems(
       if (hasSubItems) {
         items.push({
           description: accountHubSectionDescription(translate, navItem.href),
-          groupId: group.label,
+          groupId: group.id,
           groupLabel: group.label,
           href: navItem.href,
           icon: navItem.icon,
@@ -61,7 +61,7 @@ export function defineAuthAccountNavigationItems(
               translate,
               destination.href
             ),
-            groupId: group.label,
+            groupId: group.id,
             groupLabel: group.label,
             href: destination.href,
             icon,
@@ -80,7 +80,7 @@ export function defineAuthAccountNavigationItems(
 
       items.push({
         description: accountHubDestinationDescription(translate, navItem.href),
-        groupId: group.label,
+        groupId: group.id,
         groupLabel: group.label,
         href: navItem.href,
         icon: navItem.icon,

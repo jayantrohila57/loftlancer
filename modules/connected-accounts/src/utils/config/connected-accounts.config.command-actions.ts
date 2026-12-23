@@ -15,7 +15,7 @@ export function defineConnectedAccountsCommandActions(
   return [
     {
       description: translate("signInMethodsCommandDescription"),
-      groupId: "account",
+      groupId: "security-and-activity",
       groupLabel: translate("securityAndActivity"),
       handler: {
         href: "/account/security/connected-accounts",
