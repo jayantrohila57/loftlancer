@@ -1,10 +1,10 @@
-import { serverEnv } from "@packages/t3-env/server"
 import { createI18nNextPluginForApp } from "@features/i18n/plugin"
 import {
   createBaselineSecurityHeaders,
   createSentryBuildOptions,
   readMonorepoAppVersion,
 } from "@packages/sentry/next-config"
+import { serverEnv } from "@packages/t3-env/server"
 import { withSentryConfig } from "@sentry/nextjs/config"
 import type { NextConfig } from "next"
 
@@ -34,7 +34,8 @@ const nextConfig: NextConfig = {
       {
         source: "/auth/:path*",
         destination: "https://auth.loftlancer.com/auth/:path*",
-        enabled: serverEnv.BETTER_AUTH_URL === "https://auth.loftlancer.com/auth",
+        enabled:
+          serverEnv.BETTER_AUTH_URL === "https://auth.loftlancer.com/auth",
       },
       {
         source: "/studio/:path*",
