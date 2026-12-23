@@ -2,6 +2,7 @@ import { createEnv } from "@t3-oss/env-core"
 import { config as loadDotenv } from "dotenv"
 import { z } from "zod"
 
+import { validateSandboxAutumnSecretKey } from "./autumn-key"
 import { encryptionKeySchema } from "./encryption-key.schema"
 import { serverEnvFile } from "./paths"
 
@@ -25,6 +26,8 @@ export const serverEnv = createEnv({
     WEB_APP_URL: z.url().optional(),
     BETTER_AUTH_SECRET: z.string().min(32).optional(),
     BETTER_AUTH_URL: z.url().default("http://localhost:3002/auth"),
+    BETTER_AUTH_COOKIE_DOMAIN: z.string().min(1).optional(),
+    WEB_PREVIEW_APP_URL: z.url().optional(),
     APP_PUBLIC_URL: z.url().default("http://localhost:3001"),
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
@@ -33,6 +36,7 @@ export const serverEnv = createEnv({
     RESEND_API_KEY: z.string().min(1).optional(),
     RESEND_FROM: z.string().min(1).optional(),
     BETTER_STACK_SOURCE_TOKEN: z.string().min(1).optional(),
+    BETTER_STACK_INGESTING_HOST: z.string().min(1).optional(),
     BETTERSTACK_API_TOKEN: z.string().min(1).optional(),
     BETTERSTACK_STATUS_PAGE_ID: z.string().min(1).optional(),
     MCP_RESOURCE_URL: z.url().optional(),
@@ -60,6 +64,12 @@ export const serverEnv = createEnv({
     SUPPORT_EMAIL: z.string().email().optional(),
     /** Days of Paid access after a payment failure before downgrade to Free. */
     BILLING_PAYMENT_GRACE_DAYS: z.coerce.number().int().positive().optional(),
+    /** Public Blob credentials for avatar uploads. */
+    BLOB_STORE_ID: z.string().min(1).optional(),
+    BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
+    /** Separate private Blob credentials for organization files and data exports. */
+    BLOB_PRIVATE_STORE_ID: z.string().min(1).optional(),
+    BLOB_PRIVATE_READ_WRITE_TOKEN: z.string().min(1).optional(),
     /** Upstash Redis REST URL for per-plan rate limits. */
     UPSTASH_REDIS_REST_URL: z.string().url().optional(),
     /** Upstash Redis REST token for per-plan rate limits. */
@@ -108,6 +118,8 @@ export const serverEnv = createEnv({
     WEB_APP_URL: process.env.WEB_APP_URL,
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+    BETTER_AUTH_COOKIE_DOMAIN: process.env.BETTER_AUTH_COOKIE_DOMAIN,
+    WEB_PREVIEW_APP_URL: process.env.WEB_PREVIEW_APP_URL,
     APP_PUBLIC_URL: process.env.APP_PUBLIC_URL,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
@@ -116,6 +128,7 @@ export const serverEnv = createEnv({
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     RESEND_FROM: process.env.RESEND_FROM,
     BETTER_STACK_SOURCE_TOKEN: process.env.BETTER_STACK_SOURCE_TOKEN,
+    BETTER_STACK_INGESTING_HOST: process.env.BETTER_STACK_INGESTING_HOST,
     BETTERSTACK_API_TOKEN: process.env.BETTERSTACK_API_TOKEN,
     BETTERSTACK_STATUS_PAGE_ID: process.env.BETTERSTACK_STATUS_PAGE_ID,
     MCP_RESOURCE_URL: process.env.MCP_RESOURCE_URL,
@@ -136,6 +149,10 @@ export const serverEnv = createEnv({
     AUTUMN_X_API_VERSION: process.env.AUTUMN_X_API_VERSION,
     SUPPORT_EMAIL: process.env.SUPPORT_EMAIL,
     BILLING_PAYMENT_GRACE_DAYS: process.env.BILLING_PAYMENT_GRACE_DAYS,
+    BLOB_STORE_ID: process.env.BLOB_STORE_ID,
+    BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
+    BLOB_PRIVATE_STORE_ID: process.env.BLOB_PRIVATE_STORE_ID,
+    BLOB_PRIVATE_READ_WRITE_TOKEN: process.env.BLOB_PRIVATE_READ_WRITE_TOKEN,
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
     OBSERVABILITY_TRACING_PROVIDER: process.env.OBSERVABILITY_TRACING_PROVIDER,
@@ -157,3 +174,8 @@ export const serverEnv = createEnv({
   emptyStringAsUndefined: true,
   skipValidation,
 })
+
+/** Runtime guard also applies when build-time environment validation is skipped. */
+export function readSandboxAutumnSecretKey(): string | undefined {
+  return validateSandboxAutumnSecretKey(serverEnv.AUTUMN_SECRET_KEY)
+}

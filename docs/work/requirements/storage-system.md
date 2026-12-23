@@ -27,7 +27,7 @@
 | Q1  | **Tenancy**    | **Organization-scoped storage.** Each org has a **plan-derived storage quota** (see [Quotas and limits](#quotas-and-limits-decided--tbd)) counted at org level and **one default org storage root**. **Folders + permissions:** owner-managed; grants control member visibility; granted access includes **view and edit**. **Org owner** sees all org storage and is the **sole grantor** in v1 ([R3](#decisions-user-input-2026-11-14-round-2)); **manager** and **member** only see granted scope. |
 | Q2  | **Avatars**    | **Business storage model** — **personal** profile avatar is **not** in org storage (existing [profile-avatar-blob.md](./profile-avatar-blob.md) pipeline). **Organization avatar** **is** included in org storage. Anything under the org is stored and managed in the org storage filesystem.                                                                                                                                                                                                        |
 | Q3  | **Nav / UI**   | Build **real UI incrementally** as features ship — not indefinite `UnavailablePage`-only placeholders.                                                                                                                                                                                                                                                                                                                                                                                                |
-| Q4  | **Provider**   | **Same Vercel Blob store** for everything; separation by **permission / prefix / ACL**, not separate stores.                                                                                                                                                                                                                                                                                                                                                                                          |
+| Q4  | **Provider**   | **Superseded Dec 2026:** separate public avatar and private document stores; permission, prefix and ACL additionally scope private data.                                                                                                                                                                                                                                                                                                                                                              |
 | Q5  | **Access**     | **Org-private + signed URLs** — v1 org hub files are **not** internet-wide public. “Public” visibility means **within org** (granted members). **No** anonymous/public CDN blob URLs for org files in v1. **Mixed-by-purpose** is **org-scoped sharing only** (signed access for granted members); external share-link slice **deferred** ([round 3](#decisions-user-input-2026-11-14-round-3)).                                                                                                      |
 | Q6  | **File types** | **Custom allowlist** — **resolved (round 2)**; see [MIME allowlist (v1)](#mime-allowlist-v1). Exotic MIME types require a doc amendment.                                                                                                                                                                                                                                                                                                                                                              |
 | Q7  | **Quota**      | **Hard cap** — **plan-derived** per organization (**2 GB** Free, **5 GB** Paid, plus **credit** bumps); block new uploads when at cap. Limit from **cached `quota_bytes`** (Autumn → DB sync per [autumn-usage-metering.md](./autumn-usage-metering.md)).                                                                                                                                                                                                                                             |
@@ -81,7 +81,7 @@ _Exotic MIME:_ v1 is intentionally **standard business uploads** only. Types out
 
 ## Goal
 
-Give signed-in users in an **organization** a **real Account → Storage** experience: browse **org-scoped** folders and files, see **org usage vs plan limit** (2 GB / 5 GB + credits), upload/download/manage content per **folder permissions**, review **storage-related activity**, and use **trash** with **7-day** recovery before automatic purge — using **one Vercel Blob store** with prefix/ACL separation.
+Give signed-in users in an **organization** a **real Account → Storage** experience: browse **org-scoped** folders and files, see **org usage vs plan limit** (2 GB / 5 GB + credits), upload/download/manage content per **folder permissions**, review **storage-related activity**, and use **trash** with **7-day** recovery before automatic purge — using a separate **private Vercel Blob store** with prefix/ACL separation.
 
 Today the repo has **shell routes and i18n labels** plus a **separate personal profile-avatar Blob pipeline** (not part of org inventory). This doc defines the **org storage system** (inventory hub), how it relates to personal vs org avatars, and what remains to decide before schema, APIs, or UI slices.
 
@@ -100,7 +100,7 @@ Today the repo has **shell routes and i18n labels** plus a **separate personal p
 | S9  | Support / ops                | Clear org_id, uploader, and ACL on every object                   | Incidents do not cross orgs                                                                             |
 | S10 | User with personal avatar    | Personal avatar behavior unchanged                                | [profile-avatar-blob.md](./profile-avatar-blob.md) Option A still applies; avatar not listed in org hub |
 
-**Non-goals until explicitly in scope:** Studio project assets, Autumn billing UI implementation (see [autumn-usage-metering.md](./autumn-usage-metering.md)), CDN admin, separate Blob stores, or replacing personal avatar storage without migration.
+**Non-goals until explicitly in scope:** Studio project assets, Autumn billing UI implementation (see [autumn-usage-metering.md](./autumn-usage-metering.md)), CDN admin, or replacing personal avatar storage without migration.
 
 ## What exists today (inventory)
 
@@ -112,7 +112,7 @@ Today the repo has **shell routes and i18n labels** plus a **separate personal p
 | **Placeholder / incremental UI**    | `StoragePage` may use `UnavailablePage` until each slice ships; **decision:** replace with real UI per feature ([Q3](#decisions-user-input-2026-11-14)) |
 | **Nav / tabs / hub**                | `shell.account-nav.config.ts`, `shell.account-section-tabs.client.ts`                                                                                   |
 | **i18n keys**                       | `storage`, `files`, `storageActivity`, `trash` (en-us / en-in / es-es)                                                                                  |
-| **Blob SDK wrapper**                | `@packages/blob` re-exports `put` / `del` from `@vercel/blob`                                                                                           |
+| **Blob SDK wrapper**                | `@packages/blob` exposes explicitly scoped private-store operations backed by `@vercel/blob`                                                            |
 | **Personal profile avatar uploads** | `POST /auth/api/profile/avatar` → `loftlancer/avatars/{uuid}.{ext}`, `access: "public"` — **outside org storage**                                       |
 | **Form decoupling**                 | `features/form` avatar field; `useUploadAvatar` caller-provided                                                                                         |
 | **Tests**                           | `tests/profile-avatar-*.test.tsx`; shell route state tests                                                                                              |
@@ -135,7 +135,7 @@ Phase 8 shell work introduced storage routes. **Product decision (2026-11-14):**
 
 ## In scope (after approval — phased)
 
-- [ ] **Requirements and data model** for **org-scoped** file/folder metadata synchronized with Vercel Blob objects (single store; org prefixes)
+- [ ] **Requirements and data model** for **org-scoped** file/folder metadata synchronized with Vercel Blob objects (private store; org prefixes)
 - [ ] **Permission model** — owner sees all and **sole grantor**; manager/member see owner-granted folders/items; view + edit when granted
 - [ ] **Storage overview** — org used bytes, file count, **plan limit** (cached `quota_bytes`)
 - [ ] **Files list** — folders, pagination, sort; empty/loading/error per shell conventions
@@ -152,7 +152,6 @@ Phase 8 shell work introduced storage routes. **Product decision (2026-11-14):**
 - **Personal profile avatars** in org inventory or quota (separate approved spec)
 - Per-user personal file drives (non-org) unless added later
 - Studio/Console/Web app-specific asset pipelines (Auth account hub first)
-- **Separate** Vercel Blob stores for org vs avatars
 - Automatic orphan sweeper for **personal** avatars (Option D) — [profile-avatar-blob.md](./profile-avatar-blob.md)
 - Autumn subscription / credit purchase flows (billing module; [autumn-usage-metering.md](./autumn-usage-metering.md))
 - Phase 9 full data export archive (may reference file list later)
@@ -164,7 +163,7 @@ Phase 8 shell work introduced storage routes. **Product decision (2026-11-14):**
 
 | Decision                 | Proposed owner                                      | Notes                                                                      |
 | ------------------------ | --------------------------------------------------- | -------------------------------------------------------------------------- |
-| Vendor Blob I/O          | `@packages/blob`                                    | Same store; org path prefix convention TBD                                 |
+| Vendor Blob I/O          | `@packages/blob`                                    | Separate private store; org path prefix is scoped                          |
 | File metadata schema     | `@packages/drizzle` + migration                     | **Org-scoped** rows; folders; permissions                                  |
 | Domain services / ACL    | `@modules/storage` (new)                            | Enforce org + role + owner-granted ACL                                     |
 | oRPC + React Query       | `@modules/storage`                                  | Active org from session; never client-supplied org id without verification |
@@ -200,7 +199,7 @@ Phase 8 shell work introduced storage routes. **Product decision (2026-11-14):**
 | `created_at` / `updated_at` / `trashed_at` / `purged_at` | Trash lifecycle; purge after **7 days**                                                                                                                                           |
 | `checksum` (optional)                                    | Integrity                                                                                                                                                                         |
 
-**Blob layout (single store):**
+**Blob layout (separate public avatar and private document stores):**
 
 | Prefix (conceptual)                               | Contents                                | Delete policy                               |
 | ------------------------------------------------- | --------------------------------------- | ------------------------------------------- |
@@ -289,19 +288,21 @@ Phase 8 shell work introduced storage routes. **Product decision (2026-11-14):**
 
 ## Environment and dependencies
 
-| Variable                | Required (today) | Used by                                     |
-| ----------------------- | ---------------- | ------------------------------------------- |
-| `BLOB_READ_WRITE_TOKEN` | Yes              | Personal avatar; org storage                |
-| `BLOB_STORE_ID`         | Yes              | Same single store                           |
-| `DATABASE_URL`          | Yes              | Org metadata, permissions, trash scheduling |
+| Variable                        | Required (today) | Used by                                                     |
+| ------------------------------- | ---------------- | ----------------------------------------------------------- |
+| `BLOB_READ_WRITE_TOKEN`         | Yes (avatars)    | Public avatar store only                                    |
+| `BLOB_STORE_ID`                 | Yes (avatars)    | Public avatar store ID                                      |
+| `BLOB_PRIVATE_READ_WRITE_TOKEN` | Yes (org files)  | Private documents and data-export store; no public fallback |
+| `BLOB_PRIVATE_STORE_ID`         | Yes (org files)  | Private store ID, distinct from public                      |
+| `DATABASE_URL`                  | Yes              | Org metadata, permissions, trash scheduling                 |
 
-**Provider (decided):** **One Vercel Blob store** — logical separation via prefixes and ACL/signing, not multiple stores.
+**Provider (decided):** **Separate Vercel Blob stores** — public avatars use the public store; private organization documents and privacy exports use the private store with path-scoped signing.
 
 ## Plugins / integrations
 
 | Capability             | v1                                                                                                                                                 |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vercel Blob            | **Yes** — single store                                                                                                                             |
+| Vercel Blob            | **Yes** — separate public and private stores                                                                                                       |
 | Better Auth org plugin | **Required blocker** — [better-auth.md](./better-auth.md)                                                                                          |
 | Billing meter          | **Autumn** (approved) — subscriptions, credits, invoices; org quota limits synced to DB per [autumn-usage-metering.md](./autumn-usage-metering.md) |
 
@@ -343,12 +344,12 @@ v1 storage is **organization-first**:
 
 ## Conflicts and alignment with approved / draft specs
 
-| Topic                     | Conflict?                                                           | Resolution                                                                          |
-| ------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Avatar **Option A**       | **No** if purge scoped to org prefixes only                         | Org hub uses `del` on trash purge; personal `loftlancer/avatars/` unchanged         |
-| Account delete + Blob     | **UX** for org vs personal                                          | Personal avatars retain; org files follow org trash/purge and org lifecycle TBD     |
-| better-auth **no org v1** | **Yes** — storage blocked                                           | Implement org context first ([Blockers](#blockers-before-approval--implementation)) |
-| Single Blob store         | **Aligned** with [profile-avatar-blob.md](./profile-avatar-blob.md) | Prefix + ACL separation                                                             |
+| Topic                     | Conflict?                                                                  | Resolution                                                                          |
+| ------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Avatar **Option A**       | **No** if purge scoped to org prefixes only                                | Org hub uses `del` on trash purge; personal `loftlancer/avatars/` unchanged         |
+| Account delete + Blob     | **UX** for org vs personal                                                 | Personal avatars retain; org files follow org trash/purge and org lifecycle TBD     |
+| better-auth **no org v1** | **Yes** — storage blocked                                                  | Implement org context first ([Blockers](#blockers-before-approval--implementation)) |
+| Separate Blob stores      | **Approved Dec 2026** ([profile-avatar-blob.md](./profile-avatar-blob.md)) | Public avatars; private org files + exports                                         |
 
 ## Gaps / open questions
 
@@ -383,9 +384,9 @@ _Answered items: [Decisions](#decisions-user-input-2026-11-14) (round 1), [round
 
 ## Additional findings to resolve before implementation
 
-- **Proposed approach:** Use atomic quota reservations, recoverable pending uploads, grant-aware queries, and serialized restore/purge operations, with tests for races and partial failures. See the [design answers](./entitlements-design-answers.md#storage-system). Count each pending upload once and do not add trashed bytes again on restore if they already count. The proposed single-store public/private implementation is invalid and remains blocked pending an architecture amendment.
+- **Proposed approach:** Use atomic quota reservations, recoverable pending uploads, grant-aware queries, and serialized restore/purge operations, with tests for races and partial failures. See the [design answers](./entitlements-design-answers.md#storage-system). Count each pending upload once and do not add trashed bytes again on restore if they already count. Public/private separation has been amended to use separate stores.
 
-- **Blob access conflict:** Public personal avatars and private organization files cannot be separated solely by prefixes in one store: Vercel Blob access is configured per store. Reconcile the single-store decision with private access before implementation. See [Vercel Blob access modes](https://vercel.com/docs/vercel-blob).
+- **Blob access conflict:** Public personal avatars and private organization files cannot be separated solely by prefixes in one store: Vercel Blob access is configured per store. The amended separate-store architecture resolves this conflict. See [Vercel Blob access modes](https://vercel.com/docs/vercel-blob).
 - **Atomic quota:** Reserve quota for concurrent and pending uploads and reconcile reservations when uploads fail or expire. Define whether pending files, trash, and replaced avatars count until permanent deletion.
 - **Plan transitions:** Resolve the interim 5 GB limit against the approved Free limit of 2 GB, and define upload, restore, read, and delete behavior when a plan change leaves an org over quota.
 - **Blob and metadata consistency:** Define recovery for failed metadata commits after upload, failed blob deletes, interrupted uploads, and orphaned blobs; make cleanup retryable and scoped to the correct organization.
@@ -414,7 +415,7 @@ _Answered items: [Decisions](#decisions-user-input-2026-11-14) (round 1), [round
 - [x] Max file **4 MB**; trash purge via **Vercel Cron** ([R4](#decisions-user-input-2026-11-14-round-2), [R5](#decisions-user-input-2026-11-14-round-2))
 - [x] Sequencing: org before storage ([R1](#decisions-user-input-2026-11-14-round-2))
 - [x] Org blocker acknowledged — storage implementation starts **after** Better Auth org slice ([R1](#decisions-user-input-2026-11-14-round-2), [R9](#decisions-user-input-2026-11-14-round-3))
-- [x] Single Vercel Blob store + prefix convention named (`loftlancer/orgs/{orgId}/…`, personal `loftlancer/avatars/`)
+- [x] Separate Vercel Blob stores + prefix convention named (`loftlancer/orgs/{orgId}/…`, personal `loftlancer/avatars/`)
 - [x] Plan-derived org cap (2 GB / 5 GB + credits) and 7-day trash + blob `del` for org paths explicit (amendment **Applied 2026-11-14**)
 - [x] Personal avatar Option A explicit (no contradiction)
 - [x] Folder model — max depth **5** accepted ([R7](#decisions-user-input-2026-11-14-round-3))

@@ -1,6 +1,6 @@
 import { beginActivity, recordActivity } from "@modules/activity/server"
 import { requireSecurityDb } from "@modules/security/server"
-import { put } from "@packages/blob"
+import { createPrivateBlobDownloadUrl, putPrivateBlob } from "@packages/blob"
 import { userDataExportRequest } from "@packages/drizzle/schema"
 import { logger } from "@packages/logger/server"
 import { and, desc, eq, gte } from "drizzle-orm"
@@ -47,7 +47,7 @@ export async function createDataExportRequest(
 
   const requestId = crypto.randomUUID()
   const submittedAt = new Date()
-  const expiresAt = new Date(submittedAt.getTime() + EXPORT_LINK_TTL_MS)
+  const validUntil = submittedAt.getTime() + EXPORT_LINK_TTL_MS
 
   const activity = beginActivity({
     actionId: "privacy.data_export.request",
@@ -58,11 +58,14 @@ export async function createDataExportRequest(
   const exportPayload = await buildPrivacyUserDataExport(userId)
   const json = `${JSON.stringify(exportPayload, null, 2)}\n`
   const path = privacyExportBlobPath(userId, requestId)
-  const blob = await put(path, json, {
-    access: "private",
+  const blob = await putPrivateBlob(path, json, {
     contentType: "application/json; charset=utf-8",
     addRandomSuffix: false,
   })
+
+  const download = await createPrivateBlobDownloadUrl(path, validUntil)
+  const expiresAt = new Date(download.expiresAt)
+  const downloadUrl = download.url
 
   await requireSecurityDb().transaction(async (tx) => {
     await tx.insert(userDataExportRequest).values({
@@ -91,7 +94,7 @@ export async function createDataExportRequest(
   await sendPrivacyDataExportReadyEmail({
     to: userEmail,
     userId,
-    downloadUrl: blob.url,
+    downloadUrl,
     expiresAt: expiresAt.toISOString(),
   })
 
@@ -106,7 +109,7 @@ export async function createDataExportRequest(
   return {
     requestId,
     submittedAt: submittedAt.toISOString(),
-    downloadUrl: blob.url,
+    downloadUrl,
     expiresAt: expiresAt.toISOString(),
   }
 }

@@ -1,5 +1,5 @@
 import { trackBillingUsage } from "@packages/billing"
-import { del, put } from "@packages/blob"
+import { deletePrivateBlob, putPrivateBlob } from "@packages/blob"
 import { orgStorageItem } from "@packages/drizzle/schema"
 import { logger } from "@packages/logger/server"
 import { createFailed, createSuccess } from "@packages/orpc"
@@ -18,7 +18,7 @@ import {
 
 async function abortIncompleteOrgStorageBlob(pathname: string) {
   try {
-    await del(pathname)
+    await deletePrivateBlob(pathname)
   } catch {
     logger.error("service.failed", {
       app: "auth",
@@ -94,8 +94,7 @@ export async function completeStorageUploadService(input: {
 
   let blobWritten = false
   try {
-    await put(row.blobPathname, input.file, {
-      access: "private",
+    await putPrivateBlob(row.blobPathname, input.file, {
       contentType,
       addRandomSuffix: false,
     })

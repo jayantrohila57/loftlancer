@@ -955,6 +955,7 @@
     "triggerLabel": "Open command menu"
   },
   "pricing": {
+    "sandboxNotice": "Test billing only. No real charges will be made.",
     "title": "Pricing",
     "description": "Choose a plan and start planning work with Loftlancer.",
     "eyebrow": "Plans",
@@ -1089,6 +1090,7 @@
     "close": "Close"
   },
   "pricingPage": {
+    "sandboxNotice": "Pre-launch preview. Displayed prices are illustrative; test checkout uses the sandbox plan prices. No real charges will be made.",
     "eyebrow": "Plans",
     "title": "Pricing that scales with client work",
     "subtitle": "Start planning and validating scope for free. Upgrade when you need more active projects, client seats, and delivery tooling.",

@@ -74,6 +74,7 @@ Shared secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `ENCRYPTION_KEY`, OAuth, R
 | `BILLING_PAYMENT_GRACE_DAYS`                                         | optional                             | Days after payment failure before downgrade                           |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`                | optional                             | Per-plan rate limits                                                  |
 | `BETTER_STACK_SOURCE_TOKEN`                                          | optional                             | Log shipping                                                          |
+| `BETTER_STACK_INGESTING_HOST`                                        | optional                             | Verified Better Stack HTTPS source host; omit to use the legacy host  |
 | `BETTERSTACK_API_TOKEN` / `BETTERSTACK_STATUS_PAGE_ID`               | optional                             | Web `/status` ([betterstack.md](betterstack.md))                      |
 | `MCP_RESOURCE_URL`                                                   | optional                             | MCP resource URL                                                      |
 | `OAUTH_TRUSTED_CLIENT_IDS`                                           | optional                             | Trusted OAuth clients (comma-separated)                               |
@@ -94,7 +95,8 @@ Shared secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `ENCRYPTION_KEY`, OAuth, R
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `CRON_SECRET`                                             | Bearer token for Auth cron routes (`/api/cron/*`) — [vercel-deploy.md](apps/vercel-deploy.md) |
 | `AI_GATEWAY_API_KEY` / `AI_GATEWAY_BASE_URL`              | Vercel AI Gateway                                                                             |
-| `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN`                 | Vercel Blob storage                                                                           |
+| `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN`                 | Public Vercel Blob store for profile avatars                                                  |
+| `BLOB_PRIVATE_STORE_ID` / `BLOB_PRIVATE_READ_WRITE_TOKEN` | Separate private Vercel Blob store for organization files and personal data exports           |
 | `KV_*` / `REDIS_URL`                                      | Vercel KV / Redis (aliases often mirror Upstash)                                              |
 | `POSTHOG_PROJECT_ID` / `POSTHOG_PERSONAL_API_KEY`         | Server-side PostHog (build/deploy)                                                            |
 | `AUTH_SECURITY_TEST_DATABASE_URL`                         | Security test DB                                                                              |

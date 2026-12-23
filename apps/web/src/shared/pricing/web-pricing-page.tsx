@@ -36,6 +36,9 @@ export async function WebPricingPage({
             {t("description")}
           </p>
         </div>
+        <p className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+          {t("sandboxNotice")}
+        </p>
         <WebPricingCheckoutResume planId={resumePlanId} plans={plans} />
         <WebPricingPlans
           locale={locale}

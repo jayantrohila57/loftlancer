@@ -1,14 +1,14 @@
-import { put } from "@packages/blob"
+import { putPublicBlob } from "@packages/blob"
 
 export async function storeAvatar(
   file: File,
   extension: string,
   contentType: string
 ) {
-  const blob = await put(
+  const blob = await putPublicBlob(
     `loftlancer/avatars/${crypto.randomUUID()}.${extension}`,
     file,
-    { access: "public", contentType, addRandomSuffix: true }
+    { contentType, addRandomSuffix: true }
   )
   return { url: blob.url }
 }

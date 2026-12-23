@@ -2,6 +2,7 @@ import { readActiveOrganizationId } from "@modules/org/utils/org.session"
 import { getAuth } from "@packages/better-auth"
 import { getDb } from "@packages/drizzle"
 import { member } from "@packages/drizzle/schema"
+import { serverEnv } from "@packages/t3-env/server"
 import { and, eq } from "drizzle-orm"
 
 import {
@@ -9,14 +10,33 @@ import {
   ORG_STORAGE_MULTIPART_OVERHEAD_BYTES,
 } from "../utils/constants/storage.constants.limits"
 import { completeStorageUploadService } from "./services/storage.service.complete-upload"
+import {
+  storageUploadPreflight,
+  withStorageUploadCors,
+} from "./shared/storage.upload-cors"
 
 class StorageBodyTooLargeError extends Error {}
 
-export async function uploadOrgStorageFile(request: Request) {
-  const origin = request.headers.get("origin")
-  if (!origin || origin !== new URL(request.url).origin) {
-    return Response.json({ error: "Invalid request origin." }, { status: 403 })
-  }
+function configuredStudioUrl() {
+  return (
+    serverEnv.STUDIO_APP_URL ??
+    (serverEnv.NODE_ENV === "development" ? "http://localhost:3003" : undefined)
+  )
+}
+
+export function preflightOrgStorageUpload(request: Request) {
+  return storageUploadPreflight(request, configuredStudioUrl())
+}
+
+export function uploadOrgStorageFile(request: Request) {
+  return withStorageUploadCors(
+    request,
+    handleStorageUpload,
+    configuredStudioUrl()
+  )
+}
+
+async function handleStorageUpload(request: Request) {
   const session = await getAuth().api.getSession({ headers: request.headers })
   if (!session) {
     return Response.json({ error: "Sign in first." }, { status: 401 })

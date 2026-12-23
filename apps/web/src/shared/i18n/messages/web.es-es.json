@@ -955,6 +955,7 @@
     "triggerLabel": "Abrir menú de comandos"
   },
   "pricing": {
+    "sandboxNotice": "Facturación de prueba. No se realizarán cargos reales.",
     "title": "Precios",
     "description": "Elige un plan y empieza a planificar el trabajo con Loftlancer.",
     "eyebrow": "Planes",
@@ -1089,6 +1090,7 @@
     "close": "Cerrar"
   },
   "pricingPage": {
+    "sandboxNotice": "Vista previa antes del lanzamiento. Los precios mostrados son orientativos; el proceso de prueba utiliza los precios del entorno de pruebas. No se realizarán cargos reales.",
     "eyebrow": "Planes",
     "title": "Precios que crecen con tu trabajo con clientes",
     "subtitle": "Empieza a planificar y validar el alcance gratis. Mejora cuando necesites más proyectos activos, asientos de cliente y herramientas de entrega.",

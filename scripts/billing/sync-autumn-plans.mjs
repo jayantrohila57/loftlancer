@@ -38,6 +38,11 @@ if (!secretKey || !serverURL) {
   process.exit(1)
 }
 
+if (!/^am_sk_test_\S+$/.test(secretKey)) {
+  console.error("Refusing to sync plans outside the Autumn sandbox")
+  process.exit(1)
+}
+
 const client = new Autumn({
   secretKey,
   serverURL,

@@ -1,4 +1,4 @@
-import { serverEnv } from "@packages/t3-env/server"
+import { readSandboxAutumnSecretKey, serverEnv } from "@packages/t3-env/server"
 import { autumn } from "autumn-js/better-auth"
 import { organization } from "better-auth/plugins/organization"
 
@@ -14,7 +14,7 @@ export function buildOrganizationPlugin() {
 export function buildAutumnPlugin() {
   return autumn({
     customerScope: "organization",
-    secretKey: serverEnv.AUTUMN_SECRET_KEY,
+    secretKey: readSandboxAutumnSecretKey(),
     baseURL: serverEnv.AUTUMN_API_BASE_URL,
   })
 }

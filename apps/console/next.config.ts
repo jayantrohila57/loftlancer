@@ -21,6 +21,12 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // Release Webpack memory before TypeScript checks on the standard build runner.
+  experimental: {
+    cpus: 1,
+    webpackBuildWorker: true,
+    webpackMemoryOptimizations: true,
+  },
   async headers() {
     return [
       {

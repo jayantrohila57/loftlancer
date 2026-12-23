@@ -1,69 +1,90 @@
-# Vercel deploy (monorepo Services)
+# Vercel production deployment (standalone projects)
 
-Single production domain with **Vercel Services** — root [`vercel.json`](../../vercel.json). Local dev stays multi-port ([web-dev.md](./web-dev.md), [auth-dev.md](./auth-dev.md), [studio-dev.md](./studio-dev.md), [console-dev.md](./console-dev.md)).
+The production topology is four standalone Vercel projects from one pnpm/Turborepo monorepo. The original multi-service deployment remains available only as a rollback reference; root [`vercel.json`](../../vercel.json) describes that legacy topology, not the current production routing.
 
-## Service map
+Local development remains multi-port: [Web](./web-dev.md), [Auth](./auth-dev.md), [Studio](./studio-dev.md), [Console](./console-dev.md).
 
-| Service   | App root       | Public path   | `next-intl` URLs (production) | `basePath` today                         |
-| --------- | -------------- | ------------- | ----------------------------- | ---------------------------------------- |
-| `web`     | `apps/web`     | `/` (default) | `/en-us`, `/en-in`, `/es-es`  | none                                     |
-| `auth`    | `apps/auth`    | `/auth/*`     | `/auth/en-us`, …              | `/auth` in `next.config.ts` (fixed)      |
-| `studio`  | `apps/studio`  | `/studio/*`   | `/studio/en-us`, …            | `/studio` via `NEXT_BASE_PATH` at build  |
-| `console` | `apps/console` | `/console/*`  | `/console/en-us`, …           | `/console` via `NEXT_BASE_PATH` at build |
+## Production routing
 
-Rewrites send traffic to the matching service before the `web` catch-all (`/:path*`). Order matters: **auth → studio → console → web**.
+| Project              | App root       | Canonical public URL             | Next.js basePath |
+| -------------------- | -------------- | -------------------------------- | ---------------- |
+| `loftlancer-web`     | `apps/web`     | https://loftlancer.com           | none             |
+| `loftlancer-auth`    | `apps/auth`    | https://auth.loftlancer.com/auth | `/auth`          |
+| `loftlancer-studio`  | `apps/studio`  | https://studio.loftlancer.com    | none             |
+| `loftlancer-console` | `apps/console` | https://console.loftlancer.com   | none             |
 
-## Build
+Web is canonical on the apex. `www.loftlancer.com` redirects permanently (308) to the apex; the temporary `web.loftlancer.com` redirects (307) to the apex. Auth retains its fixed `/auth` base path and OAuth/API paths. Studio and Console run at their standalone roots; do not configure the old `NEXT_BASE_PATH=/studio` or `/console` for these projects.
 
-From repo root via each service’s `installCommand` / `buildCommand` in `vercel.json` (`pnpm install`, `pnpm turbo run build --filter=<name>`). `VERCEL_SERVICES=1` and `NEXT_BASE_PATH` are listed in root `turbo.json` `globalEnv`.
+For legacy bookmarks, the apex Web app redirects `/auth/:path*` to the Auth host with `/auth` intact, and `/studio/:path*` and `/console/:path*` to their standalone hosts without the old mount prefix. These 307 redirects are enabled only for the configured standalone production origins and preserve the trailing path.
 
-**Studio / console:** `vercel.json` passes `NEXT_BASE_PATH=/studio` and `/console` at build time. Each app reads it in `app.config.ts` + `next.config.ts` (`basePath`, `NEXT_PUBLIC_BASE_PATH`). Local dev omits `NEXT_BASE_PATH` (no mount). Auth hard-codes `/auth` and does not use `NEXT_BASE_PATH`.
+## Sequential deployment
 
-## Environment (preview + production)
+1. Validate the change in `loftlancer-development`; follow the release workflow into `loftlancer-production`.
+2. Select the affected standalone project. Build one app at a time rather than building all four simultaneously.
+3. Install command from its app root: `cd ../.. && pnpm install`. Keep the dependency graph managed by Turborepo.
+4. Use the memory-limited, filtered production build commands from each app root:
 
-Set on the **Vercel project** (shared across services unless you split projects):
+   | App     | Command                                                          |
+   | ------- | ---------------------------------------------------------------- |
+   | Auth    | `cd ../.. && pnpm turbo run build --filter=auth -- --webpack`    |
+   | Web     | `cd ../.. && pnpm turbo run build --filter=web -- --webpack`     |
+   | Studio  | `cd ../.. && pnpm turbo run build --filter=studio -- --webpack`  |
+   | Console | `cd ../.. && pnpm turbo run build --filter=console -- --webpack` |
 
-| Variable                                  | Example (single domain)                                                                     |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                            | Postgres (Neon, etc.)                                                                       |
-| `BETTER_AUTH_SECRET`                      | 32+ chars                                                                                   |
-| `BETTER_AUTH_URL`                         | `https://<domain>/auth`                                                                     |
-| `NEXT_PUBLIC_AUTH_APP_URL`                | same as `BETTER_AUTH_URL`                                                                   |
-| `APP_PUBLIC_URL`                          | Per-app canonical URL (Auth build uses auth URL; Studio `https://<domain>/studio`, etc.)    |
-| `STUDIO_APP_URL`                          | `https://<domain>/studio`                                                                   |
-| `CONSOLE_APP_URL`                         | `https://<domain>/console`                                                                  |
-| `CRON_SECRET`                             | Random secret; Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`                      |
-| `BLOB_READ_WRITE_TOKEN` / `BLOB_STORE_ID` | When Blob uploads are enabled                                                               |
-| `NEXT_PUBLIC_SENTRY_DSN` / `SENTRY_*`     | Optional error reporting ([`@packages/sentry`](../../packages/sentry/AGENTS.md))            |
-| `OBSERVABILITY_TRACING_*` / `OTEL_*`      | Optional OTLP tracing ([`@packages/observability`](../../packages/observability/AGENTS.md)) |
-| `NEXT_PUBLIC_POSTHOG_*`                   | Optional product analytics (Studio; consent via Account → Privacy)                          |
-| `MCP_RESOURCE_URL`                        | Auth MCP protected resource (`https://<domain>/auth/api/mcp`)                               |
+   Use the existing memory-limited production build settings; do not change local dev bundlers solely for deployment.
 
-Enable **Vercel Web Analytics** and **Speed Insights** in the Vercel project dashboard (no env vars — wired via `@packages/analytics`).
+5. Wait until the deployment is Ready, verify the domain and smoke tests, and only then build the next project. For changes crossing an Auth API/client boundary, deploy Auth first and its dependent client next.
 
-OAuth callback URLs must include Auth `basePath`, e.g. `https://<domain>/auth/api/auth/callback/github`.
+## Environment and shared services
 
-## Cron
+Each Vercel project owns its environment variables; configure shared credentials consistently only in apps that consume them. Follow [environment setup](../env-setup.md), keep secrets server-only, and retain environment-specific credentials for Preview and Production. Never copy production secrets into documentation or commit them to Git.
 
-| Path                           | Handler                                             | Schedule (`vercel.json`)      |
-| ------------------------------ | --------------------------------------------------- | ----------------------------- |
-| `/auth/api/cron/storage-purge` | `apps/auth/src/app/api/cron/storage-purge/route.ts` | Daily `0 3 * * *` (03:00 UTC) |
+| Variable / group                                                | Production configuration                                                              |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                  | Shared Neon PostgreSQL production database                                            |
+| `BETTER_AUTH_SECRET`                                            | Consistent shared session signing secret                                              |
+| `BETTER_AUTH_URL` / `NEXT_PUBLIC_AUTH_APP_URL`                  | `https://auth.loftlancer.com/auth`                                                    |
+| `BETTER_AUTH_COOKIE_DOMAIN`                                     | `loftlancer.com` for HTTPS shared sessions                                            |
+| `APP_PUBLIC_URL`                                                | Each app's canonical URL                                                              |
+| `WEB_APP_URL`                                                   | `https://loftlancer.com`                                                              |
+| `STUDIO_APP_URL`                                                | `https://studio.loftlancer.com`                                                       |
+| `CONSOLE_APP_URL`                                               | `https://console.loftlancer.com`                                                      |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`           | Shared Redis wherever required for session/rate limiting                              |
+| OAuth, Resend and Autumn                                        | Auth/provider credentials per environment; OAuth callbacks include the Auth base path |
+| `CRON_SECRET`                                                   | Auth only; never browser-exposed                                                      |
+| `BLOB_READ_WRITE_TOKEN` / `BLOB_STORE_ID`                       | Auth only; public avatar store                                                        |
+| `BLOB_PRIVATE_READ_WRITE_TOKEN` / `BLOB_PRIVATE_STORE_ID`       | Auth only; private organization documents and privacy exports                         |
+| `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_*`, `OBSERVABILITY_TRACING_*` | Error reporting and tracing; secrets server-only                                      |
+| `BETTER_STACK_SOURCE_TOKEN` / `BETTER_STACK_INGESTING_HOST`     | Server-side log ingestion                                                             |
+| `BETTERSTACK_API_TOKEN` / `BETTERSTACK_STATUS_PAGE_ID`          | Web status UI                                                                         |
+| `NEXT_PUBLIC_POSTHOG_*` / `NEXT_PUBLIC_GA_MEASUREMENT_ID`       | Consent-aware analytics as appropriate to each app                                    |
+| `MCP_RESOURCE_URL`                                              | `https://auth.loftlancer.com/auth/api/mcp`                                            |
 
-Requires `CRON_SECRET` in production (dev allows missing secret). No other cron route handlers exist in the repo yet; future jobs (e.g. entitlements reconcile from [requirements](../work/requirements/entitlements-design-answers.md)) should be added here only after `route.ts` exists.
+Auth owns sign-in, session APIs, organization storage RPC and upload, avatar upload, privacy export, billing webhook and cron routes. Studio and Console consume the appropriate server APIs and shared data; do not distribute Auth-only storage credentials.
 
-## Dashboard checklist
+### Blob separation
 
-1. **New project** → import repo → confirm root `vercel.json` is detected (Vercel Services).
-2. **Node** ≥ 26 (see root `package.json` `engines`).
-3. **Environment variables** — table above; mark secrets for Production and Preview as needed.
-4. **Cron** — confirm job appears after deploy; first run hits Auth with Bearer `CRON_SECRET`.
-5. **Blob** — link store to project when storage uploads ship.
-6. **Git** — `git.deploymentEnabled` in `vercel.json` limits auto-deploys to `main`; adjust branch name if your default differs.
-7. **Smoke** — `GET /api/health/db` (web), `GET /auth/api/health/db` (auth); sign-in redirect to `/auth/{locale}/sign-in`.
+- Public profile avatars retain the original public store and their public URLs.
+- Organization documents and personal data exports use a distinct private store, with scoped, expiring signed reads. No implicit public or OIDC fallback is permitted.
+- Both private credentials must refer to the same private store and must differ from the original public store. Do not relabel or replace the public credentials.
+- Studio multipart upload uses the absolute Auth URL including `/auth`, sends credentials, and accepts only the exact configured Studio origin (or the Auth same origin). CORS does not replace session validation or organization membership checks.
+- Inventory and migrate any existing private objects before switching stores; the pre-cutover DB inventory found no organization storage items or personal export requests. Do not silently fall back to public storage.
 
-## Alternatives
+OAuth callback URLs must include Auth's base path, for example `https://auth.loftlancer.com/auth/api/auth/callback/github` and the equivalent Google callback. Redirects and trusted client origins must be exact HTTPS first-party values.
 
-- **Subdomains** (`studio.<domain>`, `console.<domain>`) without `basePath` — separate Vercel projects or services without `/studio` `/console` rewrites; set `STUDIO_APP_URL` / `CONSOLE_APP_URL` accordingly.
-- **Auth-only path mount** — ship `web` + `auth` first; drop studio/console rewrites in `vercel.json` if you defer those services.
+## Scheduled jobs and rollback
 
-**Router:** [../README.md](../README.md) · **Health:** [../modules/health-checks.md](../modules/health-checks.md)
+Only the standalone Auth project runs production cron jobs. [`apps/auth/vercel.json`](../../apps/auth/vercel.json) defines:
+
+| Path                           | UTC schedule              |
+| ------------------------------ | ------------------------- |
+| `/auth/api/cron/storage-purge` | `0 3 * * *` (03:00 daily) |
+| `/auth/api/cron/billing-grace` | `0 4 * * *` (04:00 daily) |
+
+The legacy combined project has Git disconnected and its cron jobs disabled to prevent duplicate deployment and scheduled effects. Preserve the old deployment as rollback reference. It still retains two team resources (the public Blob store and Redis); do not remove it until their retention and continued access are verified and removal is approved. Do not reconnect Git or re-enable legacy cron jobs as part of routine standalone releases. For a failed standalone release, roll back that project's deployment to a known-good compatible build first. If switching domains or restoring legacy routing becomes necessary, coordinate deployment versions, app origins, authentication, and one active scheduler before enabling any jobs. Never run the old and new schedulers simultaneously.
+
+## Smoke tests
+
+Check `GET /api/health` and `GET /api/health/db` on each app, using `/auth/api/health` and `/auth/api/health/db` on Auth. Confirm HTTP 200 and `ok: true`, apex routing, old bookmarks, Auth login/session and cross-app navigation. Test provider-backed features individually; a green DB probe or build does not establish that all integrations work.
+
+See [production integration audit](./production-integration-audit.md), [Better Stack](../betterstack.md) and [health checks](../modules/health-checks.md).

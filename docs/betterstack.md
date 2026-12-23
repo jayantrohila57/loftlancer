@@ -2,7 +2,7 @@
 
 Loftlancer serves a first-party status experience at **`/status`** (web app). Monitor data is sourced from the [Better Stack Uptime API](https://betterstack.com/docs/uptime/api/getting-started-with-uptime-api/) with a public JSON fallback (`https://loftlancer.betteruptime.com/index.json`).
 
-## Environment variables (Vercel **web** service)
+## Environment variables (standalone Vercel **Web** project)
 
 | Variable                     | Required    | Description                                                                                                                                                              |
 | ---------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -27,15 +27,15 @@ Edit regex rules when Better Stack `public_name` values change.
 
 ## Monitors to configure in Better Stack
 
-Create **HTTP** monitors pointed at production URLs on `loftlancer.com` (Vercel Services). Use **multi-region** checks where your plan allows; on Hobby, prefer the default regions Better Stack provides for HTTP monitors.
+Create **HTTP** monitors pointed at the four standalone production app URLs. Use **multi-region** checks where your plan allows; on Hobby, prefer the default regions Better Stack provides for HTTP monitors.
 
-| Monitor name (public) | URL                                         | Check type | Expected                            | Interval | Regions                    |
-| --------------------- | ------------------------------------------- | ---------- | ----------------------------------- | -------- | -------------------------- |
-| Website home          | `https://loftlancer.com/api/health`         | HTTP       | `200`, JSON `"ok": true`            | 3 min    | EU + US (or all available) |
-| Auth                  | `https://loftlancer.com/auth/api/health`    | HTTP       | `200`, `"service": "auth"`          | 3 min    | EU + US                    |
-| Studio                | `https://loftlancer.com/studio/api/health`  | HTTP       | `200`, `"service": "studio"`        | 3 min    | EU + US                    |
-| Console               | `https://loftlancer.com/console/api/health` | HTTP       | `200`, `"service": "console"`       | 3 min    | EU + US                    |
-| API / DB readiness    | `https://loftlancer.com/api/health/db`      | HTTP       | `200`, `"ok": true` when DB healthy | 3 min    | EU + US                    |
+| Monitor name (public) | URL                                           | Check type | Expected                            | Interval | Regions                    |
+| --------------------- | --------------------------------------------- | ---------- | ----------------------------------- | -------- | -------------------------- |
+| Website home          | `https://loftlancer.com/api/health`           | HTTP       | `200`, JSON `"ok": true`            | 3 min    | EU + US (or all available) |
+| Auth                  | `https://auth.loftlancer.com/auth/api/health` | HTTP       | `200`, `"service": "auth"`          | 3 min    | EU + US                    |
+| Studio                | `https://studio.loftlancer.com/api/health`    | HTTP       | `200`, `"service": "studio"`        | 3 min    | EU + US                    |
+| Console               | `https://console.loftlancer.com/api/health`   | HTTP       | `200`, `"service": "console"`       | 3 min    | EU + US                    |
+| API / DB readiness    | `https://loftlancer.com/api/health/db`        | HTTP       | `200`, `"ok": true` when DB healthy | 3 min    | EU + US                    |
 
 Attach each monitor to status page **267755** (or your replacement page) in the section layout that matches the UI groups above.
 
@@ -45,8 +45,8 @@ Each app exposes a cheap JSON probe:
 
 - Web: `GET /api/health` (+ existing `GET /api/health/db`)
 - Auth: `GET /auth/api/health` (+ `GET /auth/api/health/db`)
-- Studio: `GET /studio/api/health` (+ `GET /studio/api/health/db`)
-- Console: `GET /console/api/health` (+ `GET /console/api/health/db`)
+- Studio: `GET /api/health` (+ `GET /api/health/db`) on the standalone Studio host
+- Console: `GET /api/health` (+ `GET /api/health/db`) on the standalone Console host
 
 When `DATABASE_URL` is set for an app, `/api/health` includes a `checks.database` block; failures return HTTP `503`.
 

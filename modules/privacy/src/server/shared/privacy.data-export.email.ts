@@ -41,5 +41,6 @@ export async function sendPrivacyDataExportReadyEmail(input: {
     subject: copy.subject,
     html: copy.html,
     text: copy.text,
+    suppressDevelopmentBody: true,
   })
 }

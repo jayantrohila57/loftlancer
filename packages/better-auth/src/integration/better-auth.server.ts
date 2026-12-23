@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto"
+
 import * as schema from "@packages/drizzle/schema"
 import { serverEnv } from "@packages/t3-env/server"
 import { betterAuth } from "better-auth"
@@ -11,7 +13,10 @@ import {
   sendChangeEmailConfirmationDelivery,
   sendVerificationEmailDelivery,
 } from "./better-auth.email"
-import { getTrustedAuthOrigins } from "./better-auth.origins"
+import {
+  getAuthCookieDomain,
+  getTrustedAuthOrigins,
+} from "./better-auth.origins"
 import { resolveAuthApiPaths } from "./better-auth.paths"
 import { buildAuthPlugins } from "./better-auth.plugins"
 import {
@@ -34,7 +39,20 @@ function getAuthConfigKey(): string {
   const redisConfigured = Boolean(
     serverEnv.UPSTASH_REDIS_REST_URL && serverEnv.UPSTASH_REDIS_REST_TOKEN
   )
-  return `${serverEnv.BETTER_AUTH_URL}|${serverEnv.DATABASE_URL ?? ""}|${serverEnv.BETTER_AUTH_DEVICE_CLIENT_IDS ?? ""}|${serverEnv.BETTER_AUTH_DEVICE_SCOPES ?? ""}|redis=${redisConfigured ? "1" : "0"}|mcp-oauth-v1|sso-v1|soft-delete-v2|device-authorization-v1|org-v1|autumn-v1|rate-limit-v1|cookie-cache-v1|email-verification-v1`
+  // Next.js can reload .env while preserving globalThis during development.
+  // Include a digest of configured credentials so the provider registry updates
+  // when a provider is enabled, disabled, or rotated without a full restart.
+  const providerKey = createHash("sha256")
+    .update(
+      JSON.stringify([
+        serverEnv.GITHUB_CLIENT_ID,
+        serverEnv.GITHUB_CLIENT_SECRET,
+        serverEnv.GOOGLE_CLIENT_ID,
+        serverEnv.GOOGLE_CLIENT_SECRET,
+      ])
+    )
+    .digest("hex")
+  return `${serverEnv.BETTER_AUTH_URL}|${serverEnv.DATABASE_URL ?? ""}|${serverEnv.BETTER_AUTH_DEVICE_CLIENT_IDS ?? ""}|${serverEnv.BETTER_AUTH_DEVICE_SCOPES ?? ""}|redis=${redisConfigured ? "1" : "0"}|providers=${providerKey}|cookieDomain=${serverEnv.BETTER_AUTH_COOKIE_DOMAIN ?? ""}|origins=${getTrustedAuthOrigins().join(",")}|mcp-oauth-v1|sso-v1|soft-delete-v2|device-authorization-v1|org-v1|autumn-v1|rate-limit-v1|cookie-cache-v1|email-verification-v1`
 }
 
 export function createAuth() {
@@ -42,9 +60,15 @@ export function createAuth() {
   const secret = requireAuthSecret()
   const { basePath, baseURL } = resolveAuthApiPaths()
   const secondaryStorage = resolveAuthSecondaryStorage()
+  const cookieDomain = getAuthCookieDomain()
 
   return betterAuth({
-    advanced: { disableOriginCheck: false },
+    advanced: {
+      disableOriginCheck: false,
+      ...(cookieDomain
+        ? { crossSubDomainCookies: { enabled: true, domain: cookieDomain } }
+        : {}),
+    },
     disabledPaths: ["/token"],
     databaseHooks: getConfiguredDatabaseHooks(),
     basePath,
