@@ -2,6 +2,7 @@ import { createEnv } from "@t3-oss/env-core"
 import { config as loadDotenv } from "dotenv"
 import { z } from "zod"
 
+import { validateSandboxAutumnSecretKey } from "./autumn-key"
 import { encryptionKeySchema } from "./encryption-key.schema"
 import { serverEnvFile } from "./paths"
 
@@ -161,3 +162,8 @@ export const serverEnv = createEnv({
   emptyStringAsUndefined: true,
   skipValidation,
 })
+
+/** Runtime guard also applies when build-time environment validation is skipped. */
+export function readSandboxAutumnSecretKey(): string | undefined {
+  return validateSandboxAutumnSecretKey(serverEnv.AUTUMN_SECRET_KEY)
+}
