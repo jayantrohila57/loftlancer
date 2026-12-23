@@ -26,92 +26,92 @@ cp scripts/infra/runtime.env.example scripts/infra/runtime.env
 
 Shared secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `ENCRYPTION_KEY`, OAuth, Resend, Autumn, etc.) must match across apps that share auth and the database.
 
-| App     | Port | Server `.env`              | Client `.env.local`              |
-| ------- | ---- | -------------------------- | -------------------------------- |
-| web     | 3001 | `apps/web/.env`            | `apps/web/.env.local`            |
-| auth    | 3002 | `apps/auth/.env`           | `apps/auth/.env.local`           |
-| studio  | 3003 | `apps/studio/.env`         | `apps/studio/.env.local`         |
-| console | 3004 | `apps/console/.env`        | `apps/console/.env.local`      |
+| App     | Port | Server `.env`       | Client `.env.local`       |
+| ------- | ---- | ------------------- | ------------------------- |
+| web     | 3001 | `apps/web/.env`     | `apps/web/.env.local`     |
+| auth    | 3002 | `apps/auth/.env`    | `apps/auth/.env.local`    |
+| studio  | 3003 | `apps/studio/.env`  | `apps/studio/.env.local`  |
+| console | 3004 | `apps/console/.env` | `apps/console/.env.local` |
 
 ---
 
 ## App URLs (development defaults)
 
-| Variable                    | Typical value                      | Used by        |
-| --------------------------- | ---------------------------------- | -------------- |
-| `APP_PUBLIC_URL`            | `http://localhost:3001` (web) etc. | Per-app public origin |
-| `BETTER_AUTH_URL`           | `http://localhost:3002/auth`       | Server auth API |
-| `NEXT_PUBLIC_AUTH_APP_URL`  | `http://localhost:3002/auth`       | All clients    |
-| `WEB_APP_URL`               | `http://localhost:3001`            | Auth redirects |
-| `STUDIO_APP_URL`            | `http://localhost:3003`            | Auth redirects |
-| `CONSOLE_APP_URL`           | `http://localhost:3004`            | Auth redirects |
-| `NEXT_PUBLIC_STUDIO_APP_URL`| `http://localhost:3003`            | Optional client |
+| Variable                     | Typical value                      | Used by               |
+| ---------------------------- | ---------------------------------- | --------------------- |
+| `APP_PUBLIC_URL`             | `http://localhost:3001` (web) etc. | Per-app public origin |
+| `BETTER_AUTH_URL`            | `http://localhost:3002/auth`       | Server auth API       |
+| `NEXT_PUBLIC_AUTH_APP_URL`   | `http://localhost:3002/auth`       | All clients           |
+| `WEB_APP_URL`                | `http://localhost:3001`            | Auth redirects        |
+| `STUDIO_APP_URL`             | `http://localhost:3003`            | Auth redirects        |
+| `CONSOLE_APP_URL`            | `http://localhost:3004`            | Auth redirects        |
+| `NEXT_PUBLIC_STUDIO_APP_URL` | `http://localhost:3003`            | Optional client       |
 
 ---
 
 ## Server variables (`@packages/t3-env/server`)
 
-| Variable | Required | Description |
-| -------- | -------- | ----------- |
-| `NODE_ENV` | default `development` | `development` \| `test` \| `production` |
-| `DATABASE_URL` | for DB features | Postgres URL ([health check](modules/health-checks.md)) |
-| `DB_POOL_MAX` | optional | Shared `pg` pool max connections |
-| `BETTER_AUTH_SECRET` | auth | Min 32 chars — `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | default `http://localhost:3002/auth` | Better Auth server base |
-| `APP_PUBLIC_URL` | default `http://localhost:3001` | This app’s public URL |
-| `WEB_APP_URL` / `STUDIO_APP_URL` / `CONSOLE_APP_URL` | optional | Post–sign-in destinations (auth app) |
-| `CONSOLE_ADMIN_EMAILS` | console | Comma-separated platform admin emails |
-| `ENCRYPTION_KEY` | optional dev | 64 hex chars — `openssl rand -hex 32` |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | optional | OAuth |
-| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | optional | OAuth; callback `http://localhost:3002/auth/api/auth/callback/github` |
-| `RESEND_API_KEY` / `RESEND_FROM` | optional | Magic link email |
-| `AUTUMN_API_BASE_URL` | default `http://localhost:4002` | Self-hosted OSS or cloud API origin |
-| `AUTUMN_SECRET_KEY` | billing | `am_sk_…` from Autumn dashboard |
-| `AUTUMN_WEBHOOK_SECRET` | webhooks | Self-hosted / dashboard signing secret |
-| `AUTUMN_PLAN_ID_FREE` / `AUTUMN_PLAN_ID_PAID` | optional | Plan IDs (e.g. `free`, `paid`) |
-| `AUTUMN_X_API_VERSION` | optional | Match self-hosted OSS max API version |
-| `SUPPORT_EMAIL` | optional | Account help mailto |
-| `BILLING_PAYMENT_GRACE_DAYS` | optional | Days after payment failure before downgrade |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | optional | Per-plan rate limits |
-| `BETTER_STACK_SOURCE_TOKEN` | optional | Log shipping |
-| `BETTERSTACK_API_TOKEN` / `BETTERSTACK_STATUS_PAGE_ID` | optional | Web `/status` ([betterstack.md](betterstack.md)) |
-| `MCP_RESOURCE_URL` | optional | MCP resource URL |
-| `OAUTH_TRUSTED_CLIENT_IDS` | optional | Trusted OAuth clients (comma-separated) |
-| `BETTER_AUTH_DEVICE_*` | optional | RFC 8628 device flow |
-| `MCP_RATE_LIMIT_*` | optional | MCP rate limit tuning |
-| `OBSERVABILITY_TRACING_PROVIDER` | default `none` | `none` \| `otel` \| `sentry` |
-| `OBSERVABILITY_TRACING_ENABLED` | optional | `true` / `false` |
-| `OTEL_EXPORTER_OTLP_*` / `OTEL_SERVICE_NAME` | optional | OpenTelemetry export |
-| `SENTRY_DSN` / `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` | optional | Server Sentry + source maps |
-| `SENTRY_TEST_TOKEN` | optional | 32+ chars for `/api/sentry-test` routes |
-| `NEXT_PUBLIC_SENTRY_DSN` | optional | Also validated on server for SSR |
-| `NEXT_PUBLIC_APP_VERSION` | default `0.0.1` | Release badge (often set in `next.config`) |
-| `SKIP_ENV_VALIDATION` | optional | `true` skips Zod validation (CI/tools) |
+| Variable                                                             | Required                             | Description                                                           |
+| -------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------- |
+| `NODE_ENV`                                                           | default `development`                | `development` \| `test` \| `production`                               |
+| `DATABASE_URL`                                                       | for DB features                      | Postgres URL ([health check](modules/health-checks.md))               |
+| `DB_POOL_MAX`                                                        | optional                             | Shared `pg` pool max connections                                      |
+| `BETTER_AUTH_SECRET`                                                 | auth                                 | Min 32 chars — `openssl rand -base64 32`                              |
+| `BETTER_AUTH_URL`                                                    | default `http://localhost:3002/auth` | Better Auth server base                                               |
+| `APP_PUBLIC_URL`                                                     | default `http://localhost:3001`      | This app’s public URL                                                 |
+| `WEB_APP_URL` / `STUDIO_APP_URL` / `CONSOLE_APP_URL`                 | optional                             | Post–sign-in destinations (auth app)                                  |
+| `CONSOLE_ADMIN_EMAILS`                                               | console                              | Comma-separated platform admin emails                                 |
+| `ENCRYPTION_KEY`                                                     | optional dev                         | 64 hex chars — `openssl rand -hex 32`                                 |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`                          | optional                             | OAuth                                                                 |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`                          | optional                             | OAuth; callback `http://localhost:3002/auth/api/auth/callback/github` |
+| `RESEND_API_KEY` / `RESEND_FROM`                                     | optional                             | Magic link email                                                      |
+| `AUTUMN_API_BASE_URL`                                                | default `http://localhost:4002`      | Self-hosted OSS or cloud API origin                                   |
+| `AUTUMN_SECRET_KEY`                                                  | billing                              | `am_sk_…` from Autumn dashboard                                       |
+| `AUTUMN_WEBHOOK_SECRET`                                              | webhooks                             | Self-hosted / dashboard signing secret                                |
+| `AUTUMN_PLAN_ID_FREE` / `AUTUMN_PLAN_ID_PAID`                        | optional                             | Plan IDs (e.g. `free`, `paid`)                                        |
+| `AUTUMN_X_API_VERSION`                                               | optional                             | Match self-hosted OSS max API version                                 |
+| `SUPPORT_EMAIL`                                                      | optional                             | Account help mailto                                                   |
+| `BILLING_PAYMENT_GRACE_DAYS`                                         | optional                             | Days after payment failure before downgrade                           |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`                | optional                             | Per-plan rate limits                                                  |
+| `BETTER_STACK_SOURCE_TOKEN`                                          | optional                             | Log shipping                                                          |
+| `BETTERSTACK_API_TOKEN` / `BETTERSTACK_STATUS_PAGE_ID`               | optional                             | Web `/status` ([betterstack.md](betterstack.md))                      |
+| `MCP_RESOURCE_URL`                                                   | optional                             | MCP resource URL                                                      |
+| `OAUTH_TRUSTED_CLIENT_IDS`                                           | optional                             | Trusted OAuth clients (comma-separated)                               |
+| `BETTER_AUTH_DEVICE_*`                                               | optional                             | RFC 8628 device flow                                                  |
+| `MCP_RATE_LIMIT_*`                                                   | optional                             | MCP rate limit tuning                                                 |
+| `OBSERVABILITY_TRACING_PROVIDER`                                     | default `none`                       | `none` \| `otel` \| `sentry`                                          |
+| `OBSERVABILITY_TRACING_ENABLED`                                      | optional                             | `true` / `false`                                                      |
+| `OTEL_EXPORTER_OTLP_*` / `OTEL_SERVICE_NAME`                         | optional                             | OpenTelemetry export                                                  |
+| `SENTRY_DSN` / `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` | optional                             | Server Sentry + source maps                                           |
+| `SENTRY_TEST_TOKEN`                                                  | optional                             | 32+ chars for `/api/sentry-test` routes                               |
+| `NEXT_PUBLIC_SENTRY_DSN`                                             | optional                             | Also validated on server for SSR                                      |
+| `NEXT_PUBLIC_APP_VERSION`                                            | default `0.0.1`                      | Release badge (often set in `next.config`)                            |
+| `SKIP_ENV_VALIDATION`                                                | optional                             | `true` skips Zod validation (CI/tools)                                |
 
 ### Used in apps / Turbo (not all in `t3-env` schema)
 
-| Variable | Purpose |
-| -------- | ------- |
-| `CRON_SECRET` | Bearer token for Auth cron routes (`/api/cron/*`) — [vercel-deploy.md](apps/vercel-deploy.md) |
-| `AI_GATEWAY_API_KEY` / `AI_GATEWAY_BASE_URL` | Vercel AI Gateway |
-| `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN` | Vercel Blob storage |
-| `KV_*` / `REDIS_URL` | Vercel KV / Redis (aliases often mirror Upstash) |
-| `POSTHOG_PROJECT_ID` / `POSTHOG_PERSONAL_API_KEY` | Server-side PostHog (build/deploy) |
-| `AUTH_SECURITY_TEST_DATABASE_URL` | Security test DB |
-| `VERCEL_SERVICES` / `NEXT_BASE_PATH` / `RELEASE_REPO_URL` | Deploy / monorepo tooling |
+| Variable                                                  | Purpose                                                                                       |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `CRON_SECRET`                                             | Bearer token for Auth cron routes (`/api/cron/*`) — [vercel-deploy.md](apps/vercel-deploy.md) |
+| `AI_GATEWAY_API_KEY` / `AI_GATEWAY_BASE_URL`              | Vercel AI Gateway                                                                             |
+| `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN`                 | Vercel Blob storage                                                                           |
+| `KV_*` / `REDIS_URL`                                      | Vercel KV / Redis (aliases often mirror Upstash)                                              |
+| `POSTHOG_PROJECT_ID` / `POSTHOG_PERSONAL_API_KEY`         | Server-side PostHog (build/deploy)                                                            |
+| `AUTH_SECURITY_TEST_DATABASE_URL`                         | Security test DB                                                                              |
+| `VERCEL_SERVICES` / `NEXT_BASE_PATH` / `RELEASE_REPO_URL` | Deploy / monorepo tooling                                                                     |
 
 ---
 
 ## Client variables (`@packages/t3-env/client` → `.env.local`)
 
-| Variable | Required | Description |
-| -------- | -------- | ----------- |
-| `NEXT_PUBLIC_AUTH_APP_URL` | **yes** | Auth app URL including `/auth` base path |
-| `NEXT_PUBLIC_STUDIO_APP_URL` | optional | Studio origin |
-| `NEXT_PUBLIC_SENTRY_DSN` | optional | Browser Sentry |
-| `NEXT_PUBLIC_APP_VERSION` | default `0.0.1` | Injected via `next.config` in each app |
-| `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` | optional | Product analytics (web/studio) |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | optional | Google Analytics (web) |
+| Variable                                               | Required        | Description                              |
+| ------------------------------------------------------ | --------------- | ---------------------------------------- |
+| `NEXT_PUBLIC_AUTH_APP_URL`                             | **yes**         | Auth app URL including `/auth` base path |
+| `NEXT_PUBLIC_STUDIO_APP_URL`                           | optional        | Studio origin                            |
+| `NEXT_PUBLIC_SENTRY_DSN`                               | optional        | Browser Sentry                           |
+| `NEXT_PUBLIC_APP_VERSION`                              | default `0.0.1` | Injected via `next.config` in each app   |
+| `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` | optional        | Product analytics (web/studio)           |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID`                        | optional        | Google Analytics (web)                   |
 
 Studio/console also set `NEXT_PUBLIC_BASE_PATH` in `next.config.ts` (not via `.env.example`).
 
@@ -121,34 +121,34 @@ Studio/console also set `NEXT_PUBLIC_BASE_PATH` in `next.config.ts` (not via `.e
 
 ### `infra/db/postgres/.env`
 
-| Key | Default |
-| --- | ------- |
-| `POSTGRES_USER` | `postgres` |
-| `POSTGRES_PASSWORD` | `postgres` |
-| `POSTGRES_DB` | `loftlancer_auth` |
-| `POSTGRES_PORT` | `4003` |
+| Key                 | Default           |
+| ------------------- | ----------------- |
+| `POSTGRES_USER`     | `postgres`        |
+| `POSTGRES_PASSWORD` | `postgres`        |
+| `POSTGRES_DB`       | `loftlancer_auth` |
+| `POSTGRES_PORT`     | `4003`            |
 
 ### `infra/redis/.env`
 
-| Key | Default |
-| --- | ------- |
-| `REDIS_PORT` | `4004` |
+| Key          | Default |
+| ------------ | ------- |
+| `REDIS_PORT` | `4004`  |
 
 ### `infra/autumn/.env`
 
-| Key | Example |
-| --- | ------- |
-| `DATABASE_URL` | `postgresql://postgres:postgres@host.docker.internal:4003/autumn` |
-| `REDIS_URL` | `redis://host.docker.internal:4004` |
-| `AUTUMN_API_PORT` | `4002` |
-| `AUTUMN_VITE_PORT` | `4001` |
+| Key                | Example                                                           |
+| ------------------ | ----------------------------------------------------------------- |
+| `DATABASE_URL`     | `postgresql://postgres:postgres@host.docker.internal:4003/autumn` |
+| `REDIS_URL`        | `redis://host.docker.internal:4004`                               |
+| `AUTUMN_API_PORT`  | `4002`                                                            |
+| `AUTUMN_VITE_PORT` | `4001`                                                            |
 
 See [infra/autumn/README.md](../infra/autumn/README.md).
 
 ### `scripts/infra/runtime.env`
 
-| Key | Values |
-| --- | ------ |
+| Key                 | Values               |
+| ------------------- | -------------------- |
 | `CONTAINER_RUNTIME` | `podman` \| `docker` |
 
 ---
