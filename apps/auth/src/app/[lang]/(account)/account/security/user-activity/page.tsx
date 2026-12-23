@@ -1,3 +1,5 @@
 import { SecurityUserActivityView } from "@modules/activity"
 
-export default SecurityUserActivityView
+export default function UserActivityPage() {
+  return <SecurityUserActivityView />
+}
