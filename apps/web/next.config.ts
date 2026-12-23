@@ -1,4 +1,4 @@
-import "@packages/t3-env/server"
+import { serverEnv } from "@packages/t3-env/server"
 import { createI18nNextPluginForApp } from "@features/i18n/plugin"
 import {
   createBaselineSecurityHeaders,
@@ -28,7 +28,34 @@ const nextConfig: NextConfig = {
     ]
   },
   async redirects() {
+    // Preserve old bookmarks only when the standalone apps are configured.
+    // Targets are fixed first-party HTTPS hosts, never user input.
+    const standaloneRedirects = [
+      {
+        source: "/auth/:path*",
+        destination: "https://auth.loftlancer.com/auth/:path*",
+        enabled: serverEnv.BETTER_AUTH_URL === "https://auth.loftlancer.com/auth",
+      },
+      {
+        source: "/studio/:path*",
+        destination: "https://studio.loftlancer.com/:path*",
+        enabled: serverEnv.STUDIO_APP_URL === "https://studio.loftlancer.com",
+      },
+      {
+        source: "/console/:path*",
+        destination: "https://console.loftlancer.com/:path*",
+        enabled: serverEnv.CONSOLE_APP_URL === "https://console.loftlancer.com",
+      },
+    ]
+      .filter(({ enabled }) => serverEnv.NODE_ENV === "production" && enabled)
+      .map(({ source, destination }) => ({
+        source,
+        destination,
+        permanent: false,
+      }))
+
     return [
+      ...standaloneRedirects,
       {
         source: "/:lang/product/website-builder",
         destination: "/:lang/product/planning-workspace",
