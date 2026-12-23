@@ -6,7 +6,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@packages/ui/components/sidebar"
-import { ExternalLink } from "lucide-react"
+import { Building2, ExternalLink } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 
 function resolveStudioHref(locale: string): string {
@@ -25,6 +25,15 @@ export function AuthOpenStudioLink() {
 
   return (
     <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton
+          render={<a href={`${href}/organizations/list`} />}
+          tooltip={t("organizations")}
+        >
+          <Building2 aria-hidden className="size-4 shrink-0" />
+          <span className="truncate">{t("organizations")}</span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
       <SidebarMenuItem>
         <SidebarMenuButton
           render={<a href={href} rel="noopener noreferrer" target="_blank" />}

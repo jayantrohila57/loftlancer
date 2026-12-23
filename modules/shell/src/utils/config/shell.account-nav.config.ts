@@ -1,4 +1,7 @@
-import type { ShellSidebarNavSubItem } from "@features/shell"
+import type {
+  ShellBreadcrumbItem,
+  ShellSidebarNavSubItem,
+} from "@features/shell"
 import type { LucideIcon } from "lucide-react"
 import {
   Activity,
@@ -71,103 +74,129 @@ export function accountSidebarNavGroups(
 ): readonly AccountSidebarNavGroup[] {
   const tabs = accountSectionTabs(translate)
 
-  const navGroups: AccountSidebarNavGroup[] = [
+  function section(
+    href: string,
+    label: string,
+    icon: LucideIcon,
+    entries: readonly { href: string; label: string; value: string }[]
+  ): AccountSidebarNavItem {
+    return {
+      href,
+      icon,
+      label,
+      ...(entries.length > 1
+        ? {
+            subItems: entries.map((tab) => ({
+              href: tab.href,
+              icon: tabIcons[tab.value] ?? LayoutDashboard,
+              label: tab.label,
+            })),
+          }
+        : {}),
+    }
+  }
+
+  return [
     {
-      label: translate("accountAndProfile"),
+      label: translate("account"),
       items: [
         {
           href: "/account",
           icon: LayoutDashboard,
           label: translate("overview"),
         },
-        {
-          href: "/account/profile",
-          icon: User,
-          label: translate("profile"),
-          subItems: tabs.profile.map((tab) => ({
-            href: tab.href,
-            icon: LayoutDashboard,
-            label: tab.label,
-          })),
-        },
+        section("/account/profile", translate("profile"), User, tabs.profile),
+        section(
+          "/account/privacy-data",
+          translate("privacyAndData"),
+          Database,
+          tabs.privacyData
+        ),
       ],
     },
     {
       label: translate("securityAndActivity"),
       items: [
-        {
-          href: "/account/security",
-          icon: Shield,
-          label: translate("security"),
-          subItems: tabs.security.map((tab) => ({
-            href: tab.href,
-            icon: tabIcons[tab.value] ?? LayoutDashboard,
-            label: tab.label,
-          })),
-        },
+        section(
+          "/account/security",
+          translate("security"),
+          Shield,
+          tabs.security
+        ),
+        section(
+          "/account/security/user-activity",
+          translate("activity"),
+          Activity,
+          tabs.activity
+        ),
       ],
     },
     {
       label: translate("personalization"),
       items: [
-        {
-          href: "/account/notifications",
-          icon: Bell,
-          label: translate("notifications"),
-          subItems: tabs.notifications.map((tab) => ({
-            href: tab.href,
-            icon: tabIcons[tab.value] ?? LayoutDashboard,
-            label: tab.label,
-          })),
-        },
-        {
-          href: "/account/appearance",
-          icon: Palette,
-          label: translate("appearance"),
-          subItems: tabs.appearance.map((tab) => ({
-            href: tab.href,
-            icon: tabIcons[tab.value] ?? LayoutDashboard,
-            label: tab.label,
-          })),
-        },
-        {
-          href: "/account/language-region",
-          icon: Languages,
-          label: translate("languageRegion"),
-          subItems: tabs.languageRegion.map((tab) => ({
-            href: tab.href,
-            icon: tabIcons[tab.value] ?? LayoutDashboard,
-            label: tab.label,
-          })),
-        },
+        section(
+          "/account/appearance",
+          translate("appearance"),
+          Palette,
+          tabs.appearance
+        ),
+        section(
+          "/account/language-region",
+          translate("languageRegion"),
+          Languages,
+          tabs.languageRegion
+        ),
+        section(
+          "/account/notifications",
+          translate("notifications"),
+          Bell,
+          tabs.notifications
+        ),
       ],
     },
     {
-      label: translate("privacyAndSupport"),
+      label: translate("helpAndSupport"),
       items: [
-        {
-          href: "/account/privacy-data",
-          icon: Database,
-          label: translate("privacyAndData"),
-          subItems: tabs.privacyData.map((tab) => ({
-            href: tab.href,
-            icon: tabIcons[tab.value] ?? LayoutDashboard,
-            label: tab.label,
-          })),
-        },
         {
           href: "/account/help-support",
           icon: CircleHelp,
           label: translate("helpAndSupport"),
-          subItems: tabs.helpSupport.map((tab) => ({
-            href: tab.href,
-            icon: tabIcons[tab.value] ?? LayoutDashboard,
-            label: tab.label,
-          })),
+        },
+        {
+          href: "/account/help-support/support-tickets",
+          icon: FileText,
+          label: translate("supportTickets"),
         },
       ],
     },
   ]
+}
 
-  return navGroups
+/** Build account breadcrumbs from navigation intent instead of legacy URL nesting. */
+export function accountBreadcrumbItems(
+  pathname: string,
+  translate: ShellTranslate
+): ShellBreadcrumbItem[] | undefined {
+  const account = { href: "/account", label: translate("account") }
+  if (pathname === account.href) return [account]
+  for (const group of accountSidebarNavGroups(translate)) {
+    for (const item of group.items) {
+      if (item.href === account.href) continue
+      const section = { href: item.href, label: item.label }
+      if (pathname === item.href) return [account, section]
+      const destination = item.subItems?.find(
+        (entry) => entry.href === pathname
+      )
+      if (destination)
+        return [
+          account,
+          section,
+          {
+            href: destination.href,
+            label: destination.label,
+          },
+        ]
+    }
+  }
+  return undefined
 }

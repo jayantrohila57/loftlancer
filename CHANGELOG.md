@@ -31,6 +31,8 @@ to write entries.
 
 ### Changed
 
+- Auth settings organize account, security, activity, preferences, privacy and support into clear sections, with organization management linked to Studio. Existing page URLs remain valid.
+
 - Studio onboarding confirms payment setup before continuing to teammate invitations.
 - Completed create or join onboarding now redirects users away from invitation steps they no longer need.
 

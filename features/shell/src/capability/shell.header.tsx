@@ -32,9 +32,11 @@ function IconSkeleton() {
 }
 
 export function ShellHeader({
+  breadcrumbs,
   languageSelector,
   userMenu,
 }: {
+  readonly breadcrumbs?: ReactNode
   readonly languageSelector?: ReactNode
   readonly userMenu?: ReactNode
 }) {
@@ -72,7 +74,7 @@ export function ShellHeader({
           }
         >
           {mounted ? (
-            <ShellBreadcrumbs />
+            (breadcrumbs ?? <ShellBreadcrumbs />)
           ) : (
             <Skeleton aria-hidden="true" className="hidden h-8 w-48 md:block" />
           )}

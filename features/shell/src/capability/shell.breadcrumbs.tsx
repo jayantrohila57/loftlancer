@@ -72,7 +72,8 @@ export function ShellBreadcrumbs({
     currency: t("currency"),
     measurements: t("measurements"),
   }
-  const labelFor = (value: string) => labels[value] ?? slugToTitle(value)
+  const labelFor = (value: string) =>
+    items ? value : (labels[value] ?? slugToTitle(value))
 
   const { Link, usePathname } = useShellNavigation()
   const pathname = usePathname()

@@ -22,7 +22,7 @@ export function AuthAccountOverviewView() {
           <AuthAccountOverviewSummary />
         </ShellAccountFrameSection>
         <ShellAccountFrameSection
-          description={t("profileAndSecuritySettings")}
+          description={t("browseAccountAreasAndOpenAPage")}
           title={t("manageAccount")}
         >
           <AuthAccountOverviewManage />

@@ -39,6 +39,7 @@ export {
 export {
   type AccountSidebarNavGroup,
   type AccountSidebarNavItem,
+  accountBreadcrumbItems,
   accountSidebarNavGroups,
 } from "./utils/config/shell.account-nav.config"
 export { accountSectionTabs } from "./utils/config/shell.account-section-tabs.client"
