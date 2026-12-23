@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // Keep production builds within the standard 8 GB build runner.
+  experimental: { cpus: 1, webpackMemoryOptimizations: true },
   async headers() {
     return [
       {
