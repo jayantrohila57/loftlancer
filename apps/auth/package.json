@@ -22,6 +22,7 @@
     "@features/navigation": "workspace:*",
     "@features/shell": "workspace:*",
     "@features/theme": "workspace:*",
+    "@modules/account-onboarding": "workspace:*",
     "@modules/ai-usage": "workspace:*",
     "@modules/billing": "workspace:*",
     "@modules/help": "workspace:*",

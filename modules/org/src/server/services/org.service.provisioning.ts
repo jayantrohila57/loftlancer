@@ -6,7 +6,10 @@ import {
   trackBillingUsage,
 } from "@packages/billing"
 import { logger } from "@packages/logger/server"
-import type { OrganizationSetup } from "../../utils/validation/org.create.schema"
+import type {
+  MinimalOrganizationSetup,
+  OrganizationSetup,
+} from "../../utils/validation/org.create.schema"
 import type { OrganizationSetupV2 } from "../../utils/validation/org.setup.schema"
 
 import {
@@ -49,7 +52,7 @@ export async function assertUserCanCreateOwnedOrg(input: { userId: string }) {
  */
 export async function provisionOrganizationOnCreate(input: {
   organizationId: string
-  setup?: OrganizationSetup | OrganizationSetupV2
+  setup?: OrganizationSetup | OrganizationSetupV2 | MinimalOrganizationSetup
   organizationName?: string | null
   ownerEmail?: string | null
 }) {

@@ -18,6 +18,7 @@
     "@features/form": "workspace:*",
     "@features/i18n": "workspace:*",
     "@features/shell": "workspace:*",
+    "@modules/account-onboarding": "workspace:*",
     "@modules/ai-usage": "workspace:*",
     "@modules/billing": "workspace:*",
     "@modules/notifications": "workspace:*",

@@ -56,7 +56,7 @@ export function StudioInviteResponse({
     sessionEmail === previewEmail
 
   const loadInvitation = useCallback(async () => {
-    if (!preview || preview.status !== "pending" || preview.expired) {
+    if (preview?.status !== "pending" || preview.expired) {
       setInvitation(null)
       setLoading(false)
       return

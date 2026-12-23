@@ -44,6 +44,9 @@
       "@modules/security/utils": ["../security/src/utils/index.ts"],
       "@modules/admin/server": ["../admin/src/server/index.ts"],
       "@modules/admin/utils": ["../admin/src/utils/index.ts"],
+      "@modules/account-onboarding/server": [
+        "../account-onboarding/src/server/index.ts"
+      ],
       "@modules/activity/server": ["../activity/src/server/index.ts"],
       "@modules/ai-usage/server": ["../ai-usage/src/server/index.ts"],
       "@modules/appearance-preferences/server": [

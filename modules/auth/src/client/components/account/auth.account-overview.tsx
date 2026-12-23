@@ -1,3 +1,4 @@
+import { AccountOnboardingGetStarted } from "@modules/account-onboarding"
 import { ShellAccountFrame, ShellAccountFrameSection } from "@modules/shell"
 import Shell from "@packages/ui/components/shell"
 import { useTranslations } from "next-intl"
@@ -13,6 +14,7 @@ export function AuthAccountOverviewView() {
   return (
     <Shell.Section variant="dashboard">
       <ShellAccountFrame>
+        <AccountOnboardingGetStarted />
         <ShellAccountFrameSection
           description={t("yourAccountInformation")}
           title={t("accountSummary")}

@@ -8,9 +8,12 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./account-overview": "./src/client/components/account/auth.account-overview.tsx",
     "./*": "./src/*"
   },
   "dependencies": {
+    "@modules/account-onboarding": "workspace:*",
+    "@modules/shell": "workspace:*",
     "@features/shell": "workspace:*",
     "@packages/better-auth": "workspace:*",
     "@packages/brand": "workspace:*",

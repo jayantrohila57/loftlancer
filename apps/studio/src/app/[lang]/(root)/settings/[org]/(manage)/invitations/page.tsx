@@ -4,6 +4,7 @@ import Shell from "@packages/ui/components/shell"
 import { requireStudioOrganization } from "@/shared/auth/studio.session"
 import { getServerTranslations } from "@/shared/i18n/studio.i18n.server"
 import { studioOrgRoleAccess } from "@/shared/org/studio-org-access"
+import { StudioOrganizationJoinRequests } from "@/shared/org/studio-organization-join-requests.client"
 import { StudioUnauthorized } from "@/shared/shell/studio-unauthorized"
 import type { OrgPageProps } from "@/shared/types/studio.app.types"
 
@@ -24,6 +25,7 @@ export default async function StudioOrgInvitationsPage({
           title={t("organizationInvitations")}
         >
           <OrgOrganizationInvitationsScreen />
+          <StudioOrganizationJoinRequests />
         </ShellAccountFrameSection>
       </ShellAccountFrame>
     </Shell.Section>

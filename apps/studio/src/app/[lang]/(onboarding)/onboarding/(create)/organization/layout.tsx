@@ -1,14 +1,18 @@
 import type { ReactNode } from "react"
-import { StudioOnboardingCreateSubheader } from "@/shared/onboarding/studio-onboarding-create-subheader"
-import type { LangLayoutProps } from "@/shared/types/studio.app.types"
+import { StudioOnboardingOrganizationHeader } from "@/shared/onboarding/studio-onboarding-organization-header.client"
+import { StudioOnboardingStepLayout } from "@/shared/onboarding/studio-onboarding-step-layout"
 
-export default function StudioOnboardingOrganizationLayout({
+export default function OnboardingLayout({
   children,
-  params,
-}: LangLayoutProps & { readonly children: ReactNode }) {
+}: {
+  readonly children: ReactNode
+}) {
   return (
-    <StudioOnboardingCreateSubheader params={params} step="organization">
+    <StudioOnboardingStepLayout
+      header={<StudioOnboardingOrganizationHeader />}
+      step="organization"
+    >
       {children}
-    </StudioOnboardingCreateSubheader>
+    </StudioOnboardingStepLayout>
   )
 }

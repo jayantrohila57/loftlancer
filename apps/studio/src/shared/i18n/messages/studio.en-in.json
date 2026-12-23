@@ -14,6 +14,69 @@
     "changeLanguage": "Change language"
   },
   "ui": {
+    "joinFinishSingleTitle": "Continue with this organization",
+    "joinFinishSingleDescription": "This organization will be your default workspace.",
+    "joinFinishTitle": "Choose your default organization",
+    "joinFinishDescription": "Select the organization to open when you finish onboarding.",
+    "joinFinishAction": "Finish",
+    "onboardingJoinStep": "Choose how to join",
+    "onboardingJoinStepNumber": "1",
+    "onboardingJoinStepDescription": "Use an existing invitation or ask an organization for access.",
+    "onboardingJoinDetailReview": "Review organization details and your invited role",
+    "onboardingJoinDetailRequestAccess": "Request access from an organization",
+    "onboardingWelcomeTitle": "Welcome to Loftlancer",
+    "onboardingWelcomeDescription": "How would you like to get started? Choose the option that fits you.",
+    "onboardingWelcomeCreate": "Create an organization",
+    "onboardingWelcomeCreateDescription": "Set up a new workspace for your business or team.",
+    "onboardingWelcomeJoin": "Join an organization",
+    "onboardingWelcomeJoinDescription": "Join with an invitation or request access to a workspace.",
+    "onboardingRequestAccessTab": "Request access",
+    "onboardingRequestAccessSearchLabel": "Search organizations",
+    "onboardingRequestAccessSearchDescription": "Find your organization and request access to join.",
+    "onboardingRequestAccessSearchPlaceholder": "Search by organization name or slug",
+    "onboardingRequestAccessSearchHint": "Enter at least 2 characters to search.",
+    "onboardingRequestAccessSearchError": "Could not search organizations. Try again.",
+    "onboardingRequestAccessNoResultsTitle": "No organizations found",
+    "onboardingRequestAccessNoResults": "No organizations matched your search.",
+    "onboardingRequestAccessSlug": "Slug: {slug}",
+    "onboardingViewInvitation": "View invitation",
+    "onboardingRequestAccessButton": "Request access",
+    "onboardingRequestAccessAgain": "Request again",
+    "onboardingRequestAccessPending": "Request pending",
+    "onboardingRequestAccessInvitationSent": "Invitation sent",
+    "onboardingRequestAccessDeclined": "Request declined",
+    "onboardingRequestAccessSending": "Sending access request…",
+    "onboardingRequestAccessSent": "Access request sent.",
+    "onboardingRequestAccessError": "Could not send the access request.",
+    "onboardingRequestsRefreshing": "Refreshing requests…",
+    "onboardingRequestsRefreshed": "Requests refreshed.",
+    "onboardingRequestsRefreshError": "Could not refresh requests.",
+    "onboardingRequestHistoryDescription": "Review the organizations you have asked to join.",
+    "onboardingRequestAccessHistory": "Your requests",
+    "onboardingRequestWithdraw": "Withdraw request",
+    "onboardingRequestWithdrawing": "Withdrawing request…",
+    "onboardingRequestWithdrawn": "Request withdrawn.",
+    "onboardingRequestWithdrawError": "Could not withdraw the request.",
+    "onboardingRequestAccessHistoryEmptyTitle": "No access requests yet",
+    "onboardingRequestAccessHistoryEmpty": "Search for your organization above and request access to get started.",
+    "onboardingRequestAccessRequestedOn": "Requested {date}",
+    "onboardingRequestStatusPending": "Pending",
+    "onboardingRequestStatusInvited": "Invitation sent",
+    "onboardingRequestStatusDeclined": "Declined",
+    "onboardingRequestStatusJoined": "Joined",
+    "organizationJoinRequestsTitle": "Access requests",
+    "organizationJoinRequestsDescription": "Review requests from people who want to join this organization.",
+    "organizationJoinRequestsEmpty": "There are no pending access requests.",
+    "organizationJoinRequestLoadError": "Could not load access requests.",
+    "organizationJoinRequestDate": "Requested {date}",
+    "organizationJoinRequestPending": "Pending",
+    "organizationJoinRequestApprove": "Approve and invite",
+    "organizationJoinRequestDecline": "Decline",
+    "organizationJoinRequestApproving": "Sending invitation…",
+    "organizationJoinRequestDeclining": "Declining request…",
+    "organizationJoinRequestApproved": "Invitation sent to the requester.",
+    "organizationJoinRequestDeclined": "Access request declined.",
+    "organizationJoinRequestActionError": "Could not update the access request.",
     "organization": "Organization",
     "organizations": "Organizations",
     "organizationCategorySummary": "Members, invitations, and organization settings.",
@@ -22,8 +85,16 @@
     "organizationInvitationsSummary": "Send and manage pending invitations.",
     "organizationMembers": "Members",
     "organizationSettings": "Organization settings",
+    "invitationReceivedDate": "Invited {date}",
     "receivedInvitationsDescription": "Review invitations you have received to join organizations.",
     "noReceivedInvitations": "You have no pending invitations.",
+    "invitationsFilterAll": "All",
+    "invitationsFilterEmpty": "No invitations for this organization type.",
+    "invitationsTotal": "{count} total",
+    "invitationsEndOfList": "You’ve reached the end of your invitations.",
+    "invitationsRefresh": "Refresh",
+    "invitationsRefreshing": "Refreshing invitations…",
+    "invitationsRefreshed": "Invitations refreshed.",
     "invitationsLoadError": "Could not load invitations.",
     "invitationActionError": "Could not respond to the invitation.",
     "acceptInvitation": "Accept",
@@ -52,6 +123,7 @@
     "createOrganization": "Create organization",
     "creatingOrganization": "Creating organization…",
     "organizationCreated": "Organization created",
+    "onboardingOrganizationCreatedDescription": "Your organization is ready. Continue to choose a plan.",
     "couldNotCreateOrganization": "Could not create organization",
     "organizationCreateLimitReached": "You can own only one organization on the Free plan.",
     "organizationName": "Organization name",
@@ -529,6 +601,7 @@
     "organizationSlugPreview": "Organization URL slug: {slug}",
     "checkingOrganizationSlug": "Checking whether this slug is available",
     "organizationSlugAvailable": "This slug is available",
+    "organizationSlugCheckFailed": "Could not check this URL. Please try again.",
     "organizationSlugUnavailable": "This slug is not available",
     "organizationTypeFieldDescription": "Helps us recommend workspace defaults; you can change this later.",
     "organizationTypeFreelancerDescription": "Solo professional or independent contractor",
@@ -726,6 +799,12 @@
     "changeEmail": "Use a different email",
     "checkEmailMissingEmail": "No email address is on this link. Return to sign-in to request a new magic link.",
     "checkEmailSentTo": "We sent a sign-in link to {email}.",
+    "acceptInvitationConfirm": "Accept invitation?",
+    "acceptInvitationDescription": "You will join {organization} and make it your active organization.",
+    "invitationJoinedSetupFailed": "You joined the organization, but we couldn’t open its workspace. Select it from Organizations.",
+    "invitationAccepted": "Invitation accepted.",
+    "invitationDeclined": "Invitation declined.",
+    "acceptingInvitation": "Accepting invitation…",
     "declineInvitationConfirm": "Decline invitation?",
     "declineInvitationDescription": "You will not join {organization}. The invitation will be removed and cannot be accepted later.",
     "decliningInvitation": "Declining",
@@ -870,6 +949,12 @@
     "onboardingOrganizationStepDescription": "Name your workspace and core business details.",
     "onboardingPlanStepDescription": "Choose Free or Paid—you can change it later in billing.",
     "onboardingInviteStepDescription": "Invite teammates now or skip and add them later.",
+    "onboardingDetailOrganizationChoice": "Create an organization",
+    "onboardingDetailOrganizationSetup": "Choose its type and add a description",
+    "onboardingDetailPlanChoice": "Compare and choose a plan",
+    "onboardingDetailPlanCheckout": "Complete checkout if needed",
+    "onboardingDetailInvitePeople": "Invite your teammates",
+    "onboardingDetailInviteFinish": "Skip or continue to your workspace",
     "onboardingCreateDescription": "Set up your workspace in a few steps. You can refine business details anytime in organization settings.",
     "onboardingOrganizationBasicsTitle": "Organization basics",
     "onboardingOrganizationBasicsDescription": "Name your organization and choose a URL.",
@@ -883,6 +968,26 @@
     "onboardingOrganizationLegalDescription": "Registered business details for invoices and tax. Skip if you are a freelancer without a formal entity.",
     "onboardingChoosePlanDescription": "Start on Free or upgrade to Paid. You can change this later in billing.",
     "onboardingPlanChoiceRequired": "Choose Free or Paid to continue.",
+    "onboardingFreePaymentDescription": "You will add a payment method securely. The Free plan costs ₹0.",
+    "onboardingProceedToPay": "Proceed to pay",
+    "onboardingPaidCheckoutUnavailable": "Checkout for the selected plan and billing period is not configured yet.",
+    "onboardingPricingPreviewNote": "Paid pricing and plan benefits are previews. Paid checkout will be available once billing is configured.",
+    "onboardingPlanSelect": "Select plan",
+    "onboardingPlanSelected": "Selected",
+    "onboardingComparePlans": "Compare plans",
+    "onboardingComparePlansDescription": "See what is included in each plan.",
+    "onboardingPlanFeatures": "Features",
+    "onboardingFreePlanDescription": "Get started with included storage for your organization.",
+    "onboardingPaidPlanDescription": "More storage and AI features for your organization.",
+    "onboardingPlanStorage": "{storage} of included storage",
+    "onboardingPlanAiIncluded": "AI features included",
+    "onboardingPlanAiUnavailable": "AI features not included",
+    "onboardingPaymentSetupSuccessTitle": "Payment method saved",
+    "onboardingPaymentSetupSuccessDescription": "Your Starter plan is ready. No payment is due today. Continue to invite your teammates.",
+    "onboardingCurrentPlan": "Current plan",
+    "onboardingUpgradeComingSoon": "Upgrade coming soon",
+    "onboardingCurrentPlanTitle": "Starter plan is active",
+    "onboardingPlanAlreadySetUp": "Your payment method is saved. You can continue to invite your teammates.",
     "continueToInvite": "Continue to invites",
     "skipThisStep": "Skip and go to Studio",
     "organizationRoles": "Roles",
@@ -1204,5 +1309,180 @@
     "message": "We use essential cookies for sign-in and security. With your permission we also use analytics cookies to improve Loftlancer. See our <cookiesLink>Cookie Policy</cookiesLink>.",
     "accept": "Accept analytics",
     "reject": "Reject analytics"
+  },
+  "pricingPage": {
+    "eyebrow": "Plans",
+    "title": "Pricing that scales with client work",
+    "subtitle": "Start planning and validating scope for free. Upgrade when you need more active projects, client seats, and delivery tooling.",
+    "billingToggleLabel": "Billing period",
+    "billingMonthly": "Monthly",
+    "billingYearly": "Yearly",
+    "yearlySaveBadge": "Save 20%",
+    "billingNote": "Yearly billing includes a 20% discount on paid plans.",
+    "perMonth": "/mo",
+    "perYear": "/yr",
+    "popularBadge": "Most popular",
+    "comparisonTitle": "Compare features across plans",
+    "comparisonDescription": "See what each tier includes—from project limits and collaboration tools to support response times.",
+    "comparisonIncluded": "Included",
+    "comparisonNotIncluded": "Not included",
+    "faqTitle": "Frequently asked questions",
+    "faqDescription": "Quick answers about billing, trials, plan changes, and enterprise options.",
+    "faqFilterLabel": "Filter questions by topic",
+    "faqSearchLabel": "Search FAQ",
+    "faqSearchPlaceholder": "Search questions and answers",
+    "faqCategories": {
+      "all": {
+        "label": "All topics"
+      },
+      "gettingStarted": {
+        "label": "Getting started"
+      },
+      "features": {
+        "label": "Features"
+      },
+      "billing": {
+        "label": "Billing"
+      },
+      "support": {
+        "label": "Support"
+      }
+    },
+    "faqItems": [
+      {
+        "question": "When am I billed?",
+        "answer": "Paid plans are charged at the start of each billing period—monthly or yearly, depending on what you select. Starter stays free until you upgrade. Invoices and receipts are available from your account billing settings.",
+        "category": "billing"
+      },
+      {
+        "question": "Is there a free trial on Pro?",
+        "answer": "Yes. Pro includes a 14-day trial with full Pro features. No credit card is required to start Starter; you can add payment details when you are ready to upgrade after the trial.",
+        "category": "gettingStarted"
+      },
+      {
+        "question": "Do I need a credit card to use Starter?",
+        "answer": "No. Starter is free without a payment method. Add billing details only when you upgrade to a paid plan or when a Pro trial converts to a paid subscription.",
+        "category": "gettingStarted"
+      },
+      {
+        "question": "Can I upgrade or downgrade later?",
+        "answer": "You can change plans anytime from billing settings. Upgrades take effect immediately with prorated charges. Downgrades apply at the end of your current billing period so you keep access until then.",
+        "category": "features"
+      },
+      {
+        "question": "How are project and seat limits enforced?",
+        "answer": "Each plan caps active projects and seats. When you hit a limit, archive a project, remove a seat, or upgrade. API and storage usage reset on your normal billing cycle where applicable.",
+        "category": "features"
+      },
+      {
+        "question": "How does Enterprise pricing work?",
+        "answer": "Enterprise is tailored to team size, compliance needs, and custom SLAs. Contact sales for a quote, procurement-friendly contracts, and a rollout plan with white-glove onboarding.",
+        "category": "support"
+      },
+      {
+        "question": "How fast does support respond?",
+        "answer": "Starter and Pro include email support with targets of 48h and 24h on business days. Studio and Enterprise include priority channels with faster SLAs defined in your agreement.",
+        "category": "support"
+      },
+      {
+        "question": "What is your refund policy?",
+        "answer": "If you cancel within 14 days of your first paid charge and have not substantially used paid quota, contact support for a refund review. After that window, plans remain active through the paid period without partial refunds unless required by law.",
+        "category": "billing"
+      },
+      {
+        "question": "Can I cancel anytime?",
+        "answer": "Yes. Cancel from billing settings to stop renewal. You keep access until the period ends, then your workspace moves to Starter limits unless you resubscribe.",
+        "category": "billing"
+      }
+    ],
+    "tiers": {
+      "starter": {
+        "name": "Starter",
+        "description": "For solo builders validating ideas with clients.",
+        "priceMonthly": "$0",
+        "priceYearly": "$0",
+        "cta": "Get started",
+        "usageLabel": "Included usage",
+        "usageItems": [
+          "1 seat",
+          "2 active projects",
+          "5 GB storage",
+          "1,000 API calls / mo",
+          "48h email support"
+        ],
+        "features": [
+          "Up to 2 active client projects",
+          "Client-approved scope documents",
+          "Core planning and intake templates",
+          "Email support"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "For freelancers shipping multiple engagements in parallel.",
+        "priceMonthly": "$29",
+        "priceYearly": "$278",
+        "cta": "Start Pro trial",
+        "usageLabel": "Included usage",
+        "usageItems": [
+          "1 seat (add-ons available)",
+          "Unlimited projects",
+          "50 GB storage",
+          "25,000 API calls / mo",
+          "24h priority support"
+        ],
+        "features": [
+          "Unlimited client projects",
+          "Agent-ready work breakdowns",
+          "Versioned scope change history",
+          "Integrations and webhooks",
+          "Priority support"
+        ]
+      },
+      "studio": {
+        "name": "Studio",
+        "description": "For small agencies coordinating planners and builders.",
+        "priceMonthly": "$79",
+        "priceYearly": "$758",
+        "cta": "Talk to sales",
+        "usageLabel": "Included usage",
+        "usageItems": [
+          "Up to 10 seats",
+          "Unlimited projects",
+          "200 GB storage",
+          "100,000 API calls / mo",
+          "4h support SLA"
+        ],
+        "features": [
+          "Shared workspaces and roles",
+          "Client portal branding",
+          "Audit trail and approvals",
+          "SSO and advanced security",
+          "Dedicated success manager"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "description": "For larger teams with compliance, procurement, and custom rollout needs.",
+        "priceMonthly": "$149",
+        "priceYearly": "$1,430",
+        "cta": "Contact sales",
+        "usageLabel": "Included usage",
+        "usageItems": [
+          "Unlimited seats",
+          "Unlimited projects",
+          "Custom storage quota",
+          "Custom API limits",
+          "1h support SLA"
+        ],
+        "features": [
+          "Everything in Studio",
+          "Unlimited team seats",
+          "Custom contracts and SLAs",
+          "SOC 2 and advanced compliance",
+          "White-glove onboarding"
+        ]
+      }
+    }
   }
 }

@@ -84,6 +84,10 @@ Give every signed-in user a **first-class organization tenancy** on the auth dom
 
 ### Create organization
 
+Studio onboarding accepts an organization name and unique URL slug. Extended
+setup details can be supplied separately; creation without setup metadata still
+provisions the organization and its default resources.
+
 1. Signed-in user opens **Create organization** (Account or switcher empty state).
 2. Server checks **`organization_count`** entitlement (Autumn/check or DB mirror) for creating user on Free tier.
 3. Better Auth creates org + membership with role **owner** (see RBAC doc for BA role mapping).

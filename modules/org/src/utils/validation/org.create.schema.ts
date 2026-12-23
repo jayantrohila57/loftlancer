@@ -2,6 +2,16 @@ import { z } from "zod"
 import type { OrganizationSetupV2 } from "./org.setup.schema"
 import { organizationSetupSchemaV2 } from "./org.setup.schema"
 
+export const minimalOrganizationSetupSchema = z.object({
+  version: z.literal(3),
+  type: z.enum(["freelancer", "studio", "agency", "company"]),
+  description: z.string().trim().max(500).optional(),
+})
+
+export type MinimalOrganizationSetup = z.infer<
+  typeof minimalOrganizationSetupSchema
+>
+
 export const organizationSetupSchema = z.object({
   type: z.enum(["freelancer", "studio", "agency", "company"]),
   description: z.string().trim().max(500).optional(),
@@ -48,9 +58,13 @@ export type CreateOrganizationV2 = z.infer<typeof createOrganizationSchemaV2>
 
 export function parseOrganizationMetadataSetup(
   raw: unknown
-): OrganizationSetup | OrganizationSetupV2 | null {
+): OrganizationSetup | OrganizationSetupV2 | MinimalOrganizationSetup | null {
   if (!raw || typeof raw !== "object") return null
   const record = raw as Record<string, unknown>
+  if (record.version === 3) {
+    const parsed = minimalOrganizationSetupSchema.safeParse(record)
+    return parsed.success ? parsed.data : null
+  }
   if (record.version === 2) {
     const parsed = organizationSetupSchemaV2.safeParse(record)
     return parsed.success ? parsed.data : null
@@ -65,8 +79,18 @@ export function validateCreateOrganizationInput(input: {
   logo?: string | null
   setup: unknown
 }) {
+  if (input.setup == null) {
+    return createOrganizationSchemaV2.omit({ setup: true }).safeParse({
+      name: input.name,
+      slug: input.slug,
+      logo: input.logo ?? undefined,
+    })
+  }
   const setup = parseOrganizationMetadataSetup(input.setup)
   if (!setup) return { success: false as const }
+  if ("version" in setup && setup.version === 3) {
+    return createOrganizationSchemaV2.omit({ setup: true }).safeParse(input)
+  }
   if ("version" in setup && setup.version === 2) {
     return createOrganizationSchemaV2.safeParse({
       name: input.name,

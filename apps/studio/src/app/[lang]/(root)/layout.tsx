@@ -1,10 +1,10 @@
-import { ShellLayout } from "@features/shell"
-import { AccountUserMenuLoader } from "@modules/shell"
 import type { ReactNode } from "react"
-import { getServerTranslations } from "@/shared/i18n/studio.i18n.server"
-import { HeaderLanguageSelector } from "@/shared/shell/studio-header-language-selector"
-import { StudioShellCommandMenu } from "@/shared/shell/studio-shell-command-menu"
-import { StudioSidebarNav } from "@/shared/shell/studio-sidebar-nav"
+import { listStudioOrganizationsForSession } from "@/shared/auth/studio.session"
+import {
+  loadStudioOnboardingView,
+  studioOnboardingResumePath,
+} from "@/shared/onboarding/studio-onboarding.state.server"
+import { redirectStudio } from "@/shared/org/studio-org.redirect"
 import type { LangLayoutProps } from "@/shared/types/studio.app.types"
 
 export const instant = false
@@ -16,16 +16,11 @@ export default async function StudioLayout({
   readonly children: ReactNode
   readonly params: LangLayoutProps["params"]
 }) {
-  const t = await getServerTranslations(params, "ui")
-  return (
-    <StudioShellCommandMenu groupLabel={t("studio")}>
-      <ShellLayout
-        userMenu={<AccountUserMenuLoader />}
-        languageSelector={<HeaderLanguageSelector />}
-        navigation={<StudioSidebarNav />}
-      >
-        {children}
-      </ShellLayout>
-    </StudioShellCommandMenu>
-  )
+  const { lang } = await params
+  const { session, organizations } =
+    await listStudioOrganizationsForSession(lang)
+  if (organizations.length === 0) redirectStudio(lang, "/onboarding")
+  const view = await loadStudioOnboardingView(session.user.id, organizations)
+  if (!view.finished) redirectStudio(lang, studioOnboardingResumePath(view))
+  return children
 }

@@ -24,20 +24,37 @@ to write entries.
 
 ### Added
 
-- Auth account support tickets (create and view in Help & support) with email to support.
-- Auth account help overview links to the public help center and contact page on the marketing site.
+- Join onboarding includes a finish step for choosing a default organization.
+- Studio onboarding now starts with a choice to create or join an organization.
+- Studio onboarding lets users request organization access and lets organization admins review requests.
+- Studio organization creation onboarding now supports selecting a plan and inviting teammates.
+
+### Changed
+
+- Studio onboarding confirms payment setup before continuing to teammate invitations.
+- Completed create or join onboarding now redirects users away from invitation steps they no longer need.
+
+- Auth account overview: a dismissible “Get started with Loftlancer” checklist for personal account setup (email, profile, sign-in methods, language, appearance, and privacy), separate from Studio onboarding.
+
+### Removed
+
+- Removed the current Studio onboarding screens while the onboarding flow is rebuilt.
 
 ### Added
 
+- Studio onboarding can create an organization using its name and URL.
+- Studio onboarding can show and respond to received organization invitations.
+- Studio onboarding plan and teammate steps now use the shared step layout.
+- Studio onboarding's organization step now has a shared header, page tabs, and progress-aware footer.
+- Studio onboarding now shows the proposed steps in an aside.
+- Auth account support tickets (create and view in Help & support) with email to support.
+- Auth account help overview links to the public help center and contact page on the marketing site.
 - Public legal pages (Terms, Privacy, Cookie Policy) on the marketing site with localized copy (`en-us`, `en-in`, `es-es`).
 - Sign-in legal notice and recording of terms acceptance for new accounts.
 - Cookie consent banner on web, auth, and studio; analytics loads only after consent.
 - Email verification on sign-up, a verify-email landing page, and **Resend verification** on the profile screen; organization invitations require a verified email before accept, with a clear prompt to verify.
 - Change email from profile (confirmation to your current address, then verification at the new address).
 - Sign-up and magic link reject disposable email domains; OAuth sign-in explains when an email is already registered with another provider and should be linked from Connected accounts.
-
-### Added
-
 - Studio now includes the full Auth organization, billing, subscription, AI usage, storage, and resource activity screens, including AI model usage, usage history, limits and alerts, storage files, storage activity, and trash.
 - Studio organization home: a short onboarding flow when you have no organization, an organization switcher, and org-scoped pages for members, invitations, roles, ownership, billing, usage, and activity.
 - Marketing pricing page with Starter, Pro, Studio, and Enterprise tiers (placeholder prices), a comparison table and FAQ, a sign-in gate before Pro checkout, and success, cancel, and failure pages after subscription purchase.
@@ -47,6 +64,18 @@ to write entries.
 
 ### Changed
 
+- Accepting an organization invitation during onboarding now opens the joined organization's workspace.
+- Accepting an organization invitation now asks for confirmation.
+- The Studio onboarding header now includes an account menu with sign-out.
+- Organization onboarding collects type and description, and invitation lists can be filtered by organization type.
+- Studio onboarding invitations load in batches, show the total, and indicate when the list ends.
+- Organization onboarding now reports URL availability and check failures while entering details.
+- Received organization invitations now use a clearer alert row with an organization icon.
+- Studio onboarding pages now show the same language and theme header as sign-in.
+- The post-sign-in continue page now shows a loading indicator.
+- Auth sign-in pages now have a header with language and theme controls.
+- Studio opens the workspace sidebar only after onboarding is complete and organization access is verified.
+- Auth error and not-found pages now show clearer recovery actions, and error pages can show a reference to share with support.
 - After email verification, welcome and first-login now continue into Studio. Organization billing, usage, and settings are available there; the existing Auth account pages are unchanged for now.
 - Studio is split into three areas with their own sidebars: Organizations (`/organizations`), the org workspace (`/{org}` for home, usage, and activity), and Settings (`/settings/{org}` for general, members, invitations, roles, billing, ownership, and danger). Old `/{org}/settings` and `/{org}/billing` addresses redirect to the new settings paths.
 

@@ -39,6 +39,26 @@ export const activityActions = {
     metadata: empty,
     target: "account.profile",
   },
+  "account.onboarding.step.complete": {
+    category: "account",
+    metadata: z.object({ stepId: z.string().min(1).max(64) }).strict(),
+    target: "account",
+  },
+  "account.onboarding.step.skip": {
+    category: "account",
+    metadata: z.object({ stepId: z.string().min(1).max(64) }).strict(),
+    target: "account",
+  },
+  "account.onboarding.dismiss": {
+    category: "account",
+    metadata: empty,
+    target: "account",
+  },
+  "account.onboarding.resume": {
+    category: "account",
+    metadata: empty,
+    target: "account",
+  },
   "account.avatar.update": {
     category: "account",
     metadata: empty,
@@ -289,6 +309,7 @@ export function getActivityAction(value: string):
     : undefined
 }
 export const activityTargetPaths: Readonly<Record<string, string>> = {
+  account: "/account",
   "account.billing": "/account/billing",
   "account.profile": "/account/profile",
   "account.sessions": "/account/security/sessions",

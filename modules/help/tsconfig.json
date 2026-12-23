@@ -41,6 +41,9 @@
       "@modules/security/client": [
         "../../modules/security/src/client/index.ts"
       ],
+      "@modules/account-onboarding/server": [
+        "../account-onboarding/src/server/index.ts"
+      ],
       "@modules/security/server": [
         "../../modules/security/src/server/index.ts"
       ],

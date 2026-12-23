@@ -60,7 +60,8 @@ export function StudioOnboardingSlugAutoFill() {
     const wasAuto =
       currentSlug.length === 0 || currentSlug === lastAutoSlugRef.current
     if (!wasAuto) return
-    const next = organizationSlugFromName(String(name ?? ""))
+    const nameValue = String(name ?? "").trim()
+    const next = nameValue ? organizationSlugFromName(nameValue) : ""
     lastAutoSlugRef.current = next
     if (currentSlug !== next) {
       setValue("slug", next, { shouldValidate: next.length > 0 })
@@ -117,14 +118,15 @@ export function StudioOnboardingSlugField() {
   }, [clearErrors, trigger])
 
   useEffect(() => {
+    const requestId = ++requestIdRef.current
     if (!trimmedSlug || !passesClientRules) {
       setApiStatus("idle")
       clearSlugAvailabilityError()
       return
     }
 
+    clearSlugAvailabilityError()
     setApiStatus("checking")
-    const requestId = ++requestIdRef.current
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
@@ -168,18 +170,26 @@ export function StudioOnboardingSlugField() {
 
     return () => {
       window.clearTimeout(timer)
+      requestIdRef.current += 1
     }
   }, [passesClientRules, setError, t, trimmedSlug, clearSlugAvailabilityError])
 
   return (
-    <FormKit.Field
-      type="text"
-      name="slug"
-      label={t("organizationSlug")}
-      description={t("organizationSlugFieldDescription")}
-      required
-      asyncStatus={asyncStatus}
-      asyncStatusLabels={asyncStatusLabels}
-    />
+    <>
+      <FormKit.Field
+        type="text"
+        name="slug"
+        label={t("organizationSlug")}
+        description={t("organizationSlugFieldDescription")}
+        required
+        asyncStatus={asyncStatus}
+        asyncStatusLabels={asyncStatusLabels}
+      />
+      {apiStatus === "error" ? (
+        <p className="text-sm text-destructive" role="status">
+          {t("organizationSlugCheckFailed")}
+        </p>
+      ) : null}
+    </>
   )
 }

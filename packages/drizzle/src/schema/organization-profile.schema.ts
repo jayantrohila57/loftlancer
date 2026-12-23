@@ -20,7 +20,7 @@ export const organizationProfile = pgTable("organization_profile", {
     .references(() => organization.id, { onDelete: "cascade" }),
   type: organizationType("type").notNull(),
   description: text("description"),
-  countryCode: varchar("country_code", { length: 2 }).notNull(),
+  countryCode: varchar("country_code", { length: 2 }),
   tagline: varchar("tagline", { length: 120 }),
   industry: text("industry"),
   category: text("category"),

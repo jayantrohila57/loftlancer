@@ -6,8 +6,10 @@ import { CircleAlert, FileQuestion } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { Link, usePathname } from "@/shared/i18n/auth.i18n"
+import { AuthErrorReference } from "./auth-error-reference.client"
 
 type AuthRouteBoundaryPanelProps = {
+  readonly errorDigest?: string
   readonly onRetry?: () => void
   readonly showSectionHome?: boolean
   readonly variant: "error" | "not-found"
@@ -32,6 +34,7 @@ function resolveAccountSectionHome(pathname: string): string | undefined {
 }
 
 export function AuthRouteBoundaryPanel({
+  errorDigest,
   onRetry,
   showSectionHome = false,
   variant,
@@ -66,6 +69,7 @@ export function AuthRouteBoundaryPanel({
           </p>
         </div>
       </div>
+      {variant === "error" ? <AuthErrorReference digest={errorDigest} /> : null}
       <div className="flex flex-wrap items-center gap-2">
         {onRetry ? (
           <Button onClick={onRetry} size="sm" type="button">
