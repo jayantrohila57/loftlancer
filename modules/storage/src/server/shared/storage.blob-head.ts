@@ -1,8 +1,8 @@
-import { BlobNotFoundError, head } from "@packages/blob"
+import { BlobNotFoundError, headPrivateBlob } from "@packages/blob"
 
 export async function orgStorageBlobExists(pathname: string) {
   try {
-    await head(pathname)
+    await headPrivateBlob(pathname)
     return true
   } catch (error) {
     if (error instanceof BlobNotFoundError) {

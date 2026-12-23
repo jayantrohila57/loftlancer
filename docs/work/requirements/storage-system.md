@@ -112,7 +112,7 @@ Today the repo has **shell routes and i18n labels** plus a **separate personal p
 | **Placeholder / incremental UI**    | `StoragePage` may use `UnavailablePage` until each slice ships; **decision:** replace with real UI per feature ([Q3](#decisions-user-input-2026-11-14)) |
 | **Nav / tabs / hub**                | `shell.account-nav.config.ts`, `shell.account-section-tabs.client.ts`                                                                                   |
 | **i18n keys**                       | `storage`, `files`, `storageActivity`, `trash` (en-us / en-in / es-es)                                                                                  |
-| **Blob SDK wrapper**                | `@packages/blob` re-exports `put` / `del` from `@vercel/blob`                                                                                           |
+| **Blob SDK wrapper**                | `@packages/blob` exposes explicitly scoped private-store operations backed by `@vercel/blob`                                                            |
 | **Personal profile avatar uploads** | `POST /auth/api/profile/avatar` → `loftlancer/avatars/{uuid}.{ext}`, `access: "public"` — **outside org storage**                                       |
 | **Form decoupling**                 | `features/form` avatar field; `useUploadAvatar` caller-provided                                                                                         |
 | **Tests**                           | `tests/profile-avatar-*.test.tsx`; shell route state tests                                                                                              |
@@ -164,7 +164,7 @@ Phase 8 shell work introduced storage routes. **Product decision (2026-11-14):**
 
 | Decision                 | Proposed owner                                      | Notes                                                                      |
 | ------------------------ | --------------------------------------------------- | -------------------------------------------------------------------------- |
-| Vendor Blob I/O          | `@packages/blob`                                    | Same store; org path prefix convention TBD                                 |
+| Vendor Blob I/O          | `@packages/blob`                                    | Separate private store; org path prefix is scoped                          |
 | File metadata schema     | `@packages/drizzle` + migration                     | **Org-scoped** rows; folders; permissions                                  |
 | Domain services / ACL    | `@modules/storage` (new)                            | Enforce org + role + owner-granted ACL                                     |
 | oRPC + React Query       | `@modules/storage`                                  | Active org from session; never client-supplied org id without verification |
@@ -289,13 +289,15 @@ Phase 8 shell work introduced storage routes. **Product decision (2026-11-14):**
 
 ## Environment and dependencies
 
-| Variable                | Required (today) | Used by                                     |
-| ----------------------- | ---------------- | ------------------------------------------- |
-| `BLOB_READ_WRITE_TOKEN` | Yes              | Personal avatar; org storage                |
-| `BLOB_STORE_ID`         | Yes              | Same single store                           |
-| `DATABASE_URL`          | Yes              | Org metadata, permissions, trash scheduling |
+| Variable                        | Required (today) | Used by                                                     |
+| ------------------------------- | ---------------- | ----------------------------------------------------------- |
+| `BLOB_READ_WRITE_TOKEN`         | Yes (avatars)    | Public avatar store only                                    |
+| `BLOB_STORE_ID`                 | Yes (avatars)    | Public avatar store ID                                      |
+| `BLOB_PRIVATE_READ_WRITE_TOKEN` | Yes (org files)  | Private documents and data-export store; no public fallback |
+| `BLOB_PRIVATE_STORE_ID`         | Yes (org files)  | Private store ID, distinct from public                      |
+| `DATABASE_URL`                  | Yes              | Org metadata, permissions, trash scheduling                 |
 
-**Provider (decided):** **One Vercel Blob store** — logical separation via prefixes and ACL/signing, not multiple stores.
+**Provider (decided):** **Separate Vercel Blob stores** — public avatars use the public store; private organization documents and privacy exports use the private store with path-scoped signing.
 
 ## Plugins / integrations
 

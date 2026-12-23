@@ -1,9 +1,8 @@
 export {
   BlobNotFoundError,
-  del,
-  getDownloadUrl,
-  head,
-  issueSignedToken,
-  presignUrl,
-  put,
+  createPrivateBlobDownloadUrl,
+  deletePrivateBlob,
+  headPrivateBlob,
+  putPrivateBlob,
+  putPublicBlob,
 } from "./integration/blob.client"

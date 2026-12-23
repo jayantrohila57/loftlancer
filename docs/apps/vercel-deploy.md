@@ -23,21 +23,24 @@ From repo root via each service’s `installCommand` / `buildCommand` in `vercel
 
 Set on the **Vercel project** (shared across services unless you split projects):
 
-| Variable                                  | Example (single domain)                                                                     |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                            | Postgres (Neon, etc.)                                                                       |
-| `BETTER_AUTH_SECRET`                      | 32+ chars                                                                                   |
-| `BETTER_AUTH_URL`                         | `https://<domain>/auth`                                                                     |
-| `NEXT_PUBLIC_AUTH_APP_URL`                | same as `BETTER_AUTH_URL`                                                                   |
-| `APP_PUBLIC_URL`                          | Per-app canonical URL (Auth build uses auth URL; Studio `https://<domain>/studio`, etc.)    |
-| `STUDIO_APP_URL`                          | `https://<domain>/studio`                                                                   |
-| `CONSOLE_APP_URL`                         | `https://<domain>/console`                                                                  |
-| `CRON_SECRET`                             | Random secret; Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`                      |
-| `BLOB_READ_WRITE_TOKEN` / `BLOB_STORE_ID` | When Blob uploads are enabled                                                               |
-| `NEXT_PUBLIC_SENTRY_DSN` / `SENTRY_*`     | Optional error reporting ([`@packages/sentry`](../../packages/sentry/AGENTS.md))            |
-| `OBSERVABILITY_TRACING_*` / `OTEL_*`      | Optional OTLP tracing ([`@packages/observability`](../../packages/observability/AGENTS.md)) |
-| `NEXT_PUBLIC_POSTHOG_*`                   | Optional product analytics (Studio; consent via Account → Privacy)                          |
-| `MCP_RESOURCE_URL`                        | Auth MCP protected resource (`https://<domain>/auth/api/mcp`)                               |
+| Variable                                                  | Example (single domain)                                                                     |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                            | Postgres (Neon, etc.)                                                                       |
+| `BETTER_AUTH_SECRET`                                      | 32+ chars                                                                                   |
+| `BETTER_AUTH_URL`                                         | `https://<domain>/auth`                                                                     |
+| `NEXT_PUBLIC_AUTH_APP_URL`                                | same as `BETTER_AUTH_URL`                                                                   |
+| `APP_PUBLIC_URL`                                          | Per-app canonical URL (Auth build uses auth URL; Studio `https://<domain>/studio`, etc.)    |
+| `STUDIO_APP_URL`                                          | `https://<domain>/studio`                                                                   |
+| `CONSOLE_APP_URL`                                         | `https://<domain>/console`                                                                  |
+| `CRON_SECRET`                                             | Random secret; Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`                      |
+| `BLOB_READ_WRITE_TOKEN` / `BLOB_STORE_ID`                 | Existing public Blob store, for profile avatars (Auth only)                                 |
+| `BLOB_PRIVATE_READ_WRITE_TOKEN` / `BLOB_PRIVATE_STORE_ID` | Separate private Blob store, for organization files and user data exports (Auth only)       |
+| `NEXT_PUBLIC_SENTRY_DSN` / `SENTRY_*`                     | Optional error reporting ([`@packages/sentry`](../../packages/sentry/AGENTS.md))            |
+| `OBSERVABILITY_TRACING_*` / `OTEL_*`                      | Optional OTLP tracing ([`@packages/observability`](../../packages/observability/AGENTS.md)) |
+| `NEXT_PUBLIC_POSTHOG_*`                                   | Optional product analytics (Studio; consent via Account → Privacy)                          |
+| `MCP_RESOURCE_URL`                                        | Auth MCP protected resource (`https://<domain>/auth/api/mcp`)                               |
+
+For Blob, configure the two credential pairs on **Auth** (the upload/download RPC, avatar endpoint, privacy export, and storage purge cron all run there). Studio uses Auth RPC; do not distribute private read–write credentials to browser clients, Web, Studio or Console. Keep the existing public store binding and add the private store using distinct `BLOB_PRIVATE_*` names. Both the token and store ID must refer to the same private store, which must differ from the public store. Never relabel or replace the public credentials. Private operations fail closed if the private pair is missing or mismatched. Before switching an already-in-use deployment, inventory existing organization files and data exports and migrate any objects if required; do not fall back to the public store.
 
 Enable **Vercel Web Analytics** and **Speed Insights** in the Vercel project dashboard (no env vars — wired via `@packages/analytics`).
 

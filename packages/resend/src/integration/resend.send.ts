@@ -9,6 +9,7 @@ export interface SendResendEmailInput {
   readonly subject: string
   readonly text?: string
   readonly to: string
+  readonly suppressDevelopmentBody?: boolean
 }
 
 export async function sendResendEmail({
@@ -17,12 +18,17 @@ export async function sendResendEmail({
   subject,
   text,
   to,
+  suppressDevelopmentBody,
 }: SendResendEmailInput): Promise<void> {
   const resend = getResend()
 
   if (!resend) {
     if (serverEnv.NODE_ENV === "development") {
-      console.info(`[resend] to=${to} subject=${subject}\n${html}`)
+      console.info(
+        suppressDevelopmentBody
+          ? `[resend] to=${to} subject=${subject} (body omitted)`
+          : `[resend] to=${to} subject=${subject}\n${html}`
+      )
       return
     }
 

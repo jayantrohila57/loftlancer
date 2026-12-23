@@ -11,10 +11,10 @@ Document how authenticated avatar file uploads use Vercel Blob, how storage fail
 
 ## Environment
 
-| Variable                | Required                     | Purpose                                                      |
-| ----------------------- | ---------------------------- | ------------------------------------------------------------ |
-| `BLOB_READ_WRITE_TOKEN` | Yes (file uploads)           | `@vercel/blob` `put` in `modules/profile` → `@packages/blob` |
-| `BLOB_STORE_ID`         | Yes (Vercel project linkage) | Vercel Blob store binding                                    |
+| Variable                | Required                     | Purpose                                               |
+| ----------------------- | ---------------------------- | ----------------------------------------------------- |
+| `BLOB_READ_WRITE_TOKEN` | Yes (file uploads)           | `@packages/blob` `putPublicBlob` in `modules/profile` |
+| `BLOB_STORE_ID`         | Yes (Vercel project linkage) | Vercel Blob store binding                             |
 
 When either variable is missing, `put` fails at runtime and the profile service returns `UPLOAD_FAILED` (see below). No separate `t3-env` schema entry; the Blob SDK reads these from `process.env`.
 
@@ -29,7 +29,7 @@ When either variable is missing, `put` fails at runtime and the profile service 
 3. **Storage:** `storeAvatar` calls `put` with path `loftlancer/avatars/{uuid}.{ext}`, `access: "public"`, `addRandomSuffix: true` (`modules/profile/src/server/repositories/profile.repository.avatar.ts`).
 4. **Persistence:** Upload returns `{ url }` only. The client field `afterUpload` calls `authClient.updateUser({ image: url })` separately (`ProfileAccountAvatar`). **Blob write and user record update are not one transaction.**
 
-`@packages/blob` exports `put` and `del`. **`buildProfileAuthDatabaseHooks` does not register a `user.update` hook** (`modules/profile/src/server/shared/profile.auth-database-hooks.ts` returns `{}`). Prior Blob URLs remain reachable after replace, clear, or failed persist (**Option A** — intentional; no automatic delete).
+`@packages/blob` exposes explicitly scoped public avatar uploads (`putPublicBlob`) and separate private document operations. **`buildProfileAuthDatabaseHooks` does not register a `user.update` hook** (`modules/profile/src/server/shared/profile.auth-database-hooks.ts` returns `{}`). Prior Blob URLs remain reachable after replace, clear, or failed persist (**Option A** — intentional; no automatic delete).
 
 **Disposable QA script:** `scripts/work/profile-browser-qa.mjs` creates a DB session user and exercises profile UI + optional live Blob upload. While auto-`del` is disabled, the script expects **prior blobs to stay reachable** (orphans retained), not Option B delete behavior.
 
@@ -74,7 +74,7 @@ External HTTPS avatars are never stored in Blob; only file-upload paths use `put
 
 ### Option B — Best-effort delete on profile image change
 
-- When `updateUser` sets `image` to a new URL or `null`, if the **previous** `user.image` host matches the known Blob store and path prefix `loftlancer/avatars/`, call `del` (add to `@packages/blob`).
+- When `updateUser` sets `image` to a new URL or `null`, if the **previous** `user.image` host matches the known Blob store and path prefix `loftlancer/avatars/`, call a future explicitly public-store delete operation in `@packages/blob` (do not reuse the private-store purge helper).
 - **Pros:** Stops accumulation for normal avatar churn. **Cons:** Does not fix upload-without-persist orphans; race if two tabs upload; must not delete non-owned URLs.
 
 ### Option C — Track blob pathname on user (or side table)

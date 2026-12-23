@@ -64,6 +64,12 @@ export const serverEnv = createEnv({
     SUPPORT_EMAIL: z.string().email().optional(),
     /** Days of Paid access after a payment failure before downgrade to Free. */
     BILLING_PAYMENT_GRACE_DAYS: z.coerce.number().int().positive().optional(),
+    /** Public Blob credentials for avatar uploads. */
+    BLOB_STORE_ID: z.string().min(1).optional(),
+    BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
+    /** Separate private Blob credentials for organization files and data exports. */
+    BLOB_PRIVATE_STORE_ID: z.string().min(1).optional(),
+    BLOB_PRIVATE_READ_WRITE_TOKEN: z.string().min(1).optional(),
     /** Upstash Redis REST URL for per-plan rate limits. */
     UPSTASH_REDIS_REST_URL: z.string().url().optional(),
     /** Upstash Redis REST token for per-plan rate limits. */
@@ -143,6 +149,10 @@ export const serverEnv = createEnv({
     AUTUMN_X_API_VERSION: process.env.AUTUMN_X_API_VERSION,
     SUPPORT_EMAIL: process.env.SUPPORT_EMAIL,
     BILLING_PAYMENT_GRACE_DAYS: process.env.BILLING_PAYMENT_GRACE_DAYS,
+    BLOB_STORE_ID: process.env.BLOB_STORE_ID,
+    BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
+    BLOB_PRIVATE_STORE_ID: process.env.BLOB_PRIVATE_STORE_ID,
+    BLOB_PRIVATE_READ_WRITE_TOKEN: process.env.BLOB_PRIVATE_READ_WRITE_TOKEN,
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
     OBSERVABILITY_TRACING_PROVIDER: process.env.OBSERVABILITY_TRACING_PROVIDER,

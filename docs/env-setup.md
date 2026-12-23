@@ -95,7 +95,8 @@ Shared secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `ENCRYPTION_KEY`, OAuth, R
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `CRON_SECRET`                                             | Bearer token for Auth cron routes (`/api/cron/*`) — [vercel-deploy.md](apps/vercel-deploy.md) |
 | `AI_GATEWAY_API_KEY` / `AI_GATEWAY_BASE_URL`              | Vercel AI Gateway                                                                             |
-| `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN`                 | Vercel Blob storage                                                                           |
+| `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN`                 | Public Vercel Blob store for profile avatars                                                  |
+| `BLOB_PRIVATE_STORE_ID` / `BLOB_PRIVATE_READ_WRITE_TOKEN` | Separate private Vercel Blob store for organization files and personal data exports           |
 | `KV_*` / `REDIS_URL`                                      | Vercel KV / Redis (aliases often mirror Upstash)                                              |
 | `POSTHOG_PROJECT_ID` / `POSTHOG_PERSONAL_API_KEY`         | Server-side PostHog (build/deploy)                                                            |
 | `AUTH_SECURITY_TEST_DATABASE_URL`                         | Security test DB                                                                              |

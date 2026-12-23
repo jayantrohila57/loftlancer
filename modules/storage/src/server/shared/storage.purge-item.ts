@@ -1,5 +1,5 @@
 import { trackBillingUsage } from "@packages/billing"
-import { del } from "@packages/blob"
+import { deletePrivateBlob } from "@packages/blob"
 import { orgStorageItem } from "@packages/drizzle/schema"
 import { logger } from "@packages/logger/server"
 import { and, eq, isNull } from "drizzle-orm"
@@ -29,7 +29,7 @@ export async function purgeOrgStorageItemRow(input: {
 
   try {
     assertPurgeAllowedBlobPathname(input.blobPathname)
-    await del(input.blobPathname)
+    await deletePrivateBlob(input.blobPathname)
   } catch (error) {
     if (
       error instanceof OrgStorageCrossOrgPathError ||
