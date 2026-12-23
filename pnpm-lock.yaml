@@ -230,6 +230,9 @@ importers:
       '@features/theme':
         specifier: workspace:*
         version: link:../../features/theme
+      '@modules/account-onboarding':
+        specifier: workspace:*
+        version: link:../../modules/account-onboarding
       '@modules/ai-usage':
         specifier: workspace:*
         version: link:../../modules/ai-usage
@@ -987,6 +990,18 @@ importers:
         specifier: ^7
         version: 7.0.2
 
+  modules/account-onboarding:
+    devDependencies:
+      '@packages/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/node':
+        specifier: ^26
+        version: 26.6.6
+      typescript:
+        specifier: ^7
+        version: 7.0.2
+
   modules/activity:
     dependencies:
       '@features/shell':
@@ -1178,6 +1193,12 @@ importers:
       '@features/shell':
         specifier: workspace:*
         version: link:../../features/shell
+      '@modules/account-onboarding':
+        specifier: workspace:*
+        version: link:../account-onboarding
+      '@modules/shell':
+        specifier: workspace:*
+        version: link:../shell
       '@packages/better-auth':
         specifier: workspace:*
         version: link:../../packages/better-auth
@@ -1637,6 +1658,9 @@ importers:
       '@features/shell':
         specifier: workspace:*
         version: link:../../features/shell
+      '@modules/account-onboarding':
+        specifier: workspace:*
+        version: link:../account-onboarding
       '@modules/ai-usage':
         specifier: workspace:*
         version: link:../ai-usage

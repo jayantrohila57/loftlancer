@@ -1,17 +1,8 @@
 "use client"
 
 import { Badge } from "@packages/ui/components/badge"
-import {
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardPanel,
-  CardTitle,
-} from "@packages/ui/components/card"
+import { PricingCard } from "@packages/ui/components/pricing-card"
 import { Tabs, TabsList, TabsTab } from "@packages/ui/components/tabs"
-import { cn } from "@packages/ui/lib/utils"
-import { Check } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { WebSitePricingComparisonClient } from "@/shared/marketing/web-site-pricing-comparison.client"
@@ -111,77 +102,17 @@ export function WebSitePricingSectionClient({
 
           return (
             <li key={tierId} className="flex min-h-0">
-              <Card
-                className={cn(
-                  "h-full w-full rounded-lg before:rounded-[calc(var(--radius-lg)-1px)]",
-                  highlighted &&
-                    "z-1 border-primary shadow-md ring-1 ring-primary/20 md:-my-1 md:py-1"
-                )}
-              >
-                <CardHeader className="gap-3 pb-4">
-                  <div className="flex w-full items-start justify-between gap-3">
-                    <CardTitle className="text-xl">
-                      {t(tierPath(tierId, "name"))}
-                    </CardTitle>
-                    {highlighted ? (
-                      <Badge className="shrink-0" variant="secondary">
-                        {t("popularBadge")}
-                      </Badge>
-                    ) : null}
-                  </div>
-                  <CardDescription className="text-pretty">
-                    {t(tierPath(tierId, "description"))}
-                  </CardDescription>
-                  <div className="pt-1">
-                    <p className="font-heading text-4xl font-semibold tracking-tight tabular-nums">
-                      <span
-                        className="inline-block transition-opacity duration-200 ease-out"
-                        key={`${tierId}-${billing}`}
-                      >
-                        {displayPrice}
-                      </span>
-                      <span className="text-base font-normal text-muted-foreground">
-                        {periodLabel}
-                      </span>
-                    </p>
-                  </div>
-                  <div className="border-t border-border/60 pt-3">
-                    <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                      {t(tierPath(tierId, "usageLabel"))}
-                    </p>
-                    <ul className="mt-1.5 flex flex-col gap-1">
-                      {usageItems.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-center gap-2 text-sm text-muted-foreground"
-                        >
-                          <span
-                            aria-hidden
-                            className="size-1 shrink-0 rounded-full bg-muted-foreground/70"
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </CardHeader>
-                <CardPanel className="flex flex-1 flex-col gap-4 pt-0">
-                  <ul className="flex flex-col gap-2.5">
-                    {features.map((feature) => (
-                      <li
-                        key={feature}
-                        className="flex items-start gap-2 text-sm text-foreground/90"
-                      >
-                        <Check
-                          aria-hidden
-                          className="mt-0.5 size-4 shrink-0 text-primary"
-                        />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardPanel>
-                <CardFooter className="mt-auto border-0 pt-2 pb-6">
+              <PricingCard
+                title={t(tierPath(tierId, "name"))}
+                description={t(tierPath(tierId, "description"))}
+                badge={highlighted ? t("popularBadge") : undefined}
+                price={displayPrice}
+                period={periodLabel}
+                usageLabel={t(tierPath(tierId, "usageLabel"))}
+                usageItems={usageItems}
+                features={features}
+                highlighted={highlighted}
+                action={
                   <WebSitePricingCta
                     className="w-full"
                     kind={
@@ -197,8 +128,8 @@ export function WebSitePricingSectionClient({
                     size="lg"
                     variant={highlighted ? "default" : "outline"}
                   />
-                </CardFooter>
-              </Card>
+                }
+              />
             </li>
           )
         })}

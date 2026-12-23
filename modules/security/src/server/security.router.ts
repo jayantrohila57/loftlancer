@@ -1,3 +1,4 @@
+import { accountOnboardingRouter } from "@modules/account-onboarding/server"
 import {
   activityController,
   unifiedActivityController,
@@ -19,6 +20,7 @@ import { helpSupportTicketController } from "./help.support-ticket.controller"
 import { securityAccountDeletionController } from "./security.account-deletion.controller"
 
 export const securityRouter = {
+  accountOnboarding: accountOnboardingRouter,
   accountDeletion: securityAccountDeletionController,
   get admin() {
     return adminRouter

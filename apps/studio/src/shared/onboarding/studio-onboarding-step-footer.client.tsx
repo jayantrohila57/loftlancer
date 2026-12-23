@@ -2,13 +2,30 @@
 
 import { Button } from "@packages/ui/components/button"
 import { ArrowLeft, ArrowRight } from "lucide-react"
-import { useTranslations } from "next-intl"
-import { Link } from "@/shared/i18n/studio.i18n"
+import { useLocale, useTranslations } from "next-intl"
+import { Link, usePathname } from "@/shared/i18n/studio.i18n"
+import { skipStudioOnboardingInviteStep } from "./studio-onboarding.actions.server"
 import type { StudioOnboardingStepId } from "./studio-onboarding.config"
+import { useStudioOnboardingPlanSelection } from "./studio-onboarding-plan-selection.client"
 
 const previousPaths: Partial<Record<StudioOnboardingStepId, string>> = {
   plan: "/onboarding/organization",
   invite: "/onboarding/plan",
+}
+
+function PlanFooterAction() {
+  const t = useTranslations("ui")
+  const { selected, pending } = useStudioOnboardingPlanSelection()
+  return (
+    <Button
+      form="studio-onboarding-plan-form"
+      type="submit"
+      disabled={!selected || pending}
+    >
+      {t("onboardingProceedToPay")}
+      <ArrowRight aria-hidden />
+    </Button>
+  )
 }
 
 export function StudioOnboardingStepFooter({
@@ -20,6 +37,10 @@ export function StudioOnboardingStepFooter({
 }) {
   const t = useTranslations("ui")
   const previous = previousPaths[step]
+  const locale = useLocale()
+  const pathname = usePathname()
+  const isCheckoutSuccess =
+    step === "plan" && pathname.endsWith("/plan/checkout/success")
   return (
     <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-border px-5 py-3 sm:px-6">
       {previous ? (
@@ -33,7 +54,14 @@ export function StudioOnboardingStepFooter({
           {t("previous")}
         </Button>
       )}
-      {nextHref ? (
+      {isCheckoutSuccess || (step === "plan" && nextHref) ? (
+        <Button render={<Link href="/onboarding/invite" />}>
+          {t("continueToInvite")}
+          <ArrowRight aria-hidden />
+        </Button>
+      ) : step === "plan" ? (
+        <PlanFooterAction />
+      ) : nextHref ? (
         <Button render={<Link href={nextHref} />}>
           {t("next")}
           <ArrowRight aria-hidden />
@@ -44,6 +72,15 @@ export function StudioOnboardingStepFooter({
           <ArrowRight aria-hidden />
         </Button>
       )}
+      {step === "invite" && !nextHref ? (
+        <Button
+          onClick={() => void skipStudioOnboardingInviteStep(locale)}
+          type="button"
+          variant="outline"
+        >
+          {t("skipThisStep")}
+        </Button>
+      ) : null}
     </footer>
   )
 }

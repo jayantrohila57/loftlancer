@@ -11,6 +11,9 @@
       "@modules/security/server": ["./src/server/index.ts"],
       "@modules/security/client": ["./src/client/index.ts"],
       "@modules/security/utils": ["./src/utils/index.ts"],
+      "@modules/account-onboarding/server": [
+        "../account-onboarding/src/server/index.ts"
+      ],
       "@modules/admin/server": ["../admin/src/server/index.ts"],
       "@modules/admin/utils": ["../admin/src/utils/index.ts"],
       "@modules/sso/server": ["../sso/src/server/index.ts"],

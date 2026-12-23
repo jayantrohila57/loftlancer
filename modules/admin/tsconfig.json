@@ -14,6 +14,9 @@
       "@modules/org": ["../org/src/index.ts"],
       "@modules/org/*": ["../org/src/*"],
       "@modules/org/server": ["../org/src/server/index.ts"],
+      "@modules/account-onboarding/server": [
+        "../account-onboarding/src/server/index.ts"
+      ],
       "@modules/security/server": ["../security/src/server/index.ts"],
       "@modules/security/server/*": ["../security/src/server/*"],
       "@modules/security/utils": ["../security/src/utils/index.ts"],

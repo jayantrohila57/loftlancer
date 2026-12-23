@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "build": "turbo build --concurrency=1",
+    "start": "bash scripts/apps/start-all.sh",
     "dev": "turbo dev",
     "dev:apps": "turbo dev --filter=web --filter=studio --filter=console",
     "infra-up": "bash scripts/infra/up.sh",
@@ -19,6 +20,7 @@
     "check:i18n": "node scripts/i18n/check.mjs",
     "billing:sync-autumn": "node scripts/billing/sync-autumn-plans.mjs",
     "test:billing-webhooks": "pnpm --filter @packages/billing test",
+    "test:account-onboarding": "pnpm --filter @modules/account-onboarding test",
     "check:ci": "pnpm exec biome ci . && pnpm check:i18n && pnpm typecheck",
     "prepare": "husky",
     "check:commit": "pnpm check:ci && pnpm build",

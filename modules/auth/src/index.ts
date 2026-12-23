@@ -1,4 +1,3 @@
-export { AuthAccountOverviewView } from "./client/components/account/auth.account-overview"
 export { AuthCheckEmailScreen } from "./client/components/check-email/auth.check-email-screen"
 export { AuthErrorScreen } from "./client/components/error/auth.error-screen"
 export { AuthSessionEndedNotice } from "./client/components/session-ended/auth.session-ended-notice.client"

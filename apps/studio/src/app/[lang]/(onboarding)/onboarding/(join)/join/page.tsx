@@ -1,12 +1,12 @@
 import { Spinner } from "@packages/ui/components/spinner"
 import { Suspense } from "react"
-import { requireStudioAccess } from "@/shared/auth/studio.session"
+import { requireStudioJoinOnboarding } from "@/shared/onboarding/studio-join.guard.server"
 import { StudioOnboardingInvitations } from "@/shared/onboarding/studio-onboarding-invitations.client"
 import type { LangPageProps } from "@/shared/types/studio.app.types"
 
 async function ReceivedInvitations({ params }: LangPageProps) {
   const { lang } = await params
-  await requireStudioAccess(lang, { returnPath: `/${lang}/onboarding/invites` })
+  await requireStudioJoinOnboarding(lang, "/onboarding/join")
   return <StudioOnboardingInvitations />
 }
 

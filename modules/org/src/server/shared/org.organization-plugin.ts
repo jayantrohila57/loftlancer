@@ -6,6 +6,7 @@ import {
   validateCreateOrganizationInput,
 } from "../../utils/validation/org.create.schema"
 import { invitationAssignsOwnerRole } from "../../utils/validation/org.invitation-role"
+import { syncJoinRequestInvitationStatus } from "../repositories/org.repository.join-requests"
 import {
   assertUserCanCreateOwnedOrg,
   provisionOrganizationOnCreate,
@@ -43,6 +44,20 @@ export function buildOrgOrganizationPluginOptions(): BetterAuthOrganizationPlugi
       })
     },
     organizationHooks: {
+      async afterAcceptInvitation(data) {
+        await syncJoinRequestInvitationStatus(
+          data.organization.id,
+          data.user.id,
+          "joined"
+        )
+      },
+      async afterRejectInvitation(data) {
+        await syncJoinRequestInvitationStatus(
+          data.organization.id,
+          data.user.id,
+          "declined"
+        )
+      },
       async beforeCreateInvitation(data) {
         const actorRole = await resolveOrgMembershipActorRole({
           organizationId: data.invitation.organizationId,

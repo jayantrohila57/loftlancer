@@ -14,6 +14,69 @@
     "changeLanguage": "Cambiar idioma"
   },
   "ui": {
+    "joinFinishSingleTitle": "Continuar con esta organización",
+    "joinFinishSingleDescription": "Esta organización será tu espacio de trabajo predeterminado.",
+    "joinFinishTitle": "Elige tu organización predeterminada",
+    "joinFinishDescription": "Selecciona la organización que se abrirá al terminar.",
+    "joinFinishAction": "Finalizar",
+    "onboardingJoinStep": "Elige cómo unirte",
+    "onboardingJoinStepNumber": "1",
+    "onboardingJoinStepDescription": "Usa una invitación existente o solicita acceso a una organización.",
+    "onboardingJoinDetailReview": "Revisa los detalles de la organización y el rol asignado",
+    "onboardingJoinDetailRequestAccess": "Solicita acceso a una organización",
+    "onboardingWelcomeTitle": "Te damos la bienvenida a Loftlancer",
+    "onboardingWelcomeDescription": "¿Cómo quieres empezar? Elige la opción que mejor se adapte a ti.",
+    "onboardingWelcomeCreate": "Crear una organización",
+    "onboardingWelcomeCreateDescription": "Configura un espacio de trabajo para tu negocio o equipo.",
+    "onboardingWelcomeJoin": "Unirse a una organización",
+    "onboardingWelcomeJoinDescription": "Únete con una invitación o solicita acceso a un espacio de trabajo.",
+    "onboardingRequestAccessTab": "Solicitar acceso",
+    "onboardingRequestAccessSearchLabel": "Buscar organizaciones",
+    "onboardingRequestAccessSearchDescription": "Busca tu organización y solicita acceso para unirte.",
+    "onboardingRequestAccessSearchPlaceholder": "Busca por nombre o identificador",
+    "onboardingRequestAccessSearchHint": "Introduce al menos 2 caracteres para buscar.",
+    "onboardingRequestAccessSearchError": "No se pudieron buscar organizaciones. Inténtalo de nuevo.",
+    "onboardingRequestAccessNoResultsTitle": "No se encontraron organizaciones",
+    "onboardingRequestAccessNoResults": "Ninguna organización coincide con la búsqueda.",
+    "onboardingRequestAccessSlug": "Identificador: {slug}",
+    "onboardingViewInvitation": "Ver invitación",
+    "onboardingRequestAccessButton": "Solicitar acceso",
+    "onboardingRequestAccessAgain": "Volver a solicitar",
+    "onboardingRequestAccessPending": "Solicitud pendiente",
+    "onboardingRequestAccessInvitationSent": "Invitación enviada",
+    "onboardingRequestAccessDeclined": "Solicitud rechazada",
+    "onboardingRequestAccessSending": "Enviando solicitud de acceso…",
+    "onboardingRequestAccessSent": "Solicitud de acceso enviada.",
+    "onboardingRequestAccessError": "No se pudo enviar la solicitud de acceso.",
+    "onboardingRequestsRefreshing": "Actualizando solicitudes…",
+    "onboardingRequestsRefreshed": "Solicitudes actualizadas.",
+    "onboardingRequestsRefreshError": "No se pudieron actualizar las solicitudes.",
+    "onboardingRequestHistoryDescription": "Revisa las organizaciones a las que has solicitado acceso.",
+    "onboardingRequestAccessHistory": "Tus solicitudes",
+    "onboardingRequestWithdraw": "Retirar solicitud",
+    "onboardingRequestWithdrawing": "Retirando solicitud…",
+    "onboardingRequestWithdrawn": "Solicitud retirada.",
+    "onboardingRequestWithdrawError": "No se pudo retirar la solicitud.",
+    "onboardingRequestAccessHistoryEmptyTitle": "Aún no tienes solicitudes de acceso",
+    "onboardingRequestAccessHistoryEmpty": "Busca tu organización arriba y solicita acceso para empezar.",
+    "onboardingRequestAccessRequestedOn": "Solicitada el {date}",
+    "onboardingRequestStatusPending": "Pendiente",
+    "onboardingRequestStatusInvited": "Invitación enviada",
+    "onboardingRequestStatusDeclined": "Rechazada",
+    "onboardingRequestStatusJoined": "Unido",
+    "organizationJoinRequestsTitle": "Solicitudes de acceso",
+    "organizationJoinRequestsDescription": "Revisa las solicitudes de quienes quieren unirse a esta organización.",
+    "organizationJoinRequestsEmpty": "No hay solicitudes de acceso pendientes.",
+    "organizationJoinRequestLoadError": "No se pudieron cargar las solicitudes de acceso.",
+    "organizationJoinRequestDate": "Solicitada el {date}",
+    "organizationJoinRequestPending": "Pendiente",
+    "organizationJoinRequestApprove": "Aprobar e invitar",
+    "organizationJoinRequestDecline": "Rechazar",
+    "organizationJoinRequestApproving": "Enviando invitación…",
+    "organizationJoinRequestDeclining": "Rechazando solicitud…",
+    "organizationJoinRequestApproved": "Invitación enviada a la persona solicitante.",
+    "organizationJoinRequestDeclined": "Solicitud de acceso rechazada.",
+    "organizationJoinRequestActionError": "No se pudo actualizar la solicitud de acceso.",
     "organization": "Organización",
     "organizations": "Organizaciones",
     "organizationCategorySummary": "Miembros, invitaciones y configuración de la organización.",
@@ -60,6 +123,7 @@
     "createOrganization": "Crear organización",
     "creatingOrganization": "Creando organización…",
     "organizationCreated": "Organización creada",
+    "onboardingOrganizationCreatedDescription": "Tu organización está lista. Continúa para elegir un plan.",
     "couldNotCreateOrganization": "No se pudo crear la organización",
     "organizationCreateLimitReached": "En el plan Free solo puedes ser propietario de una organización.",
     "organizationName": "Nombre de la organización",
@@ -886,7 +950,7 @@
     "onboardingPlanStepDescription": "Free o Paid; puedes cambiarlo después en facturación.",
     "onboardingInviteStepDescription": "Invita al equipo cuando quieras o hazlo más tarde.",
     "onboardingDetailOrganizationChoice": "Crea una organización",
-    "onboardingDetailOrganizationSetup": "O únete mediante una invitación",
+    "onboardingDetailOrganizationSetup": "Elige el tipo y añade una descripción",
     "onboardingDetailPlanChoice": "Compara y elige un plan",
     "onboardingDetailPlanCheckout": "Completa el pago si es necesario",
     "onboardingDetailInvitePeople": "Invita a tu equipo",
@@ -904,6 +968,26 @@
     "onboardingOrganizationLegalDescription": "Datos de la entidad registrada para facturas e impuestos. Omite este paso si eres autónomo sin entidad formal.",
     "onboardingChoosePlanDescription": "Empieza en Free o pasa a Paid. Puedes cambiarlo más adelante en facturación.",
     "onboardingPlanChoiceRequired": "Elige Free o Paid para continuar.",
+    "onboardingFreePaymentDescription": "Añadirás una forma de pago de forma segura. El plan gratuito cuesta ₹0.",
+    "onboardingProceedToPay": "Continuar al pago",
+    "onboardingPaidCheckoutUnavailable": "El pago del plan y período seleccionados aún no está configurado.",
+    "onboardingPricingPreviewNote": "Los precios y beneficios de pago son una vista previa. El pago estará disponible cuando se configure la facturación.",
+    "onboardingPlanSelect": "Seleccionar plan",
+    "onboardingPlanSelected": "Seleccionado",
+    "onboardingComparePlans": "Comparar planes",
+    "onboardingComparePlansDescription": "Consulta qué incluye cada plan.",
+    "onboardingPlanFeatures": "Funciones",
+    "onboardingFreePlanDescription": "Empieza con almacenamiento incluido para tu organización.",
+    "onboardingPaidPlanDescription": "Más almacenamiento y funciones de IA para tu organización.",
+    "onboardingPlanStorage": "{storage} de almacenamiento incluido",
+    "onboardingPlanAiIncluded": "Funciones de IA incluidas",
+    "onboardingPlanAiUnavailable": "Funciones de IA no incluidas",
+    "onboardingPaymentSetupSuccessTitle": "Método de pago guardado",
+    "onboardingPaymentSetupSuccessDescription": "Tu plan Starter está listo. No tienes ningún pago pendiente hoy. Continúa para invitar a tu equipo.",
+    "onboardingCurrentPlan": "Plan actual",
+    "onboardingUpgradeComingSoon": "Mejora disponible próximamente",
+    "onboardingCurrentPlanTitle": "El plan Starter está activo",
+    "onboardingPlanAlreadySetUp": "Tu método de pago está guardado. Puedes continuar para invitar a tu equipo.",
     "continueToInvite": "Continuar a invitaciones",
     "skipThisStep": "Omitir e ir a Studio",
     "organizationRoles": "Roles",
@@ -1225,5 +1309,180 @@
     "message": "Usamos cookies esenciales para el acceso y la seguridad. Con su permiso también usamos cookies de analítica para mejorar Loftlancer. Consulte nuestra <cookiesLink>Política de cookies</cookiesLink>.",
     "accept": "Aceptar analítica",
     "reject": "Rechazar analítica"
+  },
+  "pricingPage": {
+    "eyebrow": "Planes",
+    "title": "Precios que crecen con tu trabajo con clientes",
+    "subtitle": "Empieza a planificar y validar el alcance gratis. Mejora cuando necesites más proyectos activos, asientos de cliente y herramientas de entrega.",
+    "billingToggleLabel": "Periodo de facturación",
+    "billingMonthly": "Mensual",
+    "billingYearly": "Anual",
+    "yearlySaveBadge": "−20 %",
+    "billingNote": "La facturación anual incluye un 20 % de descuento en los planes de pago.",
+    "perMonth": "/mes",
+    "perYear": "/año",
+    "popularBadge": "Más popular",
+    "comparisonTitle": "Compara las funciones de cada plan",
+    "comparisonDescription": "Consulta qué incluye cada plan: límites de proyectos, herramientas de colaboración y tiempos de respuesta del soporte.",
+    "comparisonIncluded": "Incluido",
+    "comparisonNotIncluded": "No incluido",
+    "faqTitle": "Preguntas frecuentes",
+    "faqDescription": "Respuestas rápidas sobre facturación, pruebas, cambios de plan y opciones Enterprise.",
+    "faqFilterLabel": "Filtrar preguntas por tema",
+    "faqSearchLabel": "Buscar en las preguntas frecuentes",
+    "faqSearchPlaceholder": "Buscar en preguntas y respuestas",
+    "faqCategories": {
+      "all": {
+        "label": "Todos los temas"
+      },
+      "gettingStarted": {
+        "label": "Primeros pasos"
+      },
+      "features": {
+        "label": "Funciones"
+      },
+      "billing": {
+        "label": "Facturación"
+      },
+      "support": {
+        "label": "Soporte"
+      }
+    },
+    "faqItems": [
+      {
+        "question": "¿Cuándo se me cobra?",
+        "answer": "Los planes de pago se cobran al inicio de cada periodo—mensual o anual, según lo que elijas. Starter sigue siendo gratis hasta que mejores el plan. Las facturas y recibos están en la configuración de facturación de tu cuenta.",
+        "category": "billing"
+      },
+      {
+        "question": "¿Hay prueba gratis en Pro?",
+        "answer": "Sí. Pro incluye 14 días de prueba con todas las funciones Pro. No hace falta tarjeta para empezar con Starter; puedes añadir el pago cuando quieras pasar a de pago tras la prueba.",
+        "category": "gettingStarted"
+      },
+      {
+        "question": "¿Necesito tarjeta para usar Starter?",
+        "answer": "No. Starter es gratis sin método de pago. Añade datos de facturación solo cuando mejores a un plan de pago o cuando una prueba Pro pase a suscripción de pago.",
+        "category": "gettingStarted"
+      },
+      {
+        "question": "¿Puedo subir o bajar de plan más tarde?",
+        "answer": "Puedes cambiar de plan en cualquier momento desde facturación. Las mejoras se aplican al momento con cargos prorrateados. Las bajadas entran al final del periodo actual para que mantengas el acceso hasta entonces.",
+        "category": "features"
+      },
+      {
+        "question": "¿Cómo se aplican los límites de proyectos y plazas?",
+        "answer": "Cada plan limita proyectos activos y plazas. Si llegas al límite, archiva un proyecto, quita una plaza o mejora el plan. El uso de API y almacenamiento se reinicia en tu ciclo de facturación habitual cuando corresponda.",
+        "category": "features"
+      },
+      {
+        "question": "¿Cómo funciona el precio Enterprise?",
+        "answer": "Enterprise se adapta al tamaño del equipo, requisitos de cumplimiento y SLAs personalizados. Contacta con ventas para presupuesto, contratos compatibles con compras y un plan de despliegue con onboarding dedicado.",
+        "category": "support"
+      },
+      {
+        "question": "¿Qué rapidez tiene el soporte?",
+        "answer": "Starter y Pro incluyen soporte por correo con objetivos de 48 h y 24 h en días laborables. Studio y Enterprise incluyen canales prioritarios con SLAs más rápidos definidos en tu acuerdo.",
+        "category": "support"
+      },
+      {
+        "question": "¿Cuál es la política de reembolsos?",
+        "answer": "Si cancelas en los 14 días posteriores al primer cobro de pago y no has usado de forma significativa la cuota de pago, contacta con soporte para revisar un reembolso. Después, el plan sigue activo hasta el final del periodo pagado sin reembolsos parciales salvo que la ley lo exija.",
+        "category": "billing"
+      },
+      {
+        "question": "¿Puedo cancelar en cualquier momento?",
+        "answer": "Sí. Cancela desde facturación para detener la renovación. Mantienes el acceso hasta que termine el periodo; después el espacio de trabajo pasa a los límites de Starter salvo que vuelvas a suscribirte.",
+        "category": "billing"
+      }
+    ],
+    "tiers": {
+      "starter": {
+        "name": "Starter",
+        "description": "Para autónomos que validan ideas con clientes.",
+        "priceMonthly": "0 €",
+        "priceYearly": "0 €",
+        "cta": "Empezar",
+        "usageLabel": "Uso incluido",
+        "usageItems": [
+          "1 asiento",
+          "2 proyectos activos",
+          "5 GB de almacenamiento",
+          "1.000 llamadas API / mes",
+          "Soporte por correo en 48 h"
+        ],
+        "features": [
+          "Hasta 2 proyectos de cliente activos",
+          "Documentos de alcance aprobados por el cliente",
+          "Plantillas básicas de planificación e intake",
+          "Soporte por correo"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Para freelancers con varios encargos en paralelo.",
+        "priceMonthly": "29 €",
+        "priceYearly": "278 €",
+        "cta": "Probar Pro",
+        "usageLabel": "Uso incluido",
+        "usageItems": [
+          "1 asiento (complementos disponibles)",
+          "Proyectos ilimitados",
+          "50 GB de almacenamiento",
+          "25.000 llamadas API / mes",
+          "Soporte prioritario en 24 h"
+        ],
+        "features": [
+          "Proyectos de cliente ilimitados",
+          "Desglose de trabajo listo para agentes",
+          "Historial versionado de cambios de alcance",
+          "Integraciones y webhooks",
+          "Soporte prioritario"
+        ]
+      },
+      "studio": {
+        "name": "Studio",
+        "description": "Para pequeñas agencias que coordinan planificación y desarrollo.",
+        "priceMonthly": "79 €",
+        "priceYearly": "758 €",
+        "cta": "Hablar con ventas",
+        "usageLabel": "Uso incluido",
+        "usageItems": [
+          "Hasta 10 asientos",
+          "Proyectos ilimitados",
+          "200 GB de almacenamiento",
+          "100.000 llamadas API / mes",
+          "SLA de soporte en 4 h"
+        ],
+        "features": [
+          "Espacios compartidos y roles",
+          "Marca en el portal del cliente",
+          "Auditoría y aprobaciones",
+          "SSO y seguridad avanzada",
+          "Gestor de éxito dedicado"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "description": "Para equipos grandes con requisitos de cumplimiento, compras y despliegue a medida.",
+        "priceMonthly": "149 €",
+        "priceYearly": "1430 €",
+        "cta": "Contactar ventas",
+        "usageLabel": "Uso incluido",
+        "usageItems": [
+          "Asientos ilimitados",
+          "Proyectos ilimitados",
+          "Cuota de almacenamiento a medida",
+          "Límites de API personalizados",
+          "SLA de soporte en 1 h"
+        ],
+        "features": [
+          "Todo lo incluido en Studio",
+          "Asientos de equipo ilimitados",
+          "Contratos y SLA personalizados",
+          "SOC 2 y cumplimiento avanzado",
+          "Onboarding guiado"
+        ]
+      }
+    }
   }
 }

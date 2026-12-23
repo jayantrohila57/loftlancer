@@ -22,6 +22,20 @@ to write entries.
 
 ## [Unreleased]
 
+### Added
+
+- Join onboarding includes a finish step for choosing a default organization.
+- Studio onboarding now starts with a choice to create or join an organization.
+- Studio onboarding lets users request organization access and lets organization admins review requests.
+- Studio organization creation onboarding now supports selecting a plan and inviting teammates.
+
+### Changed
+
+- Studio onboarding confirms payment setup before continuing to teammate invitations.
+- Completed create or join onboarding now redirects users away from invitation steps they no longer need.
+
+- Auth account overview: a dismissible “Get started with Loftlancer” checklist for personal account setup (email, profile, sign-in methods, language, appearance, and privacy), separate from Studio onboarding.
+
 ### Removed
 
 - Removed the current Studio onboarding screens while the onboarding flow is rebuilt.

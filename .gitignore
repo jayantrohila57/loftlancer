@@ -38,6 +38,8 @@ yarn-error.log*
 .env*
 !.env.example
 !.env.local.example
+# Local snapshot of real env values (see docs/env-setup.md)
+ENV-README.md
 
 # vercel
 .vercel

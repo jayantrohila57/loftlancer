@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { StudioOnboardingOrganizationHeader } from "@/shared/onboarding/studio-onboarding-organization-header.client"
 import { StudioOnboardingStepLayout } from "@/shared/onboarding/studio-onboarding-step-layout"
 
-export default function OrganizationStepLayout({
+export default function OnboardingLayout({
   children,
 }: {
   readonly children: ReactNode

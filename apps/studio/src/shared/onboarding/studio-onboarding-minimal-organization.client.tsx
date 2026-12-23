@@ -22,7 +22,6 @@ export function StudioOnboardingMinimalOrganization() {
   const locale = useLocale()
   const router = useRouter()
   const [createdId, setCreatedId] = useState<string | null>(null)
-  const [complete, setComplete] = useState(false)
   const [pending, setPending] = useState(false)
   const schema = studioOnboardingOrganizationSchema(t).pick({
     name: true,
@@ -85,7 +84,6 @@ export function StudioOnboardingMinimalOrganization() {
           const provision = await securityRpc.security.org.provisioning.resume()
           if (provision.status !== "success") throw new Error(provision.message)
           await syncStudioOnboardingAfterOrganizationCreate(locale)
-          setComplete(true)
           router.refresh()
         })(),
         {
@@ -101,13 +99,6 @@ export function StudioOnboardingMinimalOrganization() {
       setPending(false)
     }
   }
-
-  if (complete)
-    return (
-      <p className="text-sm text-foreground" role="status">
-        {t("organizationCreated")}
-      </p>
-    )
 
   return (
     <div className="w-full max-w-4xl">

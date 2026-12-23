@@ -33,7 +33,7 @@ export type I18nAugmentationAssertions = [
 // Compiled with this app's own augmentation; never imported at runtime.
 export function verifyI18nTypes(
   format: Formatter,
-  t: ReturnType<typeof useTranslations>
+  t: ReturnType<typeof useTranslations<"ui">>
 ) {
   format.number(1234.5, "usd")
   format.dateTime(0, "shortDate")

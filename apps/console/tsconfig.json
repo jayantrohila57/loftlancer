@@ -60,6 +60,9 @@
       "@modules/activity/server": [
         "../../modules/activity/src/server/index.ts"
       ],
+      "@modules/account-onboarding/server": [
+        "../../modules/account-onboarding/src/server/index.ts"
+      ],
       "@modules/security/server": [
         "../../modules/security/src/server/index.ts"
       ],

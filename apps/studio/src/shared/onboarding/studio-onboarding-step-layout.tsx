@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { Suspense } from "react"
 import { studioOrgPath } from "@/shared/org/studio-org.paths"
 import type { StudioOnboardingStepId } from "./studio-onboarding.config"
+import { StudioOnboardingPlanSelectionProvider } from "./studio-onboarding-plan-selection.client"
 import { readOnboardingProgress } from "./studio-onboarding-progress.server"
 import { StudioOnboardingStepFooter } from "./studio-onboarding-step-footer.client"
 
@@ -27,7 +28,7 @@ export function StudioOnboardingStepLayout({
   readonly header: ReactNode
   readonly step: StudioOnboardingStepId
 }) {
-  return (
+  const content = (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
       {header}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
@@ -37,5 +38,12 @@ export function StudioOnboardingStepLayout({
         <Footer step={step} />
       </Suspense>
     </div>
+  )
+  return step === "plan" ? (
+    <StudioOnboardingPlanSelectionProvider>
+      {content}
+    </StudioOnboardingPlanSelectionProvider>
+  ) : (
+    content
   )
 }

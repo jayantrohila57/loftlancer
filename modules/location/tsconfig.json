@@ -8,6 +8,9 @@
     "paths": {
       "@modules/security": ["../../modules/security/src/index.ts"],
       "@modules/security/*": ["../../modules/security/src/*"],
+      "@modules/account-onboarding/server": [
+        "../account-onboarding/src/server/index.ts"
+      ],
       "@modules/security/server": [
         "../../modules/security/src/server/index.ts"
       ],

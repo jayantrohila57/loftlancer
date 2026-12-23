@@ -83,6 +83,9 @@
       ],
       "@modules/security/utils": ["../../modules/security/src/utils/index.ts"],
       "@modules/auth": ["../../modules/auth/src/index.ts"],
+      "@modules/auth/account-overview": [
+        "../../modules/auth/src/client/components/account/auth.account-overview.tsx"
+      ],
       "@modules/auth/*": ["../../modules/auth/src/*"],
       "@packages/react-query": ["../../packages/react-query/src/index.ts"],
       "@packages/orpc": ["../../packages/orpc/src/index.ts"],
@@ -171,6 +174,18 @@
       "@modules/storage": ["../../modules/storage/src/index.ts"],
       "@modules/storage/*": ["../../modules/storage/src/*"],
       "@modules/storage/server": ["../../modules/storage/src/server/index.ts"],
+      "@modules/account-onboarding": [
+        "../../modules/account-onboarding/src/index.ts"
+      ],
+      "@modules/account-onboarding/*": [
+        "../../modules/account-onboarding/src/*"
+      ],
+      "@modules/account-onboarding/server": [
+        "../../modules/account-onboarding/src/server/index.ts"
+      ],
+      "@modules/account-onboarding/utils": [
+        "../../modules/account-onboarding/src/utils/index.ts"
+      ],
       "@modules/ai-usage": ["../../modules/ai-usage/src/index.ts"],
       "@modules/ai-usage/*": ["../../modules/ai-usage/src/*"],
       "@modules/ai-usage/server": [
@@ -241,6 +256,8 @@
     "../../modules/billing/src/**/*.tsx",
     "../../modules/ai-usage/src/**/*.ts",
     "../../modules/ai-usage/src/**/*.tsx",
+    "../../modules/account-onboarding/src/**/*.ts",
+    "../../modules/account-onboarding/src/**/*.tsx",
     "../../modules/appearance-preferences/src/**/*.ts",
     "../../modules/appearance-preferences/src/**/*.tsx",
     "../../modules/regional-preferences/src/**/*.ts",
@@ -248,5 +265,9 @@
     "../../packages/ui/src/types/maplibre-css.d.ts",
     "../../packages/ui/src/types/css-modules.d.ts"
   ],
-  "exclude": ["node_modules", "../../modules/auth/src/screens"]
+  "exclude": [
+    "node_modules",
+    "../../modules/auth/src/screens",
+    "../../modules/account-onboarding/src/**/*.test.ts"
+  ]
 }

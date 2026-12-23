@@ -1,6 +1,9 @@
 import "server-only"
 
-import { listStudioOrganizationsForSession } from "@/shared/auth/studio.session"
+import {
+  listStudioOrganizationsForSession,
+  requireStudioAccess,
+} from "@/shared/auth/studio.session"
 import type { StudioOnboardingStepId } from "@/shared/onboarding/studio-onboarding.config"
 import {
   studioOnboardingCanAccessStep,
@@ -11,13 +14,19 @@ import {
   studioOnboardingResumePath,
 } from "@/shared/onboarding/studio-onboarding.state.server"
 import { redirectStudio } from "@/shared/org/studio-org.redirect"
+import {
+  listStudioUserOrganizations,
+  setStudioActiveOrganization,
+} from "@/shared/org/studio-org.server"
 
 export async function requireStudioOnboardingStep(
   lang: string,
   stepId: StudioOnboardingStepId
 ) {
-  const { session, organizations } =
-    await listStudioOrganizationsForSession(lang)
+  const session = await requireStudioAccess(lang, {
+    returnPath: `/${lang}${studioOnboardingStepPath(stepId)}`,
+  })
+  const organizations = await listStudioUserOrganizations(session.user.id)
   const view = await loadStudioOnboardingView(session.user.id, organizations)
 
   if (view.finished && view.organizationSlug) {
@@ -46,6 +55,13 @@ export async function requireStudioOnboardingStep(
     const slug = organizations[0]?.slug
     if (!slug) {
       redirectStudio(lang, "/onboarding/organization")
+    }
+    const activeId =
+      "activeOrganizationId" in session.session
+        ? session.session.activeOrganizationId
+        : null
+    if (activeId !== organizations[0]?.id && organizations[0]) {
+      await setStudioActiveOrganization(organizations[0].id)
     }
   }
 

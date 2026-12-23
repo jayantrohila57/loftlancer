@@ -1,0 +1,58 @@
+{
+  "extends": "@packages/typescript-config/react-library.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "paths": {
+      "@modules/account-onboarding/utils": ["./src/utils/index.ts"],
+      "@modules/shell": ["../shell/src/index.ts"],
+      "@modules/auth": ["../auth/src/index.ts"],
+      "@modules/auth/*": ["../auth/src/*"],
+      "@modules/security/client": ["../security/src/client/index.ts"],
+      "@modules/account-onboarding/server": ["./src/server/index.ts"],
+      "@modules/security/server": ["../security/src/server/index.ts"],
+      "@modules/security/server/*": ["../security/src/server/*"],
+      "@features/shell": ["../../features/shell/src/index.ts"],
+      "@packages/better-auth/client": [
+        "../../packages/better-auth/src/integration/better-auth.client.ts"
+      ],
+      "@packages/drizzle": ["../../packages/drizzle/src/index.ts"],
+      "@packages/drizzle/schema": [
+        "../../packages/drizzle/src/schema/index.ts"
+      ],
+      "@packages/logger/server": [
+        "../../packages/logger/src/integration/logger.integration.ts"
+      ],
+      "@packages/orpc": ["../../packages/orpc/src/index.ts"],
+      "@packages/orpc/server": [
+        "../../packages/orpc/src/integration/orpc.server.ts"
+      ],
+      "@packages/react-query": ["../../packages/react-query/src/index.ts"],
+      "@packages/t3-env/server": ["../../packages/t3-env/src/server/env.ts"],
+      "@packages/ui/components/*": [
+        "../../packages/ui/src/integration/components/*.tsx"
+      ],
+      "@modules/activity/server": ["../activity/src/server/index.ts"],
+      "@modules/org/server/shared/org.membership-context": [
+        "../org/src/server/shared/org.membership-context.ts"
+      ],
+      "@modules/security": ["../security/src/index.ts"],
+      "drizzle-orm": ["../../packages/drizzle/node_modules/drizzle-orm"],
+      "zod": ["../../apps/auth/node_modules/zod"],
+      "next-intl": ["../../apps/auth/node_modules/next-intl"],
+      "lucide-react": ["../../apps/auth/node_modules/lucide-react"],
+      "react": ["../../apps/auth/node_modules/@types/react"],
+      "react/jsx-runtime": [
+        "../../apps/auth/node_modules/@types/react/jsx-runtime"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "../../packages/ui/src/types/maplibre-css.d.ts",
+    "../../packages/ui/src/types/css-modules.d.ts"
+  ],
+  "exclude": ["node_modules"]
+}
