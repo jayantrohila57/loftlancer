@@ -1,5 +1,6 @@
 import type { BillingPlanCatalogEntry } from "@packages/billing"
 import { resolveBillingPlanCatalog } from "@packages/billing"
+import { connection } from "next/server"
 import type { WebPricingPlanView } from "@/shared/pricing/web-pricing-types"
 
 const BYTES_PER_GIB = 1024 * 1024 * 1024
@@ -25,6 +26,8 @@ export function catalogEntryToPlanView(
 export async function loadWebPricingPlans(): Promise<
   readonly WebPricingPlanView[]
 > {
+  // The SDK must run after an actual request, not during prerendering.
+  await connection()
   const catalog = await resolveBillingPlanCatalog()
   return catalog.map(catalogEntryToPlanView)
 }

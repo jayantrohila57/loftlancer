@@ -1,5 +1,7 @@
 import Shell from "@packages/ui/components/shell"
+import { Skeleton } from "@packages/ui/components/skeleton"
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import {
   getServerTranslations,
   initRequestI18n,
@@ -28,7 +30,20 @@ export default async function PricingPage({
 }) {
   return (
     <Shell.Section variant="site">
-      <WebSitePricingSection params={params} searchParams={searchParams} />
+      <Suspense
+        fallback={
+          <div
+            aria-busy="true"
+            className="mx-auto grid w-full gap-2 px-4 py-8 sm:px-6 md:grid-cols-2 xl:grid-cols-4"
+          >
+            {["starter", "pro", "studio", "enterprise"].map((tier) => (
+              <Skeleton className="h-96 w-full" key={tier} />
+            ))}
+          </div>
+        }
+      >
+        <WebSitePricingSection params={params} searchParams={searchParams} />
+      </Suspense>
     </Shell.Section>
   )
 }
