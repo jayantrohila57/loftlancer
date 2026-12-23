@@ -63,6 +63,10 @@ export function WebSitePricingSectionClient({
         </p>
       </header>
 
+      <p className="w-full rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+        {t("sandboxNotice")}
+      </p>
+
       <div className="flex flex-col items-start gap-3 self-start">
         <Tabs
           onValueChange={(value) => {

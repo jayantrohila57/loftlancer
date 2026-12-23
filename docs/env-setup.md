@@ -74,6 +74,7 @@ Shared secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `ENCRYPTION_KEY`, OAuth, R
 | `BILLING_PAYMENT_GRACE_DAYS`                                         | optional                             | Days after payment failure before downgrade                           |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`                | optional                             | Per-plan rate limits                                                  |
 | `BETTER_STACK_SOURCE_TOKEN`                                          | optional                             | Log shipping                                                          |
+| `BETTER_STACK_INGESTING_HOST`                                        | optional                             | Verified Better Stack HTTPS source host; omit to use the legacy host |
 | `BETTERSTACK_API_TOKEN` / `BETTERSTACK_STATUS_PAGE_ID`               | optional                             | Web `/status` ([betterstack.md](betterstack.md))                      |
 | `MCP_RESOURCE_URL`                                                   | optional                             | MCP resource URL                                                      |
 | `OAUTH_TRUSTED_CLIENT_IDS`                                           | optional                             | Trusted OAuth clients (comma-separated)                               |
