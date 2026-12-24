@@ -12,6 +12,10 @@ export {
   ShellAccountFrameSection,
 } from "./client/components/shell.account-frame"
 export { ShellAccountLoading } from "./client/components/shell.account-loading"
+export {
+  ShellAccountPageIdentityProvider,
+  useShellAccountPageIdentity,
+} from "./client/components/shell.account-page-identity.client"
 export { ShellAccountRouteBoundaryPanel } from "./client/components/shell.account-route-boundary-panel.client"
 export { AccountSectionSubnav } from "./client/components/shell.account-section-subnav"
 export { AccountSidebarNav } from "./client/components/shell.account-sidebar-nav"

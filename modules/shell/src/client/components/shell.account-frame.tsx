@@ -1,12 +1,7 @@
-import {
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-} from "@packages/ui/components/frame"
+import { Frame, FramePanel } from "@packages/ui/components/frame"
 import Shell from "@packages/ui/components/shell"
 import type { ReactNode } from "react"
+import { ShellAccountFrameHeader } from "./shell.account-page-identity.client"
 
 export function ShellAccountFrame({
   children,
@@ -33,12 +28,7 @@ export function ShellAccountFrameSection({
 }) {
   return (
     <Frame className="min-w-0" data-activity-target={activityTarget}>
-      <FrameHeader className="px-1 pb-2">
-        <FrameTitle role="heading" aria-level={2}>
-          {title}
-        </FrameTitle>
-        <FrameDescription>{description}</FrameDescription>
-      </FrameHeader>
+      <ShellAccountFrameHeader title={title} description={description} />
       <FramePanel className="min-w-0 p-3 sm:p-4">{children}</FramePanel>
     </Frame>
   )

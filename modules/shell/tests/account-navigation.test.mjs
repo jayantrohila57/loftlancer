@@ -193,3 +193,50 @@ test("ticket details use a readable breadcrumb rather than exposing the ID as a 
     { href, label: "details" },
   ])
 })
+
+test("single-purpose account sections do not repeat the current page heading or description", async () => {
+  const { accountFrameHeaderVisibility } = await import(
+    "../src/utils/shell.account-page-identity.utils.ts"
+  )
+  const page = {
+    title: "Data management",
+    description: "Manage activity history.",
+  }
+  assert.deepEqual(
+    accountFrameHeaderVisibility(page, {
+      title: "Data Management",
+      description: "Manage recorded activity",
+    }),
+    { showTitle: false, showDescription: false }
+  )
+  assert.deepEqual(
+    accountFrameHeaderVisibility(page, {
+      title: "History retention",
+      description: "Manage activity history",
+    }),
+    { showTitle: true, showDescription: false }
+  )
+  assert.deepEqual(accountFrameHeaderVisibility(null, page), {
+    showTitle: true,
+    showDescription: true,
+  })
+})
+
+test("navigation-only actions enrich aliases instead of duplicating page entries", async () => {
+  const { mergeAuthNavigationAliases } = await import(
+    "../../../apps/auth/src/shared/shell/auth-command-aliases.ts"
+  )
+  const href = "/account/privacy-data/account-deletion"
+  const items = [{ href, label: "Account deletion", keywords: ["privacy"] }]
+  const aliases = [
+    {
+      handler: { kind: "href", href },
+      label: "Delete account",
+      keywords: ["gdpr", "privacy"],
+    },
+  ]
+  const result = mergeAuthNavigationAliases(items, aliases)
+  assert.equal(result.length, 1)
+  assert.deepEqual(result[0].keywords, ["privacy", "Delete account", "gdpr"])
+  assert.deepEqual(items[0].keywords, ["privacy"])
+})
