@@ -26,7 +26,7 @@ function HelpSupportOverviewLinks() {
         {
           href: `${brandLinks.website}/${locale}/help`,
           label: t("helpCenter"),
-          description: t("helpCenterDescription"),
+          description: translate("helpCenterDescription"),
           external: true,
           icon: CircleHelp,
         },
