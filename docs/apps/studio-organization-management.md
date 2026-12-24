@@ -16,7 +16,7 @@ Studio uses the verified organization from the route, not a client-selected sess
 
 ## Rollout
 
-Apply additive migration `0029_organization_management_history.sql` to an isolated test database before testing writes. Promote only after successful role/tenant regression and browser checks. Deploy Studio and Auth together for API hook consistency; other apps need not be promoted. Do not apply this migration or deploy from an unrelated/stale production branch.
+The organization suite (`pnpm --filter @modules/org test`) replays all migrations in an ephemeral embedded PostgreSQL database, exercises real scoped services and verifies rollback on failed history writes. It does not use local or production credentials. The additive migration `0029_organization_management_history.sql` must be applied to the intended deployment database before promoting the UI. Promote only after successful role/tenant regression and browser checks. Deploy Studio and Auth together for API hook consistency; other apps need not be promoted. Do not apply this migration or deploy from an unrelated/stale production branch.
 
 ## Remaining production verification
 
