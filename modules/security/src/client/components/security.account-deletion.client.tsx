@@ -39,6 +39,7 @@ export function SecurityAccountDeletionScreen() {
   )
   const blockers = deletionStatus.data?.blockers ?? []
   const deleteBlocked = blockers.length > 0
+  const statusReady = deletionStatus.isSuccess && !deletionStatus.isFetching
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [confirmation, setConfirmation] = useState("")
   const [, setFreshnessVersion] = useState(0)
@@ -62,7 +63,13 @@ export function SecurityAccountDeletionScreen() {
   }, [createdAt])
 
   async function removeAccount() {
-    if (!confirmationMatches || deleteAccount.isPending || deleteBlocked) return
+    if (
+      !confirmationMatches ||
+      deleteAccount.isPending ||
+      deleteBlocked ||
+      !statusReady
+    )
+      return
     if (!sessionIsFresh(createdAt)) {
       setFreshnessVersion((value) => value + 1)
       return
@@ -96,15 +103,12 @@ export function SecurityAccountDeletionScreen() {
 
   return (
     <>
-      <div className="space-y-4 rounded-lg border border-destructive/30 p-4">
+      <div className="min-w-0 space-y-4">
         <div className="space-y-2">
-          <p className="font-medium text-foreground">
-            {t("deleteAccountTitle")}
-          </p>
           <p className="text-sm text-muted-foreground">
             {t("deleteAccountSummary")}
           </p>
-          <dl className="space-y-2 text-sm text-muted-foreground">
+          <dl className="divide-y divide-border text-sm text-muted-foreground [&>div]:py-3">
             <div>
               <dt className="font-medium text-foreground">
                 {t("deleteAccountRetainedTitle")}
@@ -161,10 +165,26 @@ export function SecurityAccountDeletionScreen() {
             {t("sessionNotFreshForDeletion")}
           </p>
         ) : null}
+        {deletionStatus.isError ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+          >
+            {t("unableToLoadYourAccount")}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void deletionStatus.refetch()}
+            >
+              {t("tryAgain")}
+            </Button>
+          </div>
+        ) : null}
         <Button
           type="button"
           variant="destructive"
-          disabled={!fresh || deleteBlocked}
+          loading={deletionStatus.isFetching}
+          disabled={!fresh || deleteBlocked || !statusReady}
           onClick={() => {
             setConfirmation("")
             setConfirmOpen(true)
@@ -210,7 +230,9 @@ export function SecurityAccountDeletionScreen() {
               type="button"
               variant="destructive"
               loading={deleteAccount.isPending}
-              disabled={!confirmationMatches || !fresh || deleteBlocked}
+              disabled={
+                !confirmationMatches || !fresh || deleteBlocked || !statusReady
+              }
               onClick={() => void removeAccount()}
             >
               {t("deleteAccount")}

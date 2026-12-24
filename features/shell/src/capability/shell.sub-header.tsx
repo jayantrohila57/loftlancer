@@ -7,9 +7,10 @@ export interface ShellSubHeaderProps {
   readonly action?: ReactNode
   /** Extra content under the title row, such as section tabs. */
   readonly children?: ReactNode
-  readonly description: string
+  readonly description: ReactNode
   readonly icon: LucideIcon
-  readonly title: string
+  readonly title: ReactNode
+  readonly headingLevel?: 1 | 2
 }
 
 export function ShellSubHeader({
@@ -18,16 +19,20 @@ export function ShellSubHeader({
   description,
   icon: Icon,
   title,
+  headingLevel = 2,
 }: ShellSubHeaderProps) {
+  const Heading = headingLevel === 1 ? "h1" : "h2"
   return (
     <Shell.SubHeader>
-      <div className="flex items-center gap-4 px-4 py-4">
+      <div className="flex min-w-0 items-center gap-3 px-3 py-3 sm:px-4">
         <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
           <Icon className="size-5" strokeWidth={1.75} />
         </div>
         <div className="flex min-w-0 flex-1 items-center justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="text-base leading-tight font-semibold">{title}</h2>
+            <Heading className="text-base leading-tight font-semibold">
+              {title}
+            </Heading>
             <p className="text-sm text-muted-foreground">{description}</p>
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}

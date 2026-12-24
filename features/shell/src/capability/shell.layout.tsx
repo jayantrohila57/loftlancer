@@ -32,7 +32,7 @@ export function ShellLayout({
               {navigation}
             </Sidebar>
             <SidebarInset className="min-h-0 flex-1 p-0">
-              <Shell.Inset variant="dashboard">
+              <Shell.Inset className="@container/shell" variant="dashboard">
                 <ShellSkipToMainContent />
                 <ShellHeader
                   breadcrumbs={breadcrumbs}

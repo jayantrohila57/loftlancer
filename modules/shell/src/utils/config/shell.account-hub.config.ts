@@ -55,7 +55,7 @@ function accountHubDestinationDescriptions(
       consents: translate("managePrivacyConsentsDescription"),
       "legal-acceptance": translate("legalAcceptanceHistoryDescription"),
       "data-export": translate("dataExportDescription"),
-      "account-deletion": translate("accountDeletion"),
+      "account-deletion": translate("deleteAccountPageDescription"),
     },
     helpSupport: {
       overview: translate("helpSupportOverviewDescription"),
@@ -86,7 +86,7 @@ function accountHubDestinationDescriptions(
     security: {
       overview: translate("securitySummary"),
       sessions: translate("sessionSummary"),
-      "connected-accounts": translate("signInMethods"),
+      "connected-accounts": translate("providersSummary"),
       "device-authorization": translate("deviceAuthorizationPageDescription"),
       permissions: translate("permissionSummary"),
     },

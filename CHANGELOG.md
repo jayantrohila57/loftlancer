@@ -31,6 +31,7 @@ to write entries.
 
 ### Changed
 
+- Auth settings use consistent page headings, link rows, responsive toolbars and account deletion feedback.
 - Auth settings organize account, security, activity, preferences, privacy and support into clear sections, with organization management linked to Studio. Existing page URLs remain valid.
 
 - Studio onboarding confirms payment setup before continuing to teammate invitations.

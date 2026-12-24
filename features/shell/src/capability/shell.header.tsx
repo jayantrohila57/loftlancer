@@ -47,46 +47,63 @@ export function ShellHeader({
   }, [])
 
   return (
-    <Shell.Bar>
-      <div className="flex min-w-0 items-center gap-2">
+    <Shell.Bar className="gap-1 @min-[48rem]/shell:gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-1 @min-[48rem]/shell:gap-2">
         <SidebarTrigger className="size-9 md:hidden" />
+        <div className="hidden shrink-0 @min-[40rem]/shell:block">
+          <Suspense
+            fallback={
+              <div className="flex flex-row items-center gap-1">
+                <IconSkeleton />
+                <IconSkeleton />
+              </div>
+            }
+          >
+            {mounted ? (
+              <ShellHistoryControls />
+            ) : (
+              <div className="flex flex-row items-center gap-1">
+                <IconSkeleton />
+                <IconSkeleton />
+              </div>
+            )}
+          </Suspense>
+        </div>
+        <div
+          aria-hidden="true"
+          className="hidden h-6 w-px shrink-0 bg-border @min-[40rem]/shell:block"
+        />
         <Suspense
           fallback={
-            <div className="flex flex-row items-center gap-1">
-              <IconSkeleton />
-              <IconSkeleton />
-            </div>
-          }
-        >
-          {mounted ? (
-            <ShellHistoryControls />
-          ) : (
-            <div className="flex flex-row items-center gap-1">
-              <IconSkeleton />
-              <IconSkeleton />
-            </div>
-          )}
-        </Suspense>
-        <div aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
-        <Suspense
-          fallback={
-            <Skeleton aria-hidden="true" className="hidden h-8 w-48 md:block" />
+            <Skeleton
+              aria-hidden="true"
+              className="hidden h-8 w-24 max-w-full @min-[40rem]/shell:block"
+            />
           }
         >
           {mounted ? (
             (breadcrumbs ?? <ShellBreadcrumbs />)
           ) : (
-            <Skeleton aria-hidden="true" className="hidden h-8 w-48 md:block" />
+            <Skeleton
+              aria-hidden="true"
+              className="hidden h-8 w-24 max-w-full @min-[40rem]/shell:block"
+            />
           )}
         </Suspense>
       </div>
-      <div className="flex min-w-0 items-center gap-2">
-        {mounted ? <ShellCommandMenuTrigger /> : null}
-        <div aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
+      <div className="flex shrink-0 items-center gap-1 @min-[48rem]/shell:gap-2">
+        {mounted ? <ShellCommandMenuTrigger containerResponsive /> : null}
+        <div
+          aria-hidden="true"
+          className="hidden h-6 w-px shrink-0 bg-border @min-[48rem]/shell:block"
+        />
         <Suspense fallback={<IconSkeleton />}>
           {mounted ? <ShellNotifications /> : <IconSkeleton />}
         </Suspense>
-        <div aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
+        <div
+          aria-hidden="true"
+          className="hidden h-6 w-px shrink-0 bg-border @min-[48rem]/shell:block"
+        />
         {languageSelector && (
           <Suspense fallback={<IconSkeleton />}>
             {mounted ? languageSelector : <IconSkeleton />}
@@ -97,7 +114,10 @@ export function ShellHeader({
         </Suspense>
         {userMenu && (
           <>
-            <div aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
+            <div
+              aria-hidden="true"
+              className="hidden h-6 w-px shrink-0 bg-border @min-[48rem]/shell:block"
+            />
             <Suspense fallback={<IconSkeleton />}>
               {mounted ? userMenu : <IconSkeleton />}
             </Suspense>

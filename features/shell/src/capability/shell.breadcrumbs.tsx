@@ -98,10 +98,10 @@ export function ShellBreadcrumbs({
   }
 
   return (
-    <Breadcrumb className="group/breadcrumbs hidden min-w-0 md:block">
+    <Breadcrumb className="group/breadcrumbs hidden min-w-0 flex-1 @min-[40rem]/shell:block">
       <TooltipProvider>
-        <BreadcrumbList className="flex-nowrap">
-          <BreadcrumbItem>
+        <BreadcrumbList className="min-w-0 flex-nowrap gap-1 sm:gap-1.5">
+          <BreadcrumbItem className="min-w-0 shrink">
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -122,7 +122,7 @@ export function ShellBreadcrumbs({
           </BreadcrumbItem>
           {visible.map((item, index) => (
             <Fragment key={item.href}>
-              <BreadcrumbSeparator className="opacity-100">
+              <BreadcrumbSeparator className="shrink-0 opacity-100">
                 <Slash
                   className="-rotate-12 text-muted-foreground"
                   aria-hidden="true"
@@ -130,7 +130,7 @@ export function ShellBreadcrumbs({
               </BreadcrumbSeparator>
               {index === 1 && hidden.length > 0 && (
                 <>
-                  <BreadcrumbItem>
+                  <BreadcrumbItem className="min-w-0 shrink">
                     <Menu>
                       <MenuTrigger
                         render={
@@ -155,7 +155,7 @@ export function ShellBreadcrumbs({
                       </MenuPopup>
                     </Menu>
                   </BreadcrumbItem>
-                  <BreadcrumbSeparator className="opacity-100">
+                  <BreadcrumbSeparator className="shrink-0 opacity-100">
                     <Slash
                       className="-rotate-12 text-muted-foreground"
                       aria-hidden="true"
@@ -163,16 +163,23 @@ export function ShellBreadcrumbs({
                   </BreadcrumbSeparator>
                 </>
               )}
-              <BreadcrumbItem>
+              <BreadcrumbItem className="min-w-0 shrink">
                 {index === visible.length - 1 ? (
-                  <BreadcrumbPage className="font-normal text-muted-foreground">
+                  <BreadcrumbPage
+                    className="min-w-0 truncate font-normal text-foreground"
+                    title={labelFor(item.label)}
+                  >
                     {labelFor(item.label)}
                   </BreadcrumbPage>
                 ) : (
                   <Tooltip>
                     <TooltipTrigger
                       render={
-                        <BreadcrumbLink render={<Link href={item.href} />} />
+                        <BreadcrumbLink
+                          className="min-w-0 truncate"
+                          title={labelFor(item.label)}
+                          render={<Link href={item.href} />}
+                        />
                       }
                     >
                       {labelFor(item.label)}
@@ -187,7 +194,7 @@ export function ShellBreadcrumbs({
           ))}
           <BreadcrumbItem
             className={cn(
-              "transition-opacity",
+              "shrink-0 transition-opacity",
               copyState === "idle" &&
                 "pointer-events-none opacity-0 group-hover/breadcrumbs:pointer-events-auto group-hover/breadcrumbs:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100"
             )}

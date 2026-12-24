@@ -166,3 +166,30 @@ test("security and privacy command actions use the same group identities as navi
     1
   )
 })
+
+test("every account destination has a useful registered description", () => {
+  for (const href of hrefs) {
+    const description = accountHubDestinationDescription(t, href)
+    assert.notEqual(description, "featureNotAvailable", href)
+  }
+  assert.equal(
+    accountHubDestinationDescription(
+      t,
+      "/account/privacy-data/account-deletion"
+    ),
+    "deleteAccountPageDescription"
+  )
+  assert.equal(
+    accountHubDestinationDescription(t, "/account/security/connected-accounts"),
+    "providersSummary"
+  )
+})
+
+test("ticket details use a readable breadcrumb rather than exposing the ID as a label", () => {
+  const href = "/account/help-support/support-tickets/example-ticket"
+  assert.deepEqual(accountBreadcrumbItems(href, t), [
+    { href: "/account", label: "account" },
+    { href: "/account/help-support/support-tickets", label: "supportTickets" },
+    { href, label: "details" },
+  ])
+})

@@ -4,6 +4,10 @@ export {
 } from "./client/components/shell.account-accordion"
 export { ShellAccountBlockedEmpty } from "./client/components/shell.account-blocked-empty"
 export {
+  type ShellAccountDestination,
+  ShellAccountDestinationList,
+} from "./client/components/shell.account-destination-list"
+export {
   ShellAccountFrame,
   ShellAccountFrameSection,
 } from "./client/components/shell.account-frame"

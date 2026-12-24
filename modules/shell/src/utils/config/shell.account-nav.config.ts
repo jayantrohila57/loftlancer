@@ -5,6 +5,7 @@ import type {
 import type { LucideIcon } from "lucide-react"
 import {
   Activity,
+  Banknote,
   Bell,
   CalendarClock,
   CircleHelp,
@@ -47,6 +48,7 @@ const tabIcons: Readonly<Record<string, LucideIcon>> = {
   region: Globe,
   "date-time": CalendarClock,
   numbers: Percent,
+  currency: Banknote,
   measurements: Ruler,
   consents: Shield,
   "data-export": Download,
@@ -184,6 +186,13 @@ export function accountBreadcrumbItems(
 ): ShellBreadcrumbItem[] | undefined {
   const account = { href: "/account", label: translate("account") }
   if (pathname === account.href) return [account]
+  const tickets = "/account/help-support/support-tickets"
+  if (pathname.startsWith(`${tickets}/`))
+    return [
+      account,
+      { href: tickets, label: translate("supportTickets") },
+      { href: pathname, label: translate("details") },
+    ]
   for (const group of accountSidebarNavGroups(translate)) {
     for (const item of group.items) {
       if (item.href === account.href) continue
