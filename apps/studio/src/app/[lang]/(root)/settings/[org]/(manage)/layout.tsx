@@ -1,9 +1,5 @@
-import { Settings } from "lucide-react"
 import { requireStudioOrganization } from "@/shared/auth/studio.session"
-import { getServerTranslations } from "@/shared/i18n/studio.i18n.server"
-import { studioOrgRoleAccess } from "@/shared/org/studio-org-access"
-import { StudioOrgSectionLayout } from "@/shared/shell/studio-org-section-layout"
-import { studioSettingsSectionTabs } from "@/shared/shell/studio-org-section-tabs"
+import { StudioSettingsPageLayout } from "@/shared/shell/studio-settings-page-layout.client"
 import type { OrgLayoutProps } from "@/shared/types/studio.app.types"
 
 export default async function StudioOrgManageSettingsLayout({
@@ -12,16 +8,9 @@ export default async function StudioOrgManageSettingsLayout({
 }: OrgLayoutProps) {
   const { lang, org } = await params
   const { organization } = await requireStudioOrganization(lang, org)
-  const t = await getServerTranslations(params, "ui")
-  const access = studioOrgRoleAccess(organization.role)
   return (
-    <StudioOrgSectionLayout
-      description={t("organizationCategorySummary")}
-      icon={Settings}
-      tabs={studioSettingsSectionTabs(org, t, access)}
-      title={t("organizationSettings")}
-    >
+    <StudioSettingsPageLayout slug={organization.slug} role={organization.role}>
       {children}
-    </StudioOrgSectionLayout>
+    </StudioSettingsPageLayout>
   )
 }

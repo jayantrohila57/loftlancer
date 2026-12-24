@@ -15,6 +15,7 @@ import {
   searchJoinableOrganizations,
   withdrawOrganizationJoinRequest,
 } from "../repositories/org.repository.join-requests"
+import { recordManagementEvent } from "./org.service.management-history"
 
 export const organizationJoinRequestService = {
   async withdraw(requestId: string, userId: string) {
@@ -197,6 +198,18 @@ export const organizationJoinRequestService = {
           updatedAt: new Date(),
         })
         .where(eq(organizationJoinRequest.id, requestId))
+      await recordManagementEvent(
+        {
+          organizationId,
+          actorUserId: reviewerId,
+          action:
+            decision === "approve"
+              ? "organization.join_request.approved"
+              : "organization.join_request.declined",
+          subjectId: requestId,
+        },
+        tx
+      )
       return createSuccess({ status }, "Request reviewed.")
     })
   },

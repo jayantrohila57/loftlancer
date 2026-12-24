@@ -18,13 +18,19 @@ import { studioOrganizationsNavigationItems } from "@/shared/shell/studio-organi
 import { studioSettingsNavigationItems } from "@/shared/shell/studio-settings-nav"
 import { studioWorkspaceNavigationItems } from "@/shared/shell/studio-workspace-nav"
 
-export function StudioSidebarNav() {
+export function StudioSidebarNav({
+  organization,
+}: {
+  readonly organization?: { slug: string; role: string }
+} = {}) {
   const t = useTranslations("ui")
   const tCommand = useTranslations("command")
   const pathname = usePathname()
   const slug = readOrgSlugFromPathname(pathname)
   const area = readStudioNavArea(pathname)
-  const { role, isPending: rolePending } = useOrgActiveMemberRole()
+  const active = useOrgActiveMemberRole()
+  const role = organization?.slug === slug ? organization.role : active.role
+  const rolePending = organization?.slug === slug ? false : active.isPending
   const translate = t as unknown as (key: string) => string
   const translateCommand = tCommand as unknown as (key: string) => string
   const access = role ? studioOrgRoleAccess(role) : null

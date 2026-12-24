@@ -130,7 +130,7 @@ const ORG_ROLE_PERMISSION_MATRIX: Record<
     membersManageElevated: false,
     invitationsManage: true,
     rolesView: true,
-    rolesManage: false,
+    rolesManage: true,
     billingView: true,
     billingManage: false,
     ownershipTransfer: false,
@@ -179,6 +179,13 @@ export function orgRoleHasPermission(
   pluginRole: string | null | undefined,
   permission: OrgProductPermissionId
 ): boolean {
+  if (
+    !pluginRole ||
+    !parseOrganizationRoleList(pluginRole).some((role) =>
+      (ORG_PRODUCT_ROLE_IDS as readonly string[]).includes(role)
+    )
+  )
+    return false
   const productRole = resolveOrgProductRole(pluginRole)
   return ORG_ROLE_PERMISSION_MATRIX[productRole][permission]
 }

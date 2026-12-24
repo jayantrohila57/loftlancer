@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Building2,
   CreditCard,
+  Home,
   Mail,
   Settings,
   Shield,
@@ -39,7 +40,19 @@ export function studioSettingsNavigationItems(input: {
 
   const canGeneral = hideUntilKnown ? false : Boolean(access?.canViewGeneral)
 
-  const items: NavigationItem[] = []
+  const items: NavigationItem[] = [
+    {
+      id: "settings-workspace-home",
+      href: `/${slug}`,
+      label: t("home"),
+      description: t("studio"),
+      icon: Home,
+      groupId: "studio-settings-return",
+      groupLabel: t("studio"),
+      order: -1,
+      placements: ["sidebar"] as const,
+    },
+  ]
   if (canGeneral) {
     items.push({
       description: t("organizationSummary"),
@@ -99,6 +112,35 @@ export function studioSettingsNavigationItems(input: {
     })
   }
 
+  if (!hideUntilKnown && access?.canEditGeneral) {
+    items.push(
+      {
+        description: t("organizationManagementHistoryDescription"),
+        groupId: "studio-settings",
+        groupLabel: t("organizationSettings"),
+        href: href("/history"),
+        icon: Shield,
+        id: "settings-history",
+        label: t("organizationManagementHistory"),
+        order: 36,
+        placements: ["sidebar", "command"] as const,
+        keywords: ["audit", "history"],
+      },
+      {
+        description: t("organizationSecuritySettingsDescription"),
+        groupId: "studio-settings",
+        groupLabel: t("organizationSettings"),
+        href: href("/security"),
+        icon: Shield,
+        id: "settings-security",
+        label: t("organizationSecuritySettings"),
+        order: 35,
+        placements: ["sidebar", "command"] as const,
+        keywords: [t("organizationSecuritySettings"), "SSO", "OIDC", "SAML"],
+      }
+    )
+  }
+
   if (canBilling) {
     items.push(
       {
@@ -112,6 +154,19 @@ export function studioSettingsNavigationItems(input: {
         order: 40,
         placements: ["sidebar", "command"] as const,
         keywords: [t("billing"), t("subscription"), t("invoices")],
+      },
+      {
+        description: t("subscriptionOverviewDescription"),
+        groupId: "studio-settings",
+        groupLabel: t("organizationSettings"),
+        href: href("/billing/subscription"),
+        icon: CreditCard,
+        id: "settings-billing-subscription",
+        label: t("subscription"),
+        order: 40,
+        parentId: "settings-billing",
+        placements: ["sidebar", "command"] as const,
+        keywords: [t("subscription")],
       },
       {
         description: t("billingPlansDescription"),
@@ -214,13 +269,17 @@ export function studioSettingsNavigationItems(input: {
   }
   if (canDanger) {
     items.push({
-      description: t("dangerZoneDescription"),
+      description: t(
+        access?.isOwner
+          ? "dangerZoneDescription"
+          : "organizationMemberAccessDescription"
+      ),
       groupId: "studio-settings",
       groupLabel: t("organizationSettings"),
       href: href("/danger"),
       icon: AlertTriangle,
       id: "settings-danger",
-      label: t("dangerZone"),
+      label: t(access?.isOwner ? "dangerZone" : "organizationMemberAccess"),
       order: 60,
       placements: ["sidebar", "command"] as const,
       keywords: [t("dangerZone")],

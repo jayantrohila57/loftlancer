@@ -44,4 +44,17 @@ export {
   resolveOrgProductRole,
 } from "./utils/org.member-role"
 export { readActiveOrganizationId } from "./utils/org.session"
-export { organizationSlugFromName } from "./utils/org.slug"
+export {
+  isReservedOrganizationSlug,
+  isValidOrganizationSlug,
+  ORG_RESERVED_SLUGS,
+  ORG_SLUG_MAX_LENGTH,
+  ORG_SLUG_PATTERN,
+  organizationSlugFromName,
+} from "./utils/org.slug"
+
+export {
+  type OrganizationSetupV2,
+  organizationSetupPatchSchema,
+  organizationSetupSchemaV2,
+} from "./utils/validation/org.setup.schema"

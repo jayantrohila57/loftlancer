@@ -24,7 +24,7 @@ export default async function StudioSettingsIndexPage({
     activeOrganizationId: readActiveOrganizationId(session),
   })
   if (slug) {
-    redirectStudio(lang, studioSettingsPath(slug, "/general"))
+    redirectStudio(lang, studioSettingsPath(slug))
   }
   if (organizations.length === 0) {
     redirectStudio(lang, "/onboarding")
@@ -42,7 +42,7 @@ export default async function StudioSettingsIndexPage({
               <li key={organization.id}>
                 <Link
                   className="text-primary underline-offset-4 hover:underline"
-                  href={studioSettingsPath(organization.slug, "/general")}
+                  href={studioSettingsPath(organization.slug)}
                 >
                   {organization.name}
                 </Link>

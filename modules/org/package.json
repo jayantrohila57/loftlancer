@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/organization-management.test.mjs"
   },
   "exports": {
     ".": "./src/index.ts",
@@ -14,6 +15,7 @@
     "./server/shared/org.membership-context": "./src/server/shared/org.membership-context.ts",
     "./shared/org.organization-access-control": "./src/shared/org.organization-access-control.ts",
     "./utils/constants/org.constants.entitlements": "./src/utils/constants/org.constants.entitlements.ts",
+    "./utils/org.slug": "./src/utils/org.slug.ts",
     "./utils/org.session": "./src/utils/org.session.ts",
     "./utils/validation/org.timezone": "./src/utils/validation/org.timezone.ts"
   },

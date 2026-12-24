@@ -21,7 +21,10 @@ export default async function StudioOrgRolesPage({ params }: OrgPageProps) {
           description={t("organizationRolesMatrixDescription")}
           title={t("organizationRoles")}
         >
-          <StudioOrgRolesMatrix t={t as (key: string) => string} />
+          <StudioOrgRolesMatrix
+            currentRole={studioOrgRoleAccess(organization.role).productRole}
+            t={t as (key: string) => string}
+          />
         </ShellAccountFrameSection>
       </ShellAccountFrame>
     </Shell.Section>

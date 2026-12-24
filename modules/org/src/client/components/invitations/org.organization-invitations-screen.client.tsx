@@ -22,9 +22,16 @@ import { toastManager } from "@packages/ui/components/toast"
 import { Building2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useMemo, useState } from "react"
-
 import { formatOrgClientError } from "../../../utils/org.client-error"
+import {
+  canManageElevatedOrganizationMembers,
+  isOrganizationAdminRole,
+} from "../../../utils/org.member-role"
 import { isInvitationAcceptable } from "../../../utils/validation/org.invitation-role"
+import {
+  useOrgActiveMemberRole,
+  useOrgSessionActiveId,
+} from "../../hooks/org.session.client"
 import { OrgInvitationAccessGate } from "./org.invitation-access-gate.client"
 import type { OrganizationInviteFormValues } from "./org.organization-invitations.schema.client"
 import { createOrganizationInviteFormSchema } from "./org.organization-invitations.schema.client"
@@ -44,6 +51,7 @@ function formatInvitationRoleLabel(
   t: UiTranslate
 ) {
   const value = role?.split(",").map((part) => part.trim())[0] ?? "member"
+  if (value === "admin") return t("organizationRoleAdmin")
   if (value === "manager") return t("organizationRoleManager")
   if (value === "member") return t("organizationRoleMember")
   return value
@@ -52,17 +60,26 @@ function formatInvitationRoleLabel(
 export const STUDIO_ONBOARDING_INVITE_FORM_ID = "studio-onboarding-invite-form"
 
 function OrgOrganizationInvitationsBody({
+  organizationId: expectedOrganizationId,
+  organizationRole,
   formId,
   hideInviteSubmit,
   onInviteSent,
   view = "all",
 }: {
+  readonly organizationId?: string
+  readonly organizationRole?: string
   readonly formId?: string
   readonly hideInviteSubmit?: boolean
   readonly onInviteSent?: () => void | Promise<void>
   readonly view?: "all" | "invite" | "pending"
 }) {
   const t = useTranslations("ui")
+  const activeId = useOrgSessionActiveId()
+  const organizationId = expectedOrganizationId ?? activeId
+  const { role: activeRole } = useOrgActiveMemberRole()
+  const role = organizationRole ?? activeRole
+  const allowAdmin = Boolean(role && canManageElevatedOrganizationMembers(role))
   const inviteSchema = useMemo(() => createOrganizationInviteFormSchema(t), [t])
   const [invitations, setInvitations] = useState<PendingInvitation[]>([])
   const [loading, setLoading] = useState(true)
@@ -70,9 +87,12 @@ function OrgOrganizationInvitationsBody({
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
+    if (!organizationId) return
     setLoading(true)
     try {
-      const result = await authClient.organization.listInvitations()
+      const result = await authClient.organization.listInvitations({
+        query: { organizationId },
+      })
       if (result.error) {
         throw new Error(
           formatOrgClientError(result.error, {
@@ -92,18 +112,20 @@ function OrgOrganizationInvitationsBody({
     } finally {
       setLoading(false)
     }
-  }, [t])
+  }, [t, organizationId])
 
   useEffect(() => {
     load().catch(() => setError(t("invitationsLoadError")))
   }, [load, t])
 
   async function sendInvite(values: OrganizationInviteFormValues) {
+    if (!organizationId || (values.role === "admin" && !allowAdmin)) return
     try {
       await toastManager.promise(
         (async () => {
           const result = await authClient.organization.inviteMember({
             email: values.email.trim().toLowerCase(),
+            organizationId,
             role: values.role,
           })
           if (result.error) {
@@ -130,6 +152,11 @@ function OrgOrganizationInvitationsBody({
   }
 
   async function cancelInvite(invitation: PendingInvitation) {
+    if (
+      !organizationId ||
+      (!allowAdmin && isOrganizationAdminRole(invitation.role ?? ""))
+    )
+      return
     setBusyId(invitation.id)
     try {
       await toastManager.promise(
@@ -158,6 +185,11 @@ function OrgOrganizationInvitationsBody({
   }
 
   async function resendInvite(invitation: PendingInvitation) {
+    if (
+      !organizationId ||
+      (!allowAdmin && isOrganizationAdminRole(invitation.role ?? ""))
+    )
+      return
     setBusyId(invitation.id)
     try {
       await toastManager.promise(
@@ -167,6 +199,7 @@ function OrgOrganizationInvitationsBody({
             "member"
           const result = await authClient.organization.inviteMember({
             email: invitation.email,
+            organizationId,
             resend: true,
             role,
           })
@@ -212,10 +245,7 @@ function OrgOrganizationInvitationsBody({
               defaultValues={{ email: "", role: "member" }}
               onSubmit={sendInvite}
             >
-              <FormKit.Section
-                title={t("organizationInviteMemberTitle")}
-                description={t("organizationInvitationsManageDescription")}
-              >
+              <div className="space-y-3">
                 <FormKit.Field
                   type="email"
                   name="email"
@@ -228,6 +258,9 @@ function OrgOrganizationInvitationsBody({
                   options={[
                     { value: "member", label: t("organizationRoleMember") },
                     { value: "manager", label: t("organizationRoleManager") },
+                    ...(allowAdmin
+                      ? [{ value: "admin", label: t("organizationRoleAdmin") }]
+                      : []),
                   ]}
                 />
                 {hideInviteSubmit ? null : (
@@ -235,7 +268,7 @@ function OrgOrganizationInvitationsBody({
                     <FormKit.Submit />
                   </FormKit.Actions>
                 )}
-              </FormKit.Section>
+              </div>
             </FormKit>
           </FramePanel>
         </Frame>
@@ -300,7 +333,11 @@ function OrgOrganizationInvitationsBody({
                     <AlertAction className="ms-auto mt-0 flex shrink-0 gap-2">
                       <Button
                         variant="outline"
-                        disabled={!actionable || busyId !== null}
+                        disabled={
+                          busyId !== null ||
+                          (!allowAdmin &&
+                            isOrganizationAdminRole(invitation.role ?? ""))
+                        }
                         onClick={() => {
                           resendInvite(invitation).catch(() =>
                             setError(t("organizationInvitationResendError"))
@@ -312,7 +349,11 @@ function OrgOrganizationInvitationsBody({
                     </AlertAction>
                     <Button
                       variant="outline"
-                      disabled={busyId !== null}
+                      disabled={
+                        busyId !== null ||
+                        (!allowAdmin &&
+                          isOrganizationAdminRole(invitation.role ?? ""))
+                      }
                       onClick={() => {
                         cancelInvite(invitation).catch(() =>
                           setError(t("organizationInvitationCancelError"))
@@ -332,19 +373,28 @@ function OrgOrganizationInvitationsBody({
 }
 
 export function OrgOrganizationInvitationsScreen({
+  organizationId: expectedOrganizationId,
+  organizationRole,
   formId,
   hideInviteSubmit,
   onInviteSent,
   view = "all",
 }: {
+  readonly organizationId?: string
+  readonly organizationRole?: string
   readonly formId?: string
   readonly hideInviteSubmit?: boolean
   readonly onInviteSent?: () => void | Promise<void>
   readonly view?: "all" | "invite" | "pending"
 } = {}) {
   return (
-    <OrgInvitationAccessGate>
+    <OrgInvitationAccessGate
+      organizationId={expectedOrganizationId}
+      organizationRole={organizationRole}
+    >
       <OrgOrganizationInvitationsBody
+        organizationId={expectedOrganizationId}
+        organizationRole={organizationRole}
         formId={formId}
         hideInviteSubmit={hideInviteSubmit}
         onInviteSent={onInviteSent}

@@ -12,11 +12,13 @@ import {
 } from "@packages/drizzle/schema"
 import { eq } from "drizzle-orm"
 import type { OrganizationSetupV2 } from "../../utils/validation/org.setup.schema"
+import type { OrgSetupDbExecutor } from "./org.repository.setup-provision"
 
 export async function readOrganizationSetupV2(
-  organizationId: string
+  organizationId: string,
+  options?: { allowPartial?: boolean; executor?: OrgSetupDbExecutor }
 ): Promise<OrganizationSetupV2 | null> {
-  const db = getDb()
+  const db = options?.executor ?? getDb()
   if (!db) return null
 
   const [profile] = await db
@@ -40,7 +42,8 @@ export async function readOrganizationSetupV2(
     .where(eq(organizationAddress.organizationId, organizationId))
     .limit(1)
 
-  if (!profile || !settings || !contact || !address) return null
+  if (!options?.allowPartial && (!profile || !settings || !contact || !address))
+    return null
 
   const [legal] = await db
     .select()
@@ -69,52 +72,52 @@ export async function readOrganizationSetupV2(
     .limit(1)
 
   const geo =
-    address.latitude != null && address.longitude != null
+    address?.latitude != null && address?.longitude != null
       ? { lat: address.latitude, lng: address.longitude }
       : undefined
 
   return {
     version: 2,
     basics: {
-      type: profile.type,
-      tagline: profile.tagline ?? undefined,
-      description: profile.description ?? undefined,
+      type: profile?.type ?? "freelancer",
+      tagline: profile?.tagline ?? undefined,
+      description: profile?.description ?? undefined,
       logoUrl: orgRow?.logo ?? undefined,
     },
     business: {
-      industry: profile.industry ?? undefined,
-      category: profile.category ?? undefined,
-      services: profile.services ?? undefined,
-      specializations: profile.specializations ?? undefined,
-      businessSize: profile.businessSize ?? undefined,
-      yearEstablished: profile.yearEstablished ?? undefined,
-      website: profile.website ?? undefined,
-      portfolioUrl: profile.portfolioUrl ?? undefined,
-      socialProfiles: profile.socialProfiles ?? undefined,
+      industry: profile?.industry ?? undefined,
+      category: profile?.category ?? undefined,
+      services: profile?.services ?? undefined,
+      specializations: profile?.specializations ?? undefined,
+      businessSize: profile?.businessSize ?? undefined,
+      yearEstablished: profile?.yearEstablished ?? undefined,
+      website: profile?.website ?? undefined,
+      portfolioUrl: profile?.portfolioUrl ?? undefined,
+      socialProfiles: profile?.socialProfiles ?? undefined,
     },
     contact: {
-      primaryEmail: contact.primaryEmail,
-      alternativeEmail: contact.alternativeEmail ?? undefined,
-      supportEmail: contact.supportEmail ?? undefined,
-      businessPhone: contact.businessPhone ?? undefined,
-      contactPerson: contact.contactPerson ?? undefined,
-      preferredLanguage: contact.preferredLanguage ?? undefined,
+      primaryEmail: contact?.primaryEmail ?? "",
+      alternativeEmail: contact?.alternativeEmail ?? undefined,
+      supportEmail: contact?.supportEmail ?? undefined,
+      businessPhone: contact?.businessPhone ?? undefined,
+      contactPerson: contact?.contactPerson ?? undefined,
+      preferredLanguage: contact?.preferredLanguage ?? undefined,
       businessHours:
-        (contact.businessHours as Record<string, unknown> | null) ?? undefined,
-      extraEmails: contact.extraEmails ?? undefined,
+        (contact?.businessHours as Record<string, unknown> | null) ?? undefined,
+      extraEmails: contact?.extraEmails ?? undefined,
     },
     location: {
-      countryCode: address.countryCode,
-      stateProvince: address.stateProvince ?? undefined,
-      city: address.city ?? undefined,
-      addressLine1: address.addressLine1 ?? undefined,
-      addressLine2: address.addressLine2 ?? undefined,
-      postalCode: address.postalCode ?? undefined,
-      timezone: settings.timezone,
-      currencyCode: settings.currencyCode,
+      countryCode: address?.countryCode ?? profile?.countryCode ?? "",
+      stateProvince: address?.stateProvince ?? undefined,
+      city: address?.city ?? undefined,
+      addressLine1: address?.addressLine1 ?? undefined,
+      addressLine2: address?.addressLine2 ?? undefined,
+      postalCode: address?.postalCode ?? undefined,
+      timezone: settings?.timezone ?? "",
+      currencyCode: settings?.currencyCode ?? "",
       defaultLanguage:
-        address.defaultLanguage ?? settings.defaultLanguage ?? undefined,
-      billingSameAsPrimary: address.billingSameAsPrimary ?? undefined,
+        address?.defaultLanguage ?? settings?.defaultLanguage ?? undefined,
+      billingSameAsPrimary: address?.billingSameAsPrimary ?? undefined,
       geo,
     },
     legal: legal

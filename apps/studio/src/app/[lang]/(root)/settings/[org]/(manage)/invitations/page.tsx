@@ -24,8 +24,16 @@ export default async function StudioOrgInvitationsPage({
           description={t("organizationInvitationsSummary")}
           title={t("organizationInvitations")}
         >
-          <OrgOrganizationInvitationsScreen />
-          <StudioOrganizationJoinRequests />
+          <OrgOrganizationInvitationsScreen
+            key={organization.id}
+            organizationId={organization.id}
+            organizationRole={organization.role}
+          />
+          <StudioOrganizationJoinRequests
+            key={organization.id}
+            organizationId={organization.id}
+            organizationSlug={organization.slug}
+          />
         </ShellAccountFrameSection>
       </ShellAccountFrame>
     </Shell.Section>

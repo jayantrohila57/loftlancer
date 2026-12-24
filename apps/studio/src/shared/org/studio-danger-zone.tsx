@@ -34,7 +34,7 @@ export function StudioDangerZone({
   const [busy, setBusy] = useState(false)
 
   async function leave() {
-    if (busy) return
+    if (busy || isOwner) return
     setBusy(true)
     try {
       await toastManager.promise(
@@ -75,7 +75,7 @@ export function StudioDangerZone({
               result.error.message || t("couldNotDeleteOrganization")
             )
           }
-          window.location.assign(studioAbsolutePath(locale, "/onboarding"))
+          window.location.assign(studioAbsolutePath(locale, "/organizations"))
         })(),
         {
           loading: t("deletingOrganization"),
@@ -96,12 +96,15 @@ export function StudioDangerZone({
       <div className="flex flex-col gap-2">
         <h2 className="text-base font-medium">{t("leaveOrganization")}</h2>
         <p className="text-sm text-muted-foreground">
-          {t("leaveOrganizationDescription")}
+          {isOwner
+            ? t("organizationOwnerLeaveBlocked")
+            : t("leaveOrganizationDescription")}
         </p>
         <div>
           <Button
             type="button"
             variant="outline"
+            disabled={busy || isOwner}
             onClick={() => setLeaveOpen(true)}
           >
             {t("leaveOrganization")}
@@ -112,7 +115,8 @@ export function StudioDangerZone({
         <div className="flex flex-col gap-2">
           <h2 className="text-base font-medium">{t("deleteOrganization")}</h2>
           <p className="text-sm text-muted-foreground">
-            {t("deleteOrganizationDescription")}
+            {t("deleteOrganizationDescription")}{" "}
+            {t("organizationDeleteTeardownNotice")}
           </p>
           <div>
             <Button
@@ -162,6 +166,7 @@ export function StudioDangerZone({
               {t("typeSlugToConfirm", { slug: organizationSlug })}
             </p>
             <Input
+              aria-label={t("typeSlugToConfirm", { slug: organizationSlug })}
               value={slugConfirm}
               onChange={(event) => setSlugConfirm(event.target.value)}
               autoComplete="off"

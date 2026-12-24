@@ -24,6 +24,7 @@ to write entries.
 
 ### Added
 
+- Studio organization management history, security connection inventory, searchable member directory, and complete organization profile settings.
 - Join onboarding includes a finish step for choosing a default organization.
 - Studio onboarding now starts with a choice to create or join an organization.
 - Studio onboarding lets users request organization access and lets organization admins review requests.
@@ -31,6 +32,7 @@ to write entries.
 
 ### Changed
 
+- Organization ownership transfer, invitation permissions, membership controls and settings search/navigation now follow the verified organization and role.
 - Auth settings use consistent page headings, link rows, responsive toolbars and account deletion feedback.
 - Auth settings organize account, security, activity, preferences, privacy and support into clear sections, with organization management linked to Studio. Existing page URLs remain valid.
 
