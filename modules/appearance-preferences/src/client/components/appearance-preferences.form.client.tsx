@@ -311,11 +311,8 @@ export function AuthAccountAppearanceForm({
           defaultValues={{ value: currentValue }}
           onSubmit={save}
         >
-          <FormKit.Section
-            description={copy.sectionDescription}
-            title={copy.sectionTitle}
-          >
-            <div className="flex w-full min-w-0 flex-col items-start overflow-x-clip text-left">
+          <FormKit.Section>
+            <div className="flex w-full min-w-0 flex-col items-start text-left">
               {renderField()}
             </div>
           </FormKit.Section>

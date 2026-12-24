@@ -271,7 +271,7 @@ export function AuthAccountRegionalForm({
   function renderFields() {
     if (section === "language") {
       return (
-        <FormKit.Section title={t("language")}>
+        <FormKit.Section>
           <div className="space-y-4">
             <FormKit.Field
               type="combobox"
@@ -295,7 +295,7 @@ export function AuthAccountRegionalForm({
     }
     if (section === "region") {
       return (
-        <FormKit.Section title={t("region")}>
+        <FormKit.Section>
           <div className="space-y-4">
             <FormKit.Field
               type="combobox"
@@ -319,7 +319,7 @@ export function AuthAccountRegionalForm({
     }
     if (section === "currency") {
       return (
-        <FormKit.Section title={t("currency")}>
+        <FormKit.Section>
           <div className="space-y-4">
             <FormKit.Field
               type="combobox"
@@ -343,7 +343,7 @@ export function AuthAccountRegionalForm({
     }
     if (section === "numbers") {
       return (
-        <FormKit.Section title={t("grouping")}>
+        <FormKit.Section>
           <div className="space-y-4">
             <FormKit.Field
               type="segmented"
@@ -365,7 +365,7 @@ export function AuthAccountRegionalForm({
     }
     if (section === "measurements") {
       return (
-        <FormKit.Section title={t("measurementSystem")}>
+        <FormKit.Section>
           <div className="space-y-4">
             <RegionalMeasurementField
               label={
@@ -385,7 +385,7 @@ export function AuthAccountRegionalForm({
     }
     return (
       <>
-        <FormKit.Section title={t("timeZone")}>
+        <FormKit.Section>
           <RegionalTimezoneField
             label={
               <FieldLabelWithHint
@@ -399,7 +399,7 @@ export function AuthAccountRegionalForm({
             placeholder={t("searchTimeZone")}
           />
         </FormKit.Section>
-        <FormKit.Section title={t("dateStyle")}>
+        <FormKit.Section>
           <FormKit.Field
             type="segmented"
             name="extra"
@@ -413,7 +413,7 @@ export function AuthAccountRegionalForm({
             options={extraOptions}
           />
         </FormKit.Section>
-        <FormKit.Section title={t("hourCycle")}>
+        <FormKit.Section>
           <FormKit.Field
             type="segmented"
             name="hourCycle"
@@ -427,7 +427,7 @@ export function AuthAccountRegionalForm({
             options={hourCycleOptions}
           />
         </FormKit.Section>
-        <FormKit.Section title={t("previewLabel")}>
+        <FormKit.Section>
           <RegionalPreferencePreview section="date-time" />
         </FormKit.Section>
       </>

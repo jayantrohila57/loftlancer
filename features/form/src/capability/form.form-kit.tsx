@@ -115,8 +115,8 @@ function FormKitRoot<
           noValidate
           className={
             variant === "embedded"
-              ? "flex min-h-0 w-full flex-col gap-4 [&_[data-slot=form-kit-actions]]:p-0"
-              : "flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm"
+              ? "@container/form flex min-h-0 w-full flex-col gap-4 [&_[data-slot=form-kit-actions]]:p-0"
+              : "@container/form flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm"
           }
         >
           {error ? (
@@ -154,14 +154,26 @@ function FormKitRoot<
 
 function FormKitSection({ title, description, children }: FormKitSectionProps) {
   return (
-    <section className="grid w-full grid-cols-6 gap-4 border-b border-border pb-6 last:border-b-0 last:pb-0">
-      <div className="col-span-2 w-full space-y-1">
-        <h2 className="text-base font-semibold">{title}</h2>
-        {description ? (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        ) : null}
-      </div>
-      <div className="col-span-4 w-full min-w-0 self-start overflow-x-clip text-left">
+    <section
+      className={cn(
+        "grid w-full min-w-0 grid-cols-1 gap-4 border-b border-border pb-4 last:border-b-0 last:pb-0",
+        (title || description) && "@min-[40rem]/form:grid-cols-6"
+      )}
+    >
+      {title || description ? (
+        <div className="w-full min-w-0 space-y-1 @min-[40rem]/form:col-span-2">
+          {title ? <h3 className="text-sm font-semibold">{title}</h3> : null}
+          {description ? (
+            <p className="text-sm text-muted-foreground">{description}</p>
+          ) : null}
+        </div>
+      ) : null}
+      <div
+        className={cn(
+          "w-full min-w-0 self-start text-left",
+          (title || description) && "@min-[40rem]/form:col-span-4"
+        )}
+      >
         {children}
       </div>
     </section>
