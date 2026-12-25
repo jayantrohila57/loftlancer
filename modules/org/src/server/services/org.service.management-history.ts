@@ -1,5 +1,5 @@
 import type { Db } from "@packages/drizzle"
-import { getDb } from "@packages/drizzle"
+import { alias, getDb } from "@packages/drizzle"
 import type { OrganizationManagementAction } from "@packages/drizzle/schema"
 import {
   member,
@@ -9,7 +9,6 @@ import {
 import { logger } from "@packages/logger/server"
 import { ORPCError } from "@packages/orpc/server"
 import { and, count, desc, eq } from "drizzle-orm"
-import { alias } from "drizzle-orm/pg-core"
 import { canEditOrganizationSettings } from "../../utils/org.member-role"
 
 type Transaction = Parameters<Parameters<Db["transaction"]>[0]>[0]
