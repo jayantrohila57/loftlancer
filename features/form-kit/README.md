@@ -1,0 +1,11 @@
+# form-kit
+
+Installed from the released Feature Kit registry at https://feature-kits.vercel.app/r/{name}.json (release 36782c17). Workspace-local target aliases were used to prevent shadcn CLI from sending kit source to the shared UI workspace. The generated UI primitives were removed; imports now reuse Loftlancer’s existing Base UI Mira `@packages/ui`. FieldKit shell adapts its field state to the existing shared Field API. Both kits use the existing Base UI 1.9.0 version to preserve shared direction context. Future installs should dry-run and adapt generated UI imports before integrating; never overwrite shared UI. The former `@features/form` remains in place for unmigrated consumers.
+
+## Auth pilot verification
+
+The personal information form (`modules/profile/src/client/components/personal/profile.account-personal.client.tsx`) is the first consumer. The existing translated Zod schema, profile mutation, session refresh, email verification/change actions and avatar remain application-owned. The embedded section layout and cancellation behavior are preserved; a rejected mutation now remains rejected so Form Kit displays a single inline failure, while success displays the existing toast.
+
+Reproduce the source checks with `pnpm --filter @features/field-kit --filter @features/form-kit --filter auth typecheck` and scoped Biome. The isolated pilot was also checked against the actual component with a temporary Vitest/jsdom harness mocking the session, mutation, translations and email actions: two flows passed (read-only/edit/cancel, blank and 101-character validation and focus, trimmed name-only submission; pending duplicate/cancel prevention, failed mutation preserving draft and successful retry). No live accounts or production database were used. The temporary harness was removed because this repository has no committed UI test runner; add a dedicated harness in a future testing milestone rather than depending on transitive test dependencies.
+
+Before release, verify this screen using a dedicated local QA account across mobile and desktop, including visual parity, screen reader/keyboard focus, locale/RTL, mutation errors and session refresh. Do not test by editing a real production account.

@@ -1,0 +1,3 @@
+# field-kit
+
+Installed from the released Feature Kit registry at https://feature-kits.vercel.app/r/{name}.json (release 36782c17). Workspace-local target aliases were used to prevent shadcn CLI from sending kit source to the shared UI workspace. The generated UI primitives were removed; imports now reuse Loftlancer’s existing Base UI Mira `@packages/ui`. FieldKit shell adapts its field state to the existing shared Field API. Both kits use the existing Base UI 1.9.0 version to preserve shared direction context. Future installs should dry-run and adapt generated UI imports before integrating; never overwrite shared UI. The former `@features/form` remains in place for unmigrated consumers.

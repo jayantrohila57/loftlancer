@@ -212,12 +212,18 @@ importers:
       '@features/command':
         specifier: workspace:*
         version: link:../../features/command
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
       '@features/font':
         specifier: workspace:*
         version: link:../../features/font
       '@features/form':
         specifier: workspace:*
         version: link:../../features/form
+      '@features/form-kit':
+        specifier: workspace:*
+        version: link:../../features/form-kit
       '@features/i18n':
         specifier: workspace:*
         version: link:../../features/i18n
@@ -765,6 +771,34 @@ importers:
         specifier: ^7
         version: 7.0.2
 
+  features/field-kit:
+    dependencies:
+      '@base-ui/react':
+        specifier: 1.9.0
+        version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@packages/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@packages/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: ^19
+        version: 19.3.0(@types/react@19.3.0)
+      typescript:
+        specifier: ^7
+        version: 7.0.2
+
   features/font:
     dependencies:
       '@packages/ui':
@@ -824,6 +858,43 @@ importers:
         version: 7.91.0(@types/react@19.3.0)(react@19.3.1)
       zod:
         specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@packages/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: ^19
+        version: 19.3.0(@types/react@19.3.0)
+      typescript:
+        specifier: ^7
+        version: 7.0.2
+
+  features/form-kit:
+    dependencies:
+      '@base-ui/react':
+        specifier: 1.9.0
+        version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@hookform/resolvers':
+        specifier: 5.9.2
+        version: 5.9.2(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.91.0(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
+      '@packages/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      react-hook-form:
+        specifier: 7.91.0
+        version: 7.91.0(@types/react@19.3.0)(react@19.3.1)
+      zod:
+        specifier: 4.6.7
         version: 4.6.7
     devDependencies:
       '@packages/typescript-config':

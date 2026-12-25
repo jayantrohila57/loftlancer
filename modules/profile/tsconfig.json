@@ -39,7 +39,9 @@
       "@packages/blob": ["../../packages/blob/src/index.ts"],
       "@packages/react-query": ["../../packages/react-query/src/index.ts"],
       "@packages/better-auth": ["../../packages/better-auth/src/index.ts"],
-      "@packages/orpc": ["../../packages/orpc/src/index.ts"]
+      "@packages/orpc": ["../../packages/orpc/src/index.ts"],
+      "@features/field-kit": ["../../features/field-kit/src/index.ts"],
+      "@features/form-kit": ["../../features/form-kit/src/index.ts"]
     }
   },
   "include": ["src"],

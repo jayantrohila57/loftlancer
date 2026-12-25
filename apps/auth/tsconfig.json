@@ -208,7 +208,9 @@
       "@modules/privacy/*": ["../../modules/privacy/src/*"],
       "@modules/privacy/server": ["../../modules/privacy/src/server/index.ts"],
       "@modules/privacy/utils": ["../../modules/privacy/src/utils/index.ts"],
-      "@packages/billing": ["../../packages/billing/src/index.ts"]
+      "@packages/billing": ["../../packages/billing/src/index.ts"],
+      "@features/field-kit": ["../../features/field-kit/src/index.ts"],
+      "@features/form-kit": ["../../features/form-kit/src/index.ts"]
     },
     "plugins": [
       {

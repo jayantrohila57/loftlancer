@@ -1,13 +1,15 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { TextField } from "@features/field-kit"
+import { FormKit } from "@features/form-kit"
 import { AuthSessionEndedNotice } from "@modules/auth"
 import { authClient } from "@packages/better-auth/client"
 import { Badge } from "@packages/ui/components/badge"
 import { Button } from "@packages/ui/components/button"
 import { toastManager } from "@packages/ui/components/toast"
 import { InfoIcon } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
+import type { ReactNode } from "react"
 import { useState } from "react"
 import { api } from "../../hooks/profile.api"
 import { useProfileClientMounted } from "../../hooks/profile.client-mounted.client"
@@ -18,8 +20,31 @@ import { createProfilePersonalFormSchema } from "./profile.account-personal.sche
 import { ProfileAccountPersonalEmailChange } from "./profile.account-personal-email.client"
 import { ProfileAccountPersonalResendVerification } from "./profile.account-personal-verify-email.client"
 
+function PersonalSection({
+  title,
+  description,
+  children,
+}: {
+  title: string
+  description: string
+  children: ReactNode
+}) {
+  return (
+    <section className="grid w-full grid-cols-6 gap-4 border-b border-border pb-6 last:border-b-0 last:pb-0">
+      <div className="col-span-2 w-full space-y-1">
+        <h2 className="text-base font-semibold">{title}</h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      <div className="col-span-4 w-full min-w-0 self-start overflow-x-clip text-left">
+        {children}
+      </div>
+    </section>
+  )
+}
+
 export function ProfileAccountPersonal() {
   const t = useTranslations("ui")
+  const locale = useLocale()
   const profileSchema = createProfilePersonalFormSchema(t)
 
   const format = useFormatter()
@@ -29,21 +54,10 @@ export function ProfileAccountPersonal() {
   const [editingPersonal, setEditingPersonal] = useState(false)
 
   async function save({ name }: ProfilePersonalFormValues) {
-    try {
-      await toastManager.promise(
-        (async () => {
-          await updateProfile.mutateAsync({ name })
-          setEditingPersonal(false)
-        })(),
-        {
-          loading: t("savingProfile"),
-          success: t("profileUpdated"),
-          error: t("couldNotUpdateYourName"),
-        }
-      )
-    } catch {
-      // The toast reports the failure and the form remains editable.
-    }
+    if (!editingPersonal) return
+    await updateProfile.mutateAsync({ name })
+    setEditingPersonal(false)
+    toastManager.add({ title: t("profileUpdated"), type: "success" })
   }
 
   const { personal: personalLayout } = profileAccountProfileLayout
@@ -76,74 +90,111 @@ export function ProfileAccountPersonal() {
   return (
     <div className={personalLayout.panelShell}>
       <FormKit
-        variant="embedded"
+        className={profileAccountProfileLayout.embeddedForm}
+        lang={locale}
+        fallbackError={t("couldNotUpdateYourName")}
         key={`${data.user.id}:${data.user.name}:${data.user.email}:${editingPersonal}`}
         schema={profileSchema}
         defaultValues={{ name: data.user.name, email: data.user.email }}
         onSubmit={save}
       >
-        <FormKit.Section
-          title={t("name")}
-          description={t("thisNameAppearsOnYourAccount")}
-        >
-          <FormKit.Field
-            type="text"
-            name="name"
-            label={t("displayName")}
-            required
-            readOnly={!editingPersonal}
-          />
-        </FormKit.Section>
-        <FormKit.Section
-          title={t("email")}
-          description={t("yourAccountEmailAddress")}
-        >
-          <FormKit.Field
-            type="email"
-            name="email"
-            label={
-              <span className="inline-flex flex-wrap items-center gap-2">
-                {t("emailAddress")}{" "}
-                <Badge
-                  variant={data.user.emailVerified ? "success" : "secondary"}
-                >
-                  {data.user.emailVerified ? t("verified") : t("notVerified")}
-                </Badge>
-                {!data.user.emailVerified ? (
-                  <ProfileAccountPersonalResendVerification
-                    email={data.user.email}
-                  />
-                ) : null}
-              </span>
-            }
-            readOnly
-          />
-          <div className="mt-3">
-            <ProfileAccountPersonalEmailChange currentEmail={data.user.email} />
-          </div>
-        </FormKit.Section>
-        <FormKit.Actions>
-          {editingPersonal ? (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setEditingPersonal(false)}
-              >
-                {t("cancel")}
-              </Button>
-              <FormKit.Submit />
-            </>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setEditingPersonal(true)}
+        {({ control, formState }) => (
+          <>
+            <PersonalSection
+              title={t("name")}
+              description={t("thisNameAppearsOnYourAccount")}
             >
-              {t("edit")}
-            </Button>
-          )}
-        </FormKit.Actions>
+              <FormKit.Field
+                control={control}
+                name="name"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    type="text"
+                    name={field.name}
+                    label={t("displayName")}
+                    required
+                    readOnly={!editingPersonal}
+                    disabled={formState.isSubmitting}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    onBlur={field.onBlur}
+                    ref={field.ref}
+                    error={fieldState.error?.message}
+                  />
+                )}
+              />
+            </PersonalSection>
+            <PersonalSection
+              title={t("email")}
+              description={t("yourAccountEmailAddress")}
+            >
+              <FormKit.Field
+                control={control}
+                name="email"
+                render={({ field }) => (
+                  <TextField
+                    type="email"
+                    name={field.name}
+                    label={
+                      <span className="inline-flex flex-wrap items-center gap-2">
+                        {t("emailAddress")}{" "}
+                        <Badge
+                          variant={
+                            data.user.emailVerified ? "success" : "secondary"
+                          }
+                        >
+                          {data.user.emailVerified
+                            ? t("verified")
+                            : t("notVerified")}
+                        </Badge>
+                        {!data.user.emailVerified ? (
+                          <ProfileAccountPersonalResendVerification
+                            email={data.user.email}
+                          />
+                        ) : null}
+                      </span>
+                    }
+                    readOnly
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    onBlur={field.onBlur}
+                    ref={field.ref}
+                  />
+                )}
+              />
+              <div className="mt-3">
+                <ProfileAccountPersonalEmailChange
+                  currentEmail={data.user.email}
+                />
+              </div>
+            </PersonalSection>
+            <FormKit.Actions className={profileAccountProfileLayout.actions}>
+              {editingPersonal ? (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={formState.isSubmitting}
+                    onClick={() => setEditingPersonal(false)}
+                  >
+                    {t("cancel")}
+                  </Button>
+                  <FormKit.Submit pendingChildren={t("submitting")}>
+                    {t("submit")}
+                  </FormKit.Submit>
+                </>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setEditingPersonal(true)}
+                >
+                  {t("edit")}
+                </Button>
+              )}
+            </FormKit.Actions>
+          </>
+        )}
       </FormKit>
       <div
         className={`${personalLayout.memberAlertSlot} rounded-lg bg-muted/50 p-3 text-sm`}
