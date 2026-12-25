@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { defaultSupportedLocales } from "@features/i18n/constants"
 import { buildPathnamePreservingBrowserQuery } from "@features/i18n/pathname"
 import { useShellNavigation } from "@features/shell"
@@ -232,34 +232,30 @@ export function AuthAccountRegionalForm({
   async function save(values: z.infer<typeof formSchema>) {
     const parsed = parseRegionalFormUpdate(section, values)
     if (!parsed.success) throw new Error(t("invalid"))
-    await toastManager.promise(
-      (async () => {
-        const result = await securityRpc.security.regionalPreferences.update({
-          payload: parsed.data,
-        })
-        const failure = regionalSaveErrorMessage(
-          result,
-          t("invalid"),
-          t("saveError"),
-          parsed
-        )
-        if (failure) throw new Error(failure)
-        queryClient.setQueryData(queryKey, result.data)
-        await queryClient.invalidateQueries({
-          queryKey: ["regionalPreferences"],
-        })
-        if (
-          section === "language" &&
-          values.value &&
-          hasLocale(defaultSupportedLocales, values.value)
-        ) {
-          router.replace(buildPathnamePreservingBrowserQuery(pathname), {
-            locale: values.value,
-          })
-        } else router.refresh()
-      })(),
-      { loading: t("saving"), success: t("saved"), error: t("saveError") }
+    const result = await securityRpc.security.regionalPreferences.update({
+      payload: parsed.data,
+    })
+    const failure = regionalSaveErrorMessage(
+      result,
+      t("invalid"),
+      t("saveError"),
+      parsed
     )
+    if (failure) throw new Error(failure)
+    queryClient.setQueryData(queryKey, result.data)
+    await queryClient.invalidateQueries({
+      queryKey: ["regionalPreferences"],
+    })
+    if (
+      section === "language" &&
+      values.value &&
+      hasLocale(defaultSupportedLocales, values.value)
+    ) {
+      router.replace(buildPathnamePreservingBrowserQuery(pathname), {
+        locale: values.value,
+      })
+    } else router.refresh()
+    toastManager.add({ title: t("saved"), type: "success" })
   }
 
   const defaultValues = {
@@ -446,11 +442,12 @@ export function AuthAccountRegionalForm({
           schema={formSchema}
           defaultValues={defaultValues}
           onSubmit={save}
+          fallbackError={t("saveError")}
         >
           {renderFields()}
           <FormKit.Actions>
             <FormKit.Reset />
-            <FormKit.Submit />
+            <FormKit.Submit pendingChildren={t("saving")} />
           </FormKit.Actions>
         </FormKit>
       </div>

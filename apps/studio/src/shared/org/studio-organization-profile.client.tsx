@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import type { OrganizationSetupV2 } from "@modules/org"
 import { organizationSetupSchemaV2 } from "@modules/org"
 import { toastManager } from "@packages/ui/components/toast"

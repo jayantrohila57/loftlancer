@@ -52,6 +52,7 @@ function FormKitInner<
   mapServerError,
   fallbackError: fallbackErrorProp,
   validationMode = "onSubmit",
+  criteriaMode = "firstError",
   ...formProps
 }: FormKitProps<TInput, TOutput>) {
   const localized = useFormKitLocalization()
@@ -60,6 +61,7 @@ function FormKitInner<
     resolver: zodResolver(schema),
     defaultValues,
     mode: validationMode,
+    criteriaMode,
     reValidateMode: "onChange",
     shouldFocusError: false,
   })

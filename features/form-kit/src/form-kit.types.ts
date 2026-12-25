@@ -34,5 +34,7 @@ export type FormKitProps<
   resetOnSuccess?: boolean
   mapServerError?: (error: unknown) => FormKitServerErrors<TInput>
   fallbackError?: string
+  /** Match the consuming application’s existing validation error aggregation. */
+  criteriaMode?: "firstError" | "all"
   validationMode?: "onBlur" | "onChange" | "onSubmit" | "onTouched" | "all"
 }

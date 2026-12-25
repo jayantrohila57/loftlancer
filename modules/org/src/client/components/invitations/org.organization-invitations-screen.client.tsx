@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { authClient } from "@packages/better-auth/client"
 import {
   Alert,

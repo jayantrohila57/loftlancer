@@ -1,7 +1,8 @@
 "use client"
 
 import type { ComboboxOption } from "@features/form"
-import { FormKit, getTimezoneOptions } from "@features/form"
+import { getTimezoneOptions } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { useTranslations } from "next-intl"
 import type { ReactNode } from "react"
 import { useEffect, useState } from "react"

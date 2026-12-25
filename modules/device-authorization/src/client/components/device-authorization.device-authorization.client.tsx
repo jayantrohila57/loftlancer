@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { authClient } from "@packages/better-auth/client"
 import { Alert, AlertDescription } from "@packages/ui/components/alert"
 import { Button } from "@packages/ui/components/button"
@@ -167,6 +167,7 @@ export function SecurityDeviceAuthorizationScreen({
       <FormKit
         schema={deviceAuthorizationUserCodeSchema}
         defaultValues={{ userCode }}
+        isPending={busy}
         onSubmit={async (values) => onLookup(values.userCode)}
       >
         <FormKit.Field

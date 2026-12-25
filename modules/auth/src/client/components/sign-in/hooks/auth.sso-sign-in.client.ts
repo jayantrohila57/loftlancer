@@ -2,53 +2,27 @@
 
 import { toastManager } from "@packages/ui/components/toast"
 import { useTranslations } from "next-intl"
-import type { FormEvent } from "react"
-import { useState } from "react"
 
 import { api } from "./auth.api"
 import { useAuthSignInPaths } from "./auth.sign-in-paths.client"
 
 export interface AuthSsoSignInState {
-  readonly email: string
-  readonly pending: boolean
-  readonly setEmail: (email: string) => void
-  readonly onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>
+  readonly onSubmit: (email: string) => Promise<void>
 }
 
 export function useAuthSsoSignIn(): AuthSsoSignInState {
   const t = useTranslations("ui")
   const { callbackURL, errorCallbackURL } = useAuthSignInPaths()
   const ssoSignIn = api.auth.useSsoSignIn()
-  const [email, setEmail] = useState("")
-  const [pending, setPending] = useState(false)
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setPending(true)
-    try {
-      await toastManager.promise(
-        ssoSignIn.mutateAsync({
-          callbackURL,
-          email: email.trim(),
-          errorCallbackURL,
-        }),
-        {
-          error: t("couldNotStartSso"),
-          loading: t("redirectingToSso"),
-          success: t("redirectingToSso"),
-        }
-      )
-    } catch {
-      // Toast already surfaced the failure.
-    } finally {
-      setPending(false)
-    }
+  async function onSubmit(email: string) {
+    await ssoSignIn.mutateAsync({
+      callbackURL,
+      email: email.trim(),
+      errorCallbackURL,
+    })
+    toastManager.add({ title: t("redirectingToSso"), type: "success" })
   }
 
-  return {
-    email,
-    onSubmit,
-    pending,
-    setEmail,
-  }
+  return { onSubmit }
 }

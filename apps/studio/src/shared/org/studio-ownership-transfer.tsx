@@ -1,5 +1,7 @@
 "use client"
 
+import { FormKit } from "@features/form-kit"
+
 import { isOrganizationOwnerRole } from "@modules/org"
 import { useQuery } from "@packages/react-query"
 import {
@@ -16,7 +18,8 @@ import { Input } from "@packages/ui/components/input"
 import { Spinner } from "@packages/ui/components/spinner"
 import { toastManager } from "@packages/ui/components/toast"
 import { useLocale, useTranslations } from "next-intl"
-import { useState } from "react"
+import { useRef, useState } from "react"
+import { z } from "zod"
 import { studioAbsolutePath, studioSettingsPath } from "./studio-org.paths"
 import {
   listStudioManagementMembers,
@@ -34,12 +37,13 @@ export function StudioOwnershipTransfer({
 }) {
   const t = useTranslations("ui")
   const locale = useLocale()
-  const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
   const [page, setPage] = useState(1)
-  const [selectedId, setSelectedId] = useState("")
+  const [selectionRevision, setSelectionRevision] = useState(0)
+  const [confirmedId, setConfirmedId] = useState("")
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
+  const transferInFlight = useRef(false)
   const members = useQuery({
     queryKey: ["org", "ownership-candidates", organizationId, search, page],
     enabled: isOwner,
@@ -64,14 +68,22 @@ export function StudioOwnershipTransfer({
   const candidates = (members.data?.members ?? []).filter(
     (row) => !isOrganizationOwnerRole(row.role)
   )
-  const selected = candidates.find((row) => row.id === selectedId)
+  const selected = candidates.find((row) => row.id === confirmedId)
   const totalPages = Math.max(
     1,
     Math.ceil((members.data?.total ?? 0) / (members.data?.pageSize ?? 25))
   )
 
   async function transfer() {
-    if (!selected || busy) return
+    if (
+      !isOwner ||
+      !selected ||
+      !confirming ||
+      busy ||
+      transferInFlight.current
+    )
+      return
+    transferInFlight.current = true
     setBusy(true)
     try {
       await toastManager.promise(
@@ -91,7 +103,8 @@ export function StudioOwnershipTransfer({
         }
       )
       setConfirming(false)
-      setSelectedId("")
+      setConfirmedId("")
+      setSelectionRevision((value) => value + 1)
       window.location.assign(
         studioAbsolutePath(
           locale,
@@ -101,34 +114,46 @@ export function StudioOwnershipTransfer({
     } catch {
       // Toast reports the failure; no partial role changes are committed.
     } finally {
+      transferInFlight.current = false
       setBusy(false)
     }
   }
 
   return (
     <div className="flex max-w-lg flex-col gap-4">
-      <form
+      <FormKit
         className="flex flex-wrap gap-2"
-        onSubmit={(event) => {
-          event.preventDefault()
-          setSearch(searchInput.trim())
+        lang={locale}
+        schema={z.object({ search: z.string().max(200) })}
+        defaultValues={{ search: "" }}
+        fallbackError={t("operationFailed")}
+        onSubmit={({ search: value }) => {
+          setSearch(value.trim())
           setPage(1)
-          setSelectedId("")
+          setConfirming(false)
+          setConfirmedId("")
+          setSelectionRevision((revision) => revision + 1)
         }}
       >
-        <Input
-          className="min-w-0 flex-1"
-          aria-label={t("organizationMembersSearch")}
-          placeholder={t("organizationMembersSearch")}
-          type="search"
-          value={searchInput}
-          maxLength={200}
-          onChange={(event) => setSearchInput(event.target.value)}
-        />
-        <Button variant="outline" type="submit">
-          {t("organizationMembersSearch")}
-        </Button>
-      </form>
+        {({ register }) => (
+          <>
+            <Input
+              {...register("search")}
+              className="min-w-0 flex-1"
+              aria-label={t("organizationMembersSearch")}
+              placeholder={t("organizationMembersSearch")}
+              type="search"
+              maxLength={200}
+            />
+            <FormKit.Submit
+              variant="outline"
+              pendingChildren={t("organizationMembersSearch")}
+            >
+              {t("organizationMembersSearch")}
+            </FormKit.Submit>
+          </>
+        )}
+      </FormKit>
       {members.isPending ? <Spinner className="size-5" /> : null}
       {members.isError ? (
         <div className="space-y-2">
@@ -149,73 +174,132 @@ export function StudioOwnershipTransfer({
           )}
         </p>
       ) : null}
-      <label className="flex flex-col gap-2 text-sm">
-        <span>{t("selectNewOwner")}</span>
-        <select
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-          disabled={
-            members.isPending ||
-            members.isError ||
+      <FormKit
+        key={selectionRevision}
+        className="flex flex-col gap-4"
+        lang={locale}
+        schema={z.object({
+          memberId: z
+            .string()
+            .refine(
+              (id) => candidates.some((row) => row.id === id),
+              t("selectNewOwner")
+            ),
+        })}
+        defaultValues={{ memberId: "" }}
+        isPending={busy}
+        fallbackError={t("couldNotTransferOwnership")}
+        onSubmit={({ memberId }) => {
+          if (
+            !isOwner ||
             busy ||
-            candidates.length === 0
-          }
-          value={selectedId}
-          onChange={(event) => setSelectedId(event.target.value)}
-        >
-          <option value="">{t("select")}</option>
-          {candidates.map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.name || member.email}
-            </option>
-          ))}
-        </select>
-      </label>
-      {totalPages > 1 && members.data ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm text-muted-foreground">
-            {t("organizationMemberPage", {
-              page: members.data.page,
-              total: totalPages,
-            })}
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={members.data.page <= 1 || members.isFetching || busy}
-              onClick={() => {
-                setSelectedId("")
-                setPage((value) => value - 1)
-              }}
-            >
-              {t("previous")}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={
-                members.data.page >= totalPages || members.isFetching || busy
-              }
-              onClick={() => {
-                setSelectedId("")
-                setPage((value) => value + 1)
-              }}
-            >
-              {t("next")}
-            </Button>
-          </div>
-        </div>
-      ) : null}
-      <div>
-        <Button
-          type="button"
-          disabled={!selected || busy}
-          onClick={() => setConfirming(true)}
-        >
-          {t("transferOwnership")}
-        </Button>
-      </div>
-      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+            !candidates.some((row) => row.id === memberId)
+          )
+            return
+          setConfirmedId(memberId)
+          setConfirming(true)
+        }}
+      >
+        {({ register, watch, resetField, formState }) => {
+          const picked = candidates.find((row) => row.id === watch("memberId"))
+          return (
+            <>
+              <label className="flex flex-col gap-2 text-sm">
+                <span>{t("selectNewOwner")}</span>
+                <select
+                  {...register("memberId")}
+                  className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                  disabled={
+                    members.isPending ||
+                    members.isError ||
+                    busy ||
+                    candidates.length === 0
+                  }
+                  aria-invalid={Boolean(formState.errors.memberId) || undefined}
+                  aria-describedby={
+                    formState.errors.memberId
+                      ? "ownership-candidate-error"
+                      : undefined
+                  }
+                >
+                  <option value="">{t("select")}</option>
+                  {candidates.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.name || member.email}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {formState.errors.memberId?.message ? (
+                <p
+                  id="ownership-candidate-error"
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
+                  {formState.errors.memberId.message}
+                </p>
+              ) : null}
+              {totalPages > 1 && members.data ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm text-muted-foreground">
+                    {t("organizationMemberPage", {
+                      page: members.data.page,
+                      total: totalPages,
+                    })}
+                  </span>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={
+                        members.data.page <= 1 || members.isFetching || busy
+                      }
+                      onClick={() => {
+                        resetField("memberId")
+                        setPage((value) => value - 1)
+                      }}
+                    >
+                      {t("previous")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={
+                        members.data.page >= totalPages ||
+                        members.isFetching ||
+                        busy
+                      }
+                      onClick={() => {
+                        resetField("memberId")
+                        setPage((value) => value + 1)
+                      }}
+                    >
+                      {t("next")}
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+              <div>
+                <FormKit.Submit
+                  disabled={!picked || busy}
+                  pendingChildren={t("transferOwnership")}
+                >
+                  {t("transferOwnership")}
+                </FormKit.Submit>
+              </div>
+            </>
+          )
+        }}
+      </FormKit>
+      <AlertDialog
+        open={confirming}
+        onOpenChange={(open) => {
+          setConfirming(open)
+          if (!open) setConfirmedId("")
+        }}
+      >
         <AlertDialogPopup>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("transferOwnership")}</AlertDialogTitle>
@@ -229,7 +313,7 @@ export function StudioOwnershipTransfer({
             <AlertDialogClose disabled={busy}>{t("cancel")}</AlertDialogClose>
             <Button
               type="button"
-              disabled={busy}
+              disabled={busy || !selected}
               onClick={() => void transfer()}
             >
               {busy ? t("transferringOwnership") : t("transferOwnership")}

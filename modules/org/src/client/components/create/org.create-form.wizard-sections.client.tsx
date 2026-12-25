@@ -1,7 +1,7 @@
 "use client"
 
 import type { ComboboxOption } from "@features/form"
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { clientEnv } from "@packages/t3-env/client"
 import {
   Alert,

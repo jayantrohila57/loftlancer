@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./migration-controls": "./src/migration-controls.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./layout": "./src/form-layout.tsx",
+    "./legacy": "./src/legacy.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -16,7 +18,9 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "7.91.0",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@features/form": "workspace:*",
+    "next-intl": "^4.14.9"
   },
   "devDependencies": {
     "@packages/typescript-config": "workspace:*",
