@@ -97,16 +97,16 @@ The organization integration harness explicitly starts an isolated embedded Post
 
 A fresh disposable archive of migration commit `a047cd77` installed the frozen lockfile offline. All 30 migrations replayed into embedded PostgreSQL/PGlite. Actual Next.js Auth and Studio routes used generated test secrets, synthetic users and organization, a localhost-only mail mock, and blocked outbound networking. No production credentials were read or used.
 
-| Scenario | Result |
-| --- | --- |
-| Actual Auth sign-in UI, magic-link issuance and verification, optional location declined | Passed |
-| Genuine Better Auth session persisted and recovered after page reload | Passed |
-| Profile blank and overlength values rejected with no database mutation | Passed |
-| Actual profile save trimmed the name, stored the exact value, and preserved email; cancel restored it | Passed |
-| Studio owner invalid organization slug rejected; valid trimmed name stored through the actual organization API | Passed |
-| Logged-out Studio settings redirected to Auth | Passed |
+| Scenario                                                                                                               | Result |
+| ---------------------------------------------------------------------------------------------------------------------- | ------ |
+| Actual Auth sign-in UI, magic-link issuance and verification, optional location declined                               | Passed |
+| Genuine Better Auth session persisted and recovered after page reload                                                  | Passed |
+| Profile blank and overlength values rejected with no database mutation                                                 | Passed |
+| Actual profile save trimmed the name, stored the exact value, and preserved email; cancel restored it                  | Passed |
+| Studio owner invalid organization slug rejected; valid trimmed name stored through the actual organization API         | Passed |
+| Logged-out Studio settings redirected to Auth                                                                          | Passed |
 | Real synthetic member magic-link session; organization-update API rejected unauthorized write (HTTP 403), DB unchanged | Passed |
-| Actual authenticated member settings page denied editing with no enabled submit | Passed |
+| Actual authenticated member settings page denied editing with no enabled submit                                        | Passed |
 
 The owner and member scenarios verified actual local application, API, and database behavior rather than mocks of form state. Onboarding-complete state was seeded only for synthetic fixture accounts to target the settings route. Mock mail and network restrictions prevented external side effects. The member run had zero browser runtime exceptions; blocked external Node attempts were package-registry update metadata. Remaining Web and Console live-provider flows were not exercised, and no real user accounts were modified.
 
