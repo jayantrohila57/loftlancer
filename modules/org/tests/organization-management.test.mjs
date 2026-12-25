@@ -331,3 +331,38 @@ test("organization creator still completes plan onboarding, and joined owner ret
     { finished: false, joinPending: false, slug: null }
   )
 })
+
+test("create wizard slug constraints match server validation", async () => {
+  const { createOrganizationFormSchema } = await import(
+    "../src/client/components/create/org.create-form.schema.client.ts"
+  )
+  const slugSchema = createOrganizationFormSchema((key) => key).shape.slug
+  for (const slug of [
+    ...ORG_RESERVED_SLUGS,
+    "a".repeat(49),
+    "bad--slug",
+    "valid-org",
+  ]) {
+    assert.equal(
+      slugSchema.safeParse(slug).success,
+      isValidOrganizationSlug(slug),
+      slug
+    )
+  }
+})
+
+test("timezone options contain UTC and the Indian regional default", async () => {
+  const { getTimezoneOptions } = await import(
+    "../../../features/form/src/utils/form.timezones.ts"
+  )
+  const options = getTimezoneOptions(new Date("2026-12-25T00:00:00Z"))
+  assert.equal(
+    options.find((option) => option.value === "Asia/Kolkata")?.minutes,
+    330
+  )
+  assert.equal(options.find((option) => option.value === "UTC")?.minutes, 0)
+  assert.equal(
+    new Set(options.map((option) => option.value)).size,
+    options.length
+  )
+})

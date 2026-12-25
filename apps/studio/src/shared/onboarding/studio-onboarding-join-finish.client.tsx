@@ -2,8 +2,10 @@
 import { toastManager } from "@packages/ui/components/toast"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
-import { useRouter } from "@/shared/i18n/studio.i18n"
-import { studioOrgPath } from "@/shared/org/studio-org.paths"
+import {
+  studioAbsolutePath,
+  studioOrgPath,
+} from "@/shared/org/studio-org.paths"
 import { completeJoinOnboarding } from "./studio-onboarding.actions.server"
 
 export function StudioOnboardingJoinFinish({
@@ -13,14 +15,15 @@ export function StudioOnboardingJoinFinish({
 }) {
   const t = useTranslations("ui")
   const locale = useLocale()
-  const router = useRouter()
   const [selected, setSelected] = useState(organizations[0]?.id ?? "")
   const [busy, setBusy] = useState(false)
   async function finish() {
     setBusy(true)
     try {
       const result = await completeJoinOnboarding(locale, selected)
-      router.replace(studioOrgPath(result.slug))
+      window.location.replace(
+        studioAbsolutePath(locale, studioOrgPath(result.slug))
+      )
     } catch {
       toastManager.add({ title: t("operationFailed"), type: "error" })
     } finally {

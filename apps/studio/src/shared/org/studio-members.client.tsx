@@ -186,6 +186,7 @@ export function StudioMembers({
           ) : null}
           <ul className="divide-y divide-border">
             {result.members.map((row) => {
+              const displayName = row.name.trim() || row.email
               const memberRole = resolveOrgProductRole(row.role)
               const isSelf = row.userId === actorUserId
               const mayEdit =
@@ -203,21 +204,23 @@ export function StudioMembers({
                   <Avatar className="size-9">
                     <AvatarImage alt="" src={row.image ?? undefined} />
                     <AvatarFallback>
-                      {row.name.slice(0, 1).toUpperCase()}
+                      {displayName.slice(0, 1).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-32 flex-1">
                     <p className="font-medium break-words">
-                      {row.name}
+                      {displayName}
                       {isSelf ? (
                         <span className="text-muted-foreground">
                           {` (${t("organizationMembersYou")})`}
                         </span>
                       ) : null}
                     </p>
-                    <p className="text-sm break-all text-muted-foreground">
-                      {row.email}
-                    </p>
+                    {displayName !== row.email ? (
+                      <p className="text-sm break-all text-muted-foreground">
+                        {row.email}
+                      </p>
+                    ) : null}
                   </div>
                   {mayEdit ? (
                     <div className="flex max-w-full flex-wrap items-center gap-2">
@@ -231,7 +234,7 @@ export function StudioMembers({
                       >
                         <SelectTrigger
                           size="sm"
-                          aria-label={`${t("organizationMembersRoleColumn")}: ${row.name}`}
+                          aria-label={`${t("organizationMembersRoleColumn")}: ${displayName}`}
                         >
                           <SelectValue>{label(memberRole)}</SelectValue>
                         </SelectTrigger>
@@ -247,7 +250,7 @@ export function StudioMembers({
                         variant="outline"
                         size="sm"
                         disabled={busy}
-                        aria-label={`${t("organizationMembersRemove")}: ${row.name}`}
+                        aria-label={`${t("organizationMembersRemove")}: ${displayName}`}
                         onClick={() => setChange({ member: row, role: null })}
                       >
                         {t("organizationMembersRemove")}
@@ -307,11 +310,11 @@ export function StudioMembers({
               {change
                 ? change.role
                   ? t("organizationMemberRoleConfirm", {
-                      name: change.member.name,
+                      name: change.member.name.trim() || change.member.email,
                       role: label(change.role),
                     })
                   : t("organizationMemberRemovalConfirm", {
-                      name: change.member.name,
+                      name: change.member.name.trim() || change.member.email,
                     })
                 : null}
             </AlertDialogDescription>
