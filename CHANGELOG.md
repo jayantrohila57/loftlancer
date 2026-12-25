@@ -87,6 +87,7 @@ to write entries.
 - Studio is split into three areas with their own sidebars: Organizations (`/organizations`), the org workspace (`/{org}` for home, usage, and activity), and Settings (`/settings/{org}` for general, members, invitations, roles, billing, ownership, and danger). Old `/{org}/settings` and `/{org}/billing` addresses redirect to the new settings paths.
 
 - Start Pro trial on the pricing page no longer loops between sign-in and the pricing page. Signed-in users go to checkout; signed-out users are sent to sign-in once.
+- Contact messages can now be submitted successfully; if delivery fails, entered details are retained and the form can be retried without duplicate submissions.
 
 ## [0.0.1] - 2026-11-15
 

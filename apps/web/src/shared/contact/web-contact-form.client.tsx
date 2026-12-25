@@ -5,10 +5,7 @@ import { Button } from "@packages/ui/components/button"
 import { useState } from "react"
 import { useFormContext } from "react-hook-form"
 import type { WebContactActionState } from "@/shared/contact/web-contact.action"
-import {
-  submitWebContactForm,
-  webContactActionInitialState,
-} from "@/shared/contact/web-contact.action"
+import { submitWebContactForm } from "@/shared/contact/web-contact.action"
 import type { WebContactFormValues } from "@/shared/contact/web-contact.schema"
 import {
   webContactFormSchema,
@@ -35,6 +32,8 @@ function errorMessage(
   }
   return labels.error.sendFailed
 }
+
+const webContactActionInitialState: WebContactActionState = { status: "idle" }
 
 class ContactSubmissionError extends Error {}
 
