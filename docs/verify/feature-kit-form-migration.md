@@ -93,10 +93,27 @@ pnpm --filter @packages/blob test
 
 The organization integration harness explicitly starts an isolated embedded PostgreSQL database and purges inherited provider credentials; the blob tests intercept the SDK transport. No live destructive/account/billing operations are part of these checks.
 
+## Representative actual authenticated QA (2026-12-26 IST)
+
+A fresh disposable archive of migration commit `a047cd77` installed the frozen lockfile offline. All 30 migrations replayed into embedded PostgreSQL/PGlite. Actual Next.js Auth and Studio routes used generated test secrets, synthetic users and organization, a localhost-only mail mock, and blocked outbound networking. No production credentials were read or used.
+
+| Scenario | Result |
+| --- | --- |
+| Actual Auth sign-in UI, magic-link issuance and verification, optional location declined | Passed |
+| Genuine Better Auth session persisted and recovered after page reload | Passed |
+| Profile blank and overlength values rejected with no database mutation | Passed |
+| Actual profile save trimmed the name, stored the exact value, and preserved email; cancel restored it | Passed |
+| Studio owner invalid organization slug rejected; valid trimmed name stored through the actual organization API | Passed |
+| Logged-out Studio settings redirected to Auth | Passed |
+| Real synthetic member magic-link session; organization-update API rejected unauthorized write (HTTP 403), DB unchanged | Passed |
+| Actual authenticated member settings page denied editing with no enabled submit | Passed |
+
+The owner and member scenarios verified actual local application, API, and database behavior rather than mocks of form state. Onboarding-complete state was seeded only for synthetic fixture accounts to target the settings route. Mock mail and network restrictions prevented external side effects. The member run had zero browser runtime exceptions; blocked external Node attempts were package-registry update metadata. Remaining Web and Console live-provider flows were not exercised, and no real user accounts were modified.
+
 ## Remaining gates
 
-- Dedicated isolated Auth/Studio/Console/Web QA environment for actual authenticated routing, complete rendered screens, server mutations/round trips, session synchronization, localization and detailed responsive/accessibility checks of every workflow. No production account or database writes were used during phase one. Production Next.js builds or deploys involving live environment configuration were not performed.
+- Full authenticated walkthrough of every workflow across Auth, Studio, Console and Web remains outstanding. Representative actual Auth and Studio workflows passed the isolated checks below; Web contact, explicit-submit guards and remaining forms have synthetic regression coverage. No production account or database writes were used during testing. Local optimized Next.js builds were deferred due disk capacity; release CI and hosted deployment checks are separate gates.
 - Phase two: replace standard retained field controls and standalone Field Kit groups with compatible published Field Kit plugins; keep advanced/specialized app-owned field adapters independently configurable. No claim of full field migration yet.
-- Review, run the full controlled QA gate, then obtain explicit release direction before merging or deploying Loftlancer. This is a local branch migration; production remains unchanged.
+- Review and require passing release CI and deployment readiness before promoting the migrated forms. The representative actual-auth QA is not a claim that every production workflow was exercised.
 
 See [form and field policy](../features/form.md) and [consumer kit README](../../features/form-kit/README.md).
