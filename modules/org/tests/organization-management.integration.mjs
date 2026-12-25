@@ -206,6 +206,94 @@ try {
   console.log(
     "PASS: actual ownership transfer, management history, and tenant-isolation checks."
   )
+  const { respondToOrganizationJoinRequest, organizationJoinRequestService } =
+    await load("modules/org/src/server/services/org.service.join-requests.ts")
+  const { getDb } = await load("packages/drizzle/src/index.ts")
+  const { invitation } = await load("packages/drizzle/src/schema/index.ts")
+  await db.exec(`INSERT INTO organization_join_request(id,organization_id,user_id) VALUES
+    ('qa-request-approve','qa-org-a','qa-outsider'),
+    ('qa-request-fail','qa-org-b','qa-admin')`)
+  const review = {
+    organizationId: org,
+    reviewerId: "qa-target",
+    role: "owner",
+    requestId: "qa-request-approve",
+    decision: "approve",
+    headers: new Headers(),
+  }
+  let repeated, withdrawn, sentEmail
+  const approved = await respondToOrganizationJoinRequest(
+    review,
+    async (email) => {
+      sentEmail = email
+      withdrawn = await organizationJoinRequestService.withdraw(
+        review.requestId,
+        "qa-outsider"
+      )
+      repeated = await respondToOrganizationJoinRequest(review, async () => {
+        throw new Error("Duplicate invitation callback")
+      })
+      // Invitation creation uses the SAME one-connection pool as review.
+      await getDb()
+        .insert(invitation)
+        .values({
+          id: "qa-request-invite",
+          organizationId: org,
+          email,
+          role: "member",
+          status: "pending",
+          expiresAt: new Date(Date.now() + 3600000),
+          createdAt: new Date(),
+          inviterId: "qa-target",
+        })
+    }
+  )
+  assert.equal(sentEmail, "qa-outsider@example.test")
+  assert.equal(withdrawn.error.code, "REQUEST_NOT_PENDING")
+  assert.equal(repeated.error.code, "REQUEST_IN_PROGRESS")
+  assert.equal(approved.data?.status, "invited")
+  assert.equal(
+    (
+      await listManagementHistory({
+        organizationId: org,
+        actorUserId: "qa-target",
+        page: 1,
+      })
+    ).events.filter((e) => e.action === "organization.join_request.approved")
+      .length,
+    1
+  )
+  console.log(
+    "PASS: access approval releases the one-connection pool and prevents concurrent review or withdrawal."
+  )
+  const failedReview = {
+    ...review,
+    organizationId: "qa-org-b",
+    reviewerId: "qa-outsider",
+    requestId: "qa-request-fail",
+  }
+  const failed = await respondToOrganizationJoinRequest(
+    failedReview,
+    async () => {
+      throw new Error("Simulated provider failure")
+    }
+  )
+  assert.equal(failed.error.code, "INVITATION_SEND_FAILED")
+  const pending = await db.query(
+    "SELECT status, reviewed_at FROM organization_join_request WHERE id='qa-request-fail'"
+  )
+  assert.equal(pending.rows[0].status, "pending")
+  assert.equal(pending.rows[0].reviewed_at, null)
+  const declined = await respondToOrganizationJoinRequest(
+    { ...failedReview, decision: "decline" },
+    async () => {
+      throw new Error("Decline must not send")
+    }
+  )
+  assert.equal(declined.data?.status, "declined")
+  console.log(
+    "PASS: failed invitations release the claim and permit a later decision."
+  )
   await db.exec("DROP TABLE organization_management_event")
   await assert.rejects(() =>
     transferOrganizationOwnership({
