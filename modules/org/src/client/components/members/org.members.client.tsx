@@ -1,6 +1,7 @@
 "use client"
 
-import { FieldKit, FormKit } from "@features/form"
+import { FieldKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { useShellNavigation } from "@features/shell"
 import { authClient } from "@packages/better-auth/client"
 import { Button } from "@packages/ui/components/button"

@@ -34,7 +34,8 @@
     "@packages/sentry": "workspace:*",
     "@sentry/nextjs": "^11.8.0",
     "@packages/billing": "workspace:*",
-    "@features/navigation": "workspace:*"
+    "@features/navigation": "workspace:*",
+    "@features/form-kit": "workspace:*"
   },
   "devDependencies": {
     "@packages/typescript-config": "workspace:*",

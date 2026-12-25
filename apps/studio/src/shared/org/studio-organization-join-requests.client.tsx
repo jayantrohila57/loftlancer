@@ -1,6 +1,5 @@
 "use client"
 
-import { securityRpc } from "@modules/security/client"
 import { useQuery, useQueryClient } from "@packages/react-query"
 import {
   Avatar,
@@ -17,18 +16,33 @@ import {
   FrameTitle,
 } from "@packages/ui/components/frame"
 import { toastManager } from "@packages/ui/components/toast"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
+import {
+  listStudioJoinRequests,
+  respondStudioJoinRequest,
+} from "./studio-org-management.actions.server"
 
-export function StudioOrganizationJoinRequests() {
+export function StudioOrganizationJoinRequests({
+  organizationId,
+  organizationSlug,
+}: {
+  readonly organizationId: string
+  readonly organizationSlug: string
+}) {
+  const lang = useLocale()
   const t = useTranslations("ui")
   const format = useFormatter()
   const queryClient = useQueryClient()
   const [busyRequestId, setBusyRequestId] = useState<string | null>(null)
   const requests = useQuery({
-    queryKey: ["organization-join-requests", "inbox"],
+    queryKey: ["organization-join-requests", "inbox", organizationId],
     queryFn: async () => {
-      const response = await securityRpc.security.org.joinRequests.inbox()
+      const response = await listStudioJoinRequests({
+        lang,
+        slug: organizationSlug,
+        organizationId,
+      })
       if (response.status !== "success") throw new Error(response.message)
       return response.data.requests
     },
@@ -39,12 +53,16 @@ export function StudioOrganizationJoinRequests() {
     try {
       await toastManager.promise(
         (async () => {
-          const response = await securityRpc.security.org.joinRequests.respond({
-            payload: { requestId, decision },
+          const response = await respondStudioJoinRequest({
+            lang,
+            slug: organizationSlug,
+            organizationId,
+            requestId,
+            decision,
           })
           if (response.status !== "success") throw new Error(response.message)
           await queryClient.invalidateQueries({
-            queryKey: ["organization-join-requests", "inbox"],
+            queryKey: ["organization-join-requests", "inbox", organizationId],
           })
           return response.data.status
         })(),

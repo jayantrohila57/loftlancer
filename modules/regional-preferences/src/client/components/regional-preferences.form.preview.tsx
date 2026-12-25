@@ -1,5 +1,6 @@
 "use client"
 
+import { useFormContext, useWatch } from "@features/form-kit"
 import {
   defaultLocaleLabels,
   defaultSupportedLocales,
@@ -12,7 +13,6 @@ import {
   useTimeZone,
   useTranslations,
 } from "next-intl"
-import { useFormContext, useWatch } from "react-hook-form"
 import { useBrowserRegionalDefaults } from "../hooks/regional-preferences.browser-defaults.client"
 import {
   previewCurrencyOptions,

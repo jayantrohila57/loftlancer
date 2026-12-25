@@ -12,8 +12,6 @@ export type WebContactActionState =
   | { readonly status: "success" }
   | { readonly status: "error"; readonly code: string }
 
-const initialState: WebContactActionState = { status: "idle" }
-
 function resolveSupportInbox(): string {
   return serverEnv.SUPPORT_EMAIL ?? brandEmails.support
 }
@@ -89,5 +87,3 @@ export async function submitWebContactForm(
     return { status: "error", code: "sendFailed" }
   }
 }
-
-export { initialState as webContactActionInitialState }

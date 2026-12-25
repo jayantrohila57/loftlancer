@@ -11,6 +11,7 @@ export type StudioUserOrganization = {
   readonly id: string
   readonly name: string
   readonly slug: string
+  readonly logo: string | null
   readonly role: string
 }
 
@@ -31,6 +32,7 @@ export async function listStudioUserOrganizations(
       id: organization.id,
       name: organization.name,
       slug: organization.slug,
+      logo: organization.logo,
       role: member.role,
     })
     .from(member)
@@ -48,6 +50,7 @@ export async function resolveStudioOrganizationMembership(
       id: organization.id,
       name: organization.name,
       slug: organization.slug,
+      logo: organization.logo,
       role: member.role,
     })
     .from(organization)

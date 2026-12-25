@@ -1,8 +1,7 @@
 "use client"
 
+import { useWatch } from "@features/form-kit"
 import { useTranslations } from "next-intl"
-
-import { useAuthSsoSignInContext } from "./auth.sso-sign-in.context.client"
 
 function readEmailDomain(email: string): string | null {
   const at = email.indexOf("@")
@@ -16,7 +15,7 @@ function readEmailDomain(email: string): string | null {
 
 export function AuthSsoDomainHint() {
   const t = useTranslations("ui")
-  const { email } = useAuthSsoSignInContext()
+  const email = useWatch<{ email: string }, "email">({ name: "email" })
   const domain = readEmailDomain(email)
   if (!domain) return null
 

@@ -24,7 +24,14 @@ function AppearanceFormBodySkeleton({
         description={sectionDescription}
         title={sectionTitle}
       >
-        <Skeleton className={`w-full rounded-lg ${panelHeight}`} />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {Array.from({ length: 3 }, (_, index) => (
+            <Skeleton
+              key={index}
+              className={`w-full rounded-lg ${panelHeight}`}
+            />
+          ))}
+        </div>
         {section === "zoom" ? (
           <Skeleton className="mt-4 h-16 w-full rounded-lg" />
         ) : null}

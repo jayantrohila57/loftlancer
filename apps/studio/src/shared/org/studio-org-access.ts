@@ -6,7 +6,7 @@ import {
   canViewOrganizationBilling,
   orgRoleHasPermission,
   resolveOrgProductRole,
-} from "@modules/org"
+} from "@modules/org/shared/org.organization-access-control"
 
 export type StudioOrgAccess = {
   readonly productRole: ReturnType<typeof resolveOrgProductRole>
@@ -49,6 +49,6 @@ export function studioOrgRoleAccess(
     canViewUsage: orgRoleHasPermission(role, "usageActivity"),
     canViewActivity: orgRoleHasPermission(role, "usageActivity"),
     canTransferOwnership: orgRoleHasPermission(role, "ownershipTransfer"),
-    canAccessDanger: orgRoleHasPermission(role, "orgDelete"),
+    canAccessDanger: orgRoleHasPermission(role, "orgHome"),
   }
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import type { FieldOption } from "@features/form"
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import type { ReactNode } from "react"
 
 export function RegionalMeasurementField({

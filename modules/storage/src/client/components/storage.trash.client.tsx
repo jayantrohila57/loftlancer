@@ -105,15 +105,10 @@ export function StorageTrashScreen() {
     if (!purgeTarget) return
     setPurgePending(true)
     try {
-      await toastManager.promise(purgeItem(purgeTarget.id), {
-        loading: t("storagePurgeInProgress"),
-        success: t("storagePurgeSuccess"),
-        error: t("storagePurgeError"),
-      })
+      await purgeItem(purgeTarget.id)
+      toastManager.add({ title: t("storagePurgeSuccess"), type: "success" })
       setPurgeOpen(false)
       setPurgeTarget(null)
-    } catch {
-      /* toast reports failure */
     } finally {
       setPurgePending(false)
     }
@@ -195,6 +190,7 @@ export function StorageTrashScreen() {
         description={t("storagePurgeConfirmDescription")}
         expectedName={purgeTarget?.displayName ?? ""}
         confirmLabel={t("storagePurgeForever")}
+        errorLabel={t("storagePurgeError")}
         pending={purgePending}
         onOpenChange={setPurgeOpen}
         onConfirm={confirmPurge}

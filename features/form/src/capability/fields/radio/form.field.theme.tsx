@@ -116,6 +116,7 @@ export function FieldTheme<
                       )}
                     >
                       <span
+                        aria-hidden="true"
                         className={cn(
                           appearancePreviewSelectableFrameClass(),
                           "block w-full min-w-0"
@@ -153,7 +154,7 @@ export function FieldTheme<
               })}
             </RadioGroup>
           )}
-          {description && !panel ? (
+          {description ? (
             <FieldDescription id={`${id}-description`}>
               {description}
             </FieldDescription>

@@ -4,10 +4,18 @@ export {
 } from "./client/components/shell.account-accordion"
 export { ShellAccountBlockedEmpty } from "./client/components/shell.account-blocked-empty"
 export {
+  type ShellAccountDestination,
+  ShellAccountDestinationList,
+} from "./client/components/shell.account-destination-list"
+export {
   ShellAccountFrame,
   ShellAccountFrameSection,
 } from "./client/components/shell.account-frame"
 export { ShellAccountLoading } from "./client/components/shell.account-loading"
+export {
+  ShellAccountPageIdentityProvider,
+  useShellAccountPageIdentity,
+} from "./client/components/shell.account-page-identity.client"
 export { ShellAccountRouteBoundaryPanel } from "./client/components/shell.account-route-boundary-panel.client"
 export { AccountSectionSubnav } from "./client/components/shell.account-section-subnav"
 export { AccountSidebarNav } from "./client/components/shell.account-sidebar-nav"
@@ -39,6 +47,7 @@ export {
 export {
   type AccountSidebarNavGroup,
   type AccountSidebarNavItem,
+  accountBreadcrumbItems,
   accountSidebarNavGroups,
 } from "./utils/config/shell.account-nav.config"
 export { accountSectionTabs } from "./utils/config/shell.account-section-tabs.client"

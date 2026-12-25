@@ -1,7 +1,4 @@
 import { readActiveOrganizationId } from "@modules/org"
-import { getDb } from "@packages/drizzle"
-import { studioJoinOnboarding } from "@packages/drizzle/schema"
-import { eq } from "drizzle-orm"
 import { listStudioOrganizationsForSession } from "@/shared/auth/studio.session"
 import {
   loadStudioOnboardingView,
@@ -26,14 +23,6 @@ export default async function StudioHomePage({ params }: LangPageProps) {
   if (!slug) {
     redirectStudio(lang, "/onboarding")
   }
-  const db = getDb()
-  if (!db) throw new Error("Database unavailable")
-  const [join] = await db
-    .select({ finishedAt: studioJoinOnboarding.finishedAt })
-    .from(studioJoinOnboarding)
-    .where(eq(studioJoinOnboarding.userId, session.user.id))
-    .limit(1)
-  if (join?.finishedAt) redirectStudio(lang, `/${slug}`)
   const view = await loadStudioOnboardingView(session.user.id, organizations)
   if (!view.finished) {
     redirectStudio(lang, studioOnboardingResumePath(view))

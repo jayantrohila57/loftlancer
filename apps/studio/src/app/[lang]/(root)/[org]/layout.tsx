@@ -16,9 +16,12 @@ export default async function StudioOrgLayout({
   readonly params: OrgLayoutProps["params"]
 }) {
   const { lang, org } = await params
-  await requireStudioOrganization(lang, org)
+  const { organization } = await requireStudioOrganization(lang, org)
   return (
-    <StudioWorkspaceShell params={params}>
+    <StudioWorkspaceShell
+      params={params}
+      organization={{ slug: organization.slug, role: organization.role }}
+    >
       <StudioRememberOrgCookie slug={org} />
       <Suspense fallback={<ShellAccountLoading />}>{children}</Suspense>
     </StudioWorkspaceShell>

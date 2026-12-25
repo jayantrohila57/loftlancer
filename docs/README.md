@@ -2,14 +2,14 @@
 
 **Agents:** start here — not scattered `{layer}/docs/` folders.
 
-| Step           | Doc                                                                           |
-| -------------- | ----------------------------------------------------------------------------- |
-| Layer roles    | [layers.md](./layers.md)                                                      |
-| Classify work  | [workflow/01-classify.md](./workflow/01-classify.md)                          |
-| Setup order    | [workflow/02-setup-order.md](./workflow/02-setup-order.md)                    |
-| Rename / split | [workflow/03-split.md](./workflow/03-split.md)                                |
-| Verify         | [verify/commands.md](./verify/commands.md) · [i18n results](./verify/i18n.md) |
-| Release        | [releasing.md](./releasing.md) · [../CHANGELOG.md](../CHANGELOG.md)           |
+| Step           | Doc                                                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layer roles    | [layers.md](./layers.md)                                                                                                                     |
+| Classify work  | [workflow/01-classify.md](./workflow/01-classify.md)                                                                                         |
+| Setup order    | [workflow/02-setup-order.md](./workflow/02-setup-order.md)                                                                                   |
+| Rename / split | [workflow/03-split.md](./workflow/03-split.md)                                                                                               |
+| Verify         | [verify/commands.md](./verify/commands.md) · [i18n results](./verify/i18n.md) · [Form Kit migration](./verify/feature-kit-form-migration.md) |
+| Release        | [releasing.md](./releasing.md) · [../CHANGELOG.md](../CHANGELOG.md)                                                                          |
 
 Current Auth and Account progress: [Auth and Account roadmap](./work/auth-account-roadmap.md).
 

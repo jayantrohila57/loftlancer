@@ -1,7 +1,8 @@
 "use client"
 
 import type { ComboboxOption } from "@features/form"
-import { callingCodeForRegion, FormKit, useFormKitFormId } from "@features/form"
+import { callingCodeForRegion } from "@features/form"
+import { FormKit, useFormKitFormId } from "@features/form-kit/legacy"
 import { withClientRetry } from "@modules/auth"
 import { formatOrgClientError } from "@modules/org"
 import { securityRpc } from "@modules/security/client"

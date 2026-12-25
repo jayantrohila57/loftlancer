@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import type { AppearancePreferences } from "@modules/appearance-preferences/utils"
 import { AuthSessionEndedNotice } from "@modules/auth"
 import { RegionalLoadError } from "@modules/regional-preferences/client"

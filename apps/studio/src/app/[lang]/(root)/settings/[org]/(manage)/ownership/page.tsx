@@ -24,6 +24,8 @@ export default async function StudioOrgOwnershipPage({ params }: OrgPageProps) {
         >
           <StudioOwnershipTransfer
             isOwner={isOrganizationOwnerRole(organization.role)}
+            organizationId={organization.id}
+            organizationSlug={organization.slug}
           />
         </ShellAccountFrameSection>
       </ShellAccountFrame>

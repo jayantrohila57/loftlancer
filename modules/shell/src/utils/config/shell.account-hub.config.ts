@@ -7,6 +7,11 @@ import type { ShellTranslate } from "./shell.messages"
 export function sectionKeyForAccountNavHref(href: string): AccountSectionKey {
   if (href === "/account") return "overview"
   if (href === "/account/profile") return "profile"
+  if (
+    href === "/account/security/activity" ||
+    href.startsWith("/account/security/user-activity")
+  )
+    return "activity"
   if (href.startsWith("/account/security")) return "security"
   if (href.startsWith("/account/organization")) return "organization"
   if (href === "/account/notifications") return "notifications"
@@ -46,10 +51,11 @@ function accountHubDestinationDescriptions(
       overview: translate("billingOverviewDescription"),
     },
     privacyData: {
+      overview: translate("managePrivacyConsentsExportAndAccountDeletion"),
       consents: translate("managePrivacyConsentsDescription"),
       "legal-acceptance": translate("legalAcceptanceHistoryDescription"),
       "data-export": translate("dataExportDescription"),
-      "account-deletion": translate("accountDeletion"),
+      "account-deletion": translate("deleteAccountPageDescription"),
     },
     helpSupport: {
       overview: translate("helpSupportOverviewDescription"),
@@ -64,7 +70,13 @@ function accountHubDestinationDescriptions(
     profile: {
       general: translate("profileSummary"),
     },
-    activity: {},
+    activity: {
+      "user-activity": translate(
+        "reviewSupportedAccountChangesRecordedOnTheServer"
+      ),
+      activity: translate("loginActivitySummary"),
+      "data-management": translate("activityManagementSummary"),
+    },
     permissions: {},
     organization: {
       overview: translate("organizationSummary"),
@@ -74,12 +86,8 @@ function accountHubDestinationDescriptions(
     security: {
       overview: translate("securitySummary"),
       sessions: translate("sessionSummary"),
-      activity: translate("loginActivitySummary"),
-      "connected-accounts": translate("signInMethods"),
+      "connected-accounts": translate("providersSummary"),
       "device-authorization": translate("deviceAuthorizationPageDescription"),
-      "user-activity": translate(
-        "reviewSupportedAccountChangesRecordedOnTheServer"
-      ),
       permissions: translate("permissionSummary"),
     },
     languageRegion: {

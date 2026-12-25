@@ -1,6 +1,11 @@
 "use client"
 
-import { useShellNavigation } from "@features/shell"
+import {
+  accountHubDestinationDescription,
+  accountHubSectionDescription,
+  accountSidebarNavGroups,
+  ShellAccountDestinationList,
+} from "@modules/shell"
 import { authClient } from "@packages/better-auth/client"
 import { Skeleton } from "@packages/ui/components/skeleton"
 import { useTranslations } from "next-intl"
@@ -43,15 +48,30 @@ export function AuthAccountOverviewSummary() {
 export function AuthAccountOverviewManage() {
   const t = useTranslations("ui")
 
-  const { Link } = useShellNavigation()
+  const groups = accountSidebarNavGroups(t)
   return (
-    <div className="flex gap-4">
-      <Link href="/account/profile" className="underline">
-        {t("profile")}
-      </Link>
-      <Link href="/account/security" className="underline">
-        {t("security")}
-      </Link>
+    <div className="divide-y">
+      {groups.map((group) => (
+        <section
+          key={group.label}
+          aria-label={group.label}
+          className="py-3 first:pt-0 last:pb-0"
+        >
+          <h3 className="mb-2 text-xs font-semibold text-muted-foreground">
+            {group.label}
+          </h3>
+          <ShellAccountDestinationList
+            items={group.items
+              .filter((item) => item.href !== "/account")
+              .map((item) => ({
+                ...item,
+                description: item.subItems?.length
+                  ? accountHubSectionDescription(t, item.href)
+                  : accountHubDestinationDescription(t, item.href),
+              }))}
+          />
+        </section>
+      ))}
     </div>
   )
 }

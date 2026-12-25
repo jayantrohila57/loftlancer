@@ -1,3 +1,4 @@
+export { alias } from "drizzle-orm/pg-core"
 export {
   getDb,
   type InitDbOptions,

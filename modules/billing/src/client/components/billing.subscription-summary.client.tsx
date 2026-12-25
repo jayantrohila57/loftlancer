@@ -1,7 +1,11 @@
 "use client"
 
 import { useShellNavigation } from "@features/shell"
-import { useOrgSessionActiveId } from "@modules/org"
+import {
+  canManageOrganizationBilling,
+  useOrgActiveMemberRole,
+  useOrgSessionActiveId,
+} from "@modules/org"
 import { formatStorageBytes } from "@modules/storage/utils/storage.format-bytes"
 import { Button } from "@packages/ui/components/button"
 import { Skeleton } from "@packages/ui/components/skeleton"
@@ -27,13 +31,15 @@ export function BillingSubscriptionSummaryScreen() {
   const { Link } = useShellNavigation()
   const organizationId = useOrgSessionActiveId()
   const overview = useBillingApi.useOverview(organizationId)
+  const { role, isPending: rolePending } = useOrgActiveMemberRole()
+  const canManage = !rolePending && canManageOrganizationBilling(role)
   const [actionPending, setActionPending] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
   return (
     <BillingAccessGate>
       {overview.isPending ? <SummarySkeleton /> : null}
-      {overview.isError || !overview.data ? (
+      {!overview.isPending && (overview.isError || !overview.data) ? (
         <p className="text-sm text-muted-foreground" role="status">
           {t("billingOverviewLoadError")}
         </p>
@@ -86,7 +92,9 @@ export function BillingSubscriptionSummaryScreen() {
             >
               {t("usageAndEntitlements")}
             </Button>
-            {overview.data.autumnBound && overview.data.autumnConfigured ? (
+            {canManage &&
+            overview.data.autumnBound &&
+            overview.data.autumnConfigured ? (
               <Button
                 disabled={actionPending}
                 variant="outline"

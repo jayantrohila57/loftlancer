@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import {
   AlertDialog,
   AlertDialogClose,
@@ -22,6 +22,7 @@ type StorageConfirmNameDialogProps = {
   description: string
   expectedName: string
   confirmLabel: string
+  errorLabel: string
   pending?: boolean
   onOpenChange: (open: boolean) => void
   onConfirm: () => void | Promise<void>
@@ -57,6 +58,7 @@ export function StorageConfirmNameDialog({
   description,
   expectedName,
   confirmLabel,
+  errorLabel,
   pending = false,
   onOpenChange,
   onConfirm,
@@ -92,6 +94,9 @@ export function StorageConfirmNameDialog({
           variant="embedded"
           schema={schema}
           defaultValues={{ confirmName: "" }}
+          fallbackError={errorLabel}
+          mapServerError={() => ({ form: errorLabel })}
+          isPending={pending}
           onSubmit={async () => {
             await onConfirm()
           }}

@@ -27,12 +27,18 @@ export function defineAuthAccountNavigationItems(
       if (hasSubItems) {
         items.push({
           description: accountHubSectionDescription(translate, navItem.href),
-          groupId: group.label,
+          groupId: group.id,
           groupLabel: group.label,
           href: navItem.href,
           icon: navItem.icon,
           id: parentId,
-          keywords: [navItem.label, group.label],
+          keywords: [
+            navItem.label,
+            group.label,
+            ...(navItem.subItems ?? [])
+              .filter((item) => item.href === navItem.href)
+              .map((item) => item.label),
+          ],
           label: navItem.label,
           order,
           placements: ["command"],
@@ -55,7 +61,7 @@ export function defineAuthAccountNavigationItems(
               translate,
               destination.href
             ),
-            groupId: group.label,
+            groupId: group.id,
             groupLabel: group.label,
             href: destination.href,
             icon,
@@ -73,8 +79,8 @@ export function defineAuthAccountNavigationItems(
       }
 
       items.push({
-        description: accountHubSectionDescription(translate, navItem.href),
-        groupId: group.label,
+        description: accountHubDestinationDescription(translate, navItem.href),
+        groupId: group.id,
         groupLabel: group.label,
         href: navItem.href,
         icon: navItem.icon,

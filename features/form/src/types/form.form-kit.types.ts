@@ -22,7 +22,7 @@ export type FormKitActionsProps = {
 }
 
 export type FormKitSectionProps = {
-  title: ReactNode
+  title?: ReactNode
   description?: ReactNode
   children: ReactNode
 }

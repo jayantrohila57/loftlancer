@@ -13,6 +13,7 @@ export function AuthAccountSidebarNavContent() {
   return (
     <ShellSidebarNav
       leading={<AuthOpenStudioLink />}
+      leadingLabel={t("organization")}
       groups={accountSidebarNavGroups(translate)}
     />
   )

@@ -1,7 +1,7 @@
 "use client"
 
 import type { ComboboxOption } from "@features/form"
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { clientEnv } from "@packages/t3-env/client"
 import {
   Alert,
@@ -18,7 +18,6 @@ import {
   OrgCreateSlugAutoFill,
   OrgCreateSlugPreview,
 } from "./org.create-form.slug-fields.client"
-import { uploadOrgWizardImageStub } from "./org.create-form.upload.client"
 
 type OrganizationFormValues = z.infer<
   ReturnType<typeof createOrganizationFormSchema>
@@ -75,14 +74,6 @@ export function OrgCreateWizardStepBasics({
         label={t("organizationDescriptionOptional")}
         description={t("organizationDescriptionFieldDescription")}
         maxLength={500}
-      />
-      <FormKit.Field
-        type="avatar-upload"
-        name="basics.logoUrl"
-        layout="inline"
-        label={t("organizationLogoOptional")}
-        description={t("organizationLogoUploadBlockerNotice")}
-        upload={uploadOrgWizardImageStub}
       />
       <FormKit.Field
         type="url"
@@ -325,12 +316,10 @@ export function OrgCreateWizardStepBranding() {
         description={t("organizationOptionalWizardFieldDescription")}
       />
       <FormKit.Field
-        type="avatar-upload"
+        type="url"
         name="branding.primaryLogoUrl"
-        layout="inline"
         label={t("organizationPrimaryLogoOptional")}
-        upload={uploadOrgWizardImageStub}
-        description={t("organizationLogoUploadBlockerNotice")}
+        description={t("organizationLogoFieldDescription")}
       />
     </div>
   )
@@ -431,8 +420,6 @@ export function OrgCreateWizardSections({
     case 7:
       return <OrgCreateWizardStepWorkspace />
     case 8:
-      return <OrgCreateWizardStepTeam />
-    case 9:
       return <OrgCreateFormReview />
     default:
       return null

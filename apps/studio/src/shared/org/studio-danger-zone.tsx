@@ -1,5 +1,6 @@
 "use client"
 
+import { FormKit } from "@features/form-kit"
 import { authClient } from "@packages/better-auth/client"
 import {
   AlertDialog,
@@ -14,7 +15,8 @@ import { Button } from "@packages/ui/components/button"
 import { Input } from "@packages/ui/components/input"
 import { toastManager } from "@packages/ui/components/toast"
 import { useLocale, useTranslations } from "next-intl"
-import { useState } from "react"
+import { useRef, useState } from "react"
+import { z } from "zod"
 import { studioAbsolutePath } from "@/shared/org/studio-org.paths"
 
 export function StudioDangerZone({
@@ -30,11 +32,11 @@ export function StudioDangerZone({
   const locale = useLocale()
   const [leaveOpen, setLeaveOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const [slugConfirm, setSlugConfirm] = useState("")
+  const explicitDeleteSubmit = useRef(false)
   const [busy, setBusy] = useState(false)
 
   async function leave() {
-    if (busy) return
+    if (busy || isOwner) return
     setBusy(true)
     try {
       await toastManager.promise(
@@ -61,33 +63,26 @@ export function StudioDangerZone({
     }
   }
 
-  async function destroy() {
-    if (busy || slugConfirm !== organizationSlug) return
+  const deleteSchema = z.object({
+    slugConfirm: z.literal(organizationSlug, {
+      error: t("typeSlugToConfirm", { slug: organizationSlug }),
+    }),
+  })
+
+  async function destroy({ slugConfirm }: z.output<typeof deleteSchema>) {
+    if (!isOwner || !deleteOpen || busy || slugConfirm !== organizationSlug)
+      return
     setBusy(true)
     try {
-      await toastManager.promise(
-        (async () => {
-          const result = await authClient.organization.delete({
-            organizationId,
-          })
-          if (result.error) {
-            throw new Error(
-              result.error.message || t("couldNotDeleteOrganization")
-            )
-          }
-          window.location.assign(studioAbsolutePath(locale, "/onboarding"))
-        })(),
-        {
-          loading: t("deletingOrganization"),
-          success: t("organizationDeleted"),
-          error: (err: unknown) =>
-            err instanceof Error
-              ? err.message
-              : t("couldNotDeleteOrganization"),
-        }
-      )
-    } catch {
+      const result = await authClient.organization.delete({ organizationId })
+      if (result.error) {
+        throw new Error(result.error.message || t("couldNotDeleteOrganization"))
+      }
+      toastManager.add({ type: "success", title: t("organizationDeleted") })
+      window.location.assign(studioAbsolutePath(locale, "/organizations"))
+    } catch (error) {
       setBusy(false)
+      throw error
     }
   }
 
@@ -96,12 +91,15 @@ export function StudioDangerZone({
       <div className="flex flex-col gap-2">
         <h2 className="text-base font-medium">{t("leaveOrganization")}</h2>
         <p className="text-sm text-muted-foreground">
-          {t("leaveOrganizationDescription")}
+          {isOwner
+            ? t("organizationOwnerLeaveBlocked")
+            : t("leaveOrganizationDescription")}
         </p>
         <div>
           <Button
             type="button"
             variant="outline"
+            disabled={busy || isOwner}
             onClick={() => setLeaveOpen(true)}
           >
             {t("leaveOrganization")}
@@ -112,7 +110,8 @@ export function StudioDangerZone({
         <div className="flex flex-col gap-2">
           <h2 className="text-base font-medium">{t("deleteOrganization")}</h2>
           <p className="text-sm text-muted-foreground">
-            {t("deleteOrganizationDescription")}
+            {t("deleteOrganizationDescription")}{" "}
+            {t("organizationDeleteTeardownNotice")}
           </p>
           <div>
             <Button
@@ -143,13 +142,7 @@ export function StudioDangerZone({
         </AlertDialogPopup>
       </AlertDialog>
 
-      <AlertDialog
-        open={deleteOpen}
-        onOpenChange={(open) => {
-          setDeleteOpen(open)
-          if (!open) setSlugConfirm("")
-        }}
-      >
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogPopup>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("deleteOrganization")}</AlertDialogTitle>
@@ -157,27 +150,93 @@ export function StudioDangerZone({
               {t("deleteOrganizationConfirm")}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="flex flex-col gap-2">
-            <p className="text-sm text-muted-foreground">
-              {t("typeSlugToConfirm", { slug: organizationSlug })}
-            </p>
-            <Input
-              value={slugConfirm}
-              onChange={(event) => setSlugConfirm(event.target.value)}
-              autoComplete="off"
-            />
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogClose disabled={busy}>{t("cancel")}</AlertDialogClose>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={busy || slugConfirm !== organizationSlug}
-              onClick={() => void destroy()}
+          {deleteOpen ? (
+            <FormKit
+              className="flex flex-col gap-4"
+              lang={locale}
+              schema={deleteSchema}
+              defaultValues={{ slugConfirm: "" }}
+              isPending={busy}
+              fallbackError={t("couldNotDeleteOrganization")}
+              mapServerError={(error) => ({
+                form:
+                  error instanceof Error
+                    ? error.message
+                    : t("couldNotDeleteOrganization"),
+              })}
+              onSubmitCapture={(event) => {
+                // Typing Enter or submitting the form without the explicit delete
+                // button must never execute the destructive action.
+                if (!explicitDeleteSubmit.current) {
+                  event.preventDefault()
+                  event.stopPropagation()
+                }
+                explicitDeleteSubmit.current = false
+              }}
+              onKeyDown={(event) => {
+                if (
+                  event.key === "Enter" &&
+                  event.target instanceof HTMLInputElement
+                ) {
+                  event.preventDefault()
+                }
+              }}
+              onSubmit={destroy}
             >
-              {busy ? t("deletingOrganization") : t("deleteOrganization")}
-            </Button>
-          </AlertDialogFooter>
+              {({ register, watch, formState }) => (
+                <>
+                  <div className="flex flex-col gap-2">
+                    <p className="text-sm text-muted-foreground">
+                      {t("typeSlugToConfirm", { slug: organizationSlug })}
+                    </p>
+                    <Input
+                      {...register("slugConfirm")}
+                      aria-label={t("typeSlugToConfirm", {
+                        slug: organizationSlug,
+                      })}
+                      disabled={busy || formState.isSubmitting}
+                      autoComplete="off"
+                    />
+                  </div>
+                  <AlertDialogFooter>
+                    <AlertDialogClose disabled={busy || formState.isSubmitting}>
+                      {t("cancel")}
+                    </AlertDialogClose>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      disabled={
+                        busy ||
+                        formState.isSubmitting ||
+                        watch("slugConfirm") !== organizationSlug
+                      }
+                      onClick={(event) => {
+                        if (
+                          !event.currentTarget.form ||
+                          !isOwner ||
+                          !deleteOpen ||
+                          busy ||
+                          formState.isSubmitting ||
+                          watch("slugConfirm") !== organizationSlug
+                        )
+                          return
+                        explicitDeleteSubmit.current = true
+                        try {
+                          event.currentTarget.form.requestSubmit()
+                        } finally {
+                          explicitDeleteSubmit.current = false
+                        }
+                      }}
+                    >
+                      {busy || formState.isSubmitting
+                        ? t("deletingOrganization")
+                        : t("deleteOrganization")}
+                    </Button>
+                  </AlertDialogFooter>
+                </>
+              )}
+            </FormKit>
+          ) : null}
         </AlertDialogPopup>
       </AlertDialog>
     </div>

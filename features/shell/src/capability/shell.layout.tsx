@@ -11,11 +11,13 @@ import { ShellHeader } from "./shell.header"
 import { ShellSkipToMainContent } from "./shell.skip-to-main"
 
 export function ShellLayout({
+  breadcrumbs,
   children,
   navigation,
   languageSelector,
   userMenu,
 }: {
+  readonly breadcrumbs?: ReactNode
   readonly children: ReactNode
   readonly navigation: ReactNode
   readonly languageSelector?: ReactNode
@@ -30,9 +32,10 @@ export function ShellLayout({
               {navigation}
             </Sidebar>
             <SidebarInset className="min-h-0 flex-1 p-0">
-              <Shell.Inset variant="dashboard">
+              <Shell.Inset className="@container/shell" variant="dashboard">
                 <ShellSkipToMainContent />
                 <ShellHeader
+                  breadcrumbs={breadcrumbs}
                   languageSelector={languageSelector}
                   userMenu={userMenu}
                 />

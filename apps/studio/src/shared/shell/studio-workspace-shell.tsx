@@ -10,17 +10,22 @@ import type { LangLayoutProps } from "@/shared/types/studio.app.types"
 export async function StudioWorkspaceShell({
   children,
   params,
+  organization,
 }: {
+  readonly organization: { slug: string; role: string }
   readonly children: ReactNode
   readonly params: LangLayoutProps["params"]
 }) {
   const t = await getServerTranslations(params, "ui")
   return (
-    <StudioShellCommandMenu groupLabel={t("studio")}>
+    <StudioShellCommandMenu
+      groupLabel={t("studio")}
+      organization={organization}
+    >
       <ShellLayout
         userMenu={<AccountUserMenuLoader />}
         languageSelector={<HeaderLanguageSelector />}
-        navigation={<StudioSidebarNav />}
+        navigation={<StudioSidebarNav organization={organization} />}
       >
         {children}
       </ShellLayout>

@@ -11,7 +11,7 @@ const STATIC_REWRITES: Readonly<Record<string, string>> = {
 
 function orgRewrites(slug: string): Readonly<Record<string, string>> {
   return {
-    "/account/organization": studioSettingsPath(slug, "/general"),
+    "/account/organization": studioSettingsPath(slug),
     "/account/organization/members": studioSettingsPath(slug, "/members"),
     "/account/organization/invitations": studioSettingsPath(
       slug,

@@ -11,8 +11,8 @@ export type OrganizationFormValues = z.infer<
   ReturnType<typeof createOrganizationFormSchema>
 >
 
-/** Eight content steps plus review (step 9). */
-export const ORG_CREATE_WIZARD_STEP_COUNT = 9
+/** Seven content steps plus review (step 8). */
+export const ORG_CREATE_WIZARD_STEP_COUNT = 8
 
 export const ORG_CREATE_WIZARD_REVIEW_TASK_IDS = [
   "review:basics",
@@ -22,7 +22,6 @@ export const ORG_CREATE_WIZARD_REVIEW_TASK_IDS = [
   "review:legal",
   "review:branding",
   "review:workspace",
-  "review:team",
 ] as const
 
 export type OrgCreateWizardReviewTask =
@@ -75,7 +74,6 @@ export const ORG_CREATE_WIZARD_TASK_LABEL_KEYS = {
   "review:legal": "organizationCreateSectionLegal",
   "review:branding": "organizationCreateSectionBranding",
   "review:workspace": "organizationCreateSectionWorkspace",
-  "review:team": "organizationCreateSectionTeam",
 } as const satisfies Record<string, string>
 
 export type OrgCreateWizardTaskLabelKey =
@@ -111,7 +109,6 @@ export const ORG_CREATE_STEP_VALIDATE_FIELDS = [
   wizardValidateFields([]),
   wizardValidateFields([]),
   wizardValidateFields([]),
-  wizardValidateFields([]),
 ] as const
 
 /** Collapsible sidebar sub-steps per wizard phase. */
@@ -124,7 +121,6 @@ export const ORG_CREATE_WIZARD_NAV_TASKS: ReadonlyArray<
     "basics.type",
     "basics.tagline",
     "basics.description",
-    "basics.logoUrl",
     "logo",
   ],
   [
@@ -157,7 +153,6 @@ export const ORG_CREATE_WIZARD_NAV_TASKS: ReadonlyArray<
   ],
   ["branding.displayName", "branding.primaryLogoUrl", "branding.brandColor"],
   ["workspace.defaultMemberRole", "workspace.projectNumberPrefix"],
-  ["team.inviteEmails", "team.firstTeamName"],
   [...ORG_CREATE_WIZARD_REVIEW_TASK_IDS],
 ]
 

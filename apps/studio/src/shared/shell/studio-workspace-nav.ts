@@ -20,7 +20,7 @@ export function studioWorkspaceNavigationItems(input: {
 }) {
   const { slug, t, tCommand } = input
   const href = (suffix = "") => (slug ? studioOrgPath(slug, suffix) : "/")
-  const settingsHref = slug ? studioSettingsPath(slug, "/general") : "/settings"
+  const settingsHref = slug ? studioSettingsPath(slug) : "/settings"
   return [
     {
       description: tCommand("homeDescription"),
@@ -38,7 +38,7 @@ export function studioWorkspaceNavigationItems(input: {
       description: t("billingUsageEntitlementsDescription"),
       groupId: "studio-workspace",
       groupLabel: t("studio"),
-      href: href("/usage/ai"),
+      href: href("/usage"),
       icon: WalletCards,
       id: "usage",
       label: t("usageAndEntitlements"),
@@ -136,6 +136,19 @@ export function studioWorkspaceNavigationItems(input: {
       parentId: "usage",
       placements: ["command"] as const,
       keywords: [t("storageActivity"), t("storage")],
+    },
+    {
+      description: t("storageOverviewDescription"),
+      groupId: "studio-workspace",
+      groupLabel: t("studio"),
+      href: href("/usage/storage/trash"),
+      icon: HardDrive,
+      id: "usage-storage-trash",
+      label: t("trash"),
+      order: 18,
+      parentId: "usage",
+      placements: ["command"] as const,
+      keywords: [t("trash"), t("storage")],
     },
     {
       description: t("resourceActivityUnavailable"),

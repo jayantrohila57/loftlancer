@@ -1,5 +1,6 @@
 "use client"
 
+import { FormKit } from "@features/form-kit"
 import { AuthSessionEndedNotice } from "@modules/auth"
 import { ACCOUNT_DELETION_FRESH_SESSION_SECONDS } from "@modules/security/utils"
 import { authClient } from "@packages/better-auth/client"
@@ -14,12 +15,13 @@ import {
   AlertDialogTitle,
 } from "@packages/ui/components/alert-dialog"
 import { Button } from "@packages/ui/components/button"
-import { Field, FieldLabel } from "@packages/ui/components/field"
+import { Field, FieldError, FieldLabel } from "@packages/ui/components/field"
 import { Input } from "@packages/ui/components/input"
 import { Skeleton } from "@packages/ui/components/skeleton"
 import { toastManager } from "@packages/ui/components/toast"
 import { useLocale, useTranslations } from "next-intl"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { z } from "zod"
 import { useSecurityAccountDeletionApi } from "../hooks/security.account-deletion.hooks"
 
 function sessionIsFresh(createdAt: Date | string | undefined) {
@@ -39,11 +41,19 @@ export function SecurityAccountDeletionScreen() {
   )
   const blockers = deletionStatus.data?.blockers ?? []
   const deleteBlocked = blockers.length > 0
+  const statusReady = deletionStatus.isSuccess && !deletionStatus.isFetching
   const [confirmOpen, setConfirmOpen] = useState(false)
-  const [confirmation, setConfirmation] = useState("")
+  const explicitDeleteSubmit = useRef(false)
   const [, setFreshnessVersion] = useState(0)
   const email = session?.user.email ?? ""
-  const confirmationMatches = confirmation.trim() === email
+  const confirmationSchema = z.object({
+    confirmation: z
+      .string()
+      .trim()
+      .refine((value) => value === email, {
+        message: t("typeEmailToConfirm"),
+      }),
+  })
   const createdAt = session?.session.createdAt
   const fresh = sessionIsFresh(createdAt)
 
@@ -61,34 +71,24 @@ export function SecurityAccountDeletionScreen() {
     return () => window.clearTimeout(timer)
   }, [createdAt])
 
-  async function removeAccount() {
-    if (!confirmationMatches || deleteAccount.isPending || deleteBlocked) return
+  async function removeAccount({ confirmation }: { confirmation: string }) {
+    if (
+      !confirmOpen ||
+      confirmation.trim() !== email ||
+      deleteAccount.isPending ||
+      deleteBlocked ||
+      !statusReady
+    )
+      return
     if (!sessionIsFresh(createdAt)) {
       setFreshnessVersion((value) => value + 1)
       return
     }
-    try {
-      await toastManager.promise(
-        (async () => {
-          await deleteAccount.mutateAsync({})
-        })(),
-        {
-          loading: t("deletingAccount"),
-          success: t("accountDeleted"),
-          error: (error) =>
-            error instanceof Error && /session/i.test(error.message)
-              ? t("sessionNotFreshForDeletion")
-              : /transfer ownership/i.test(error.message)
-                ? t("deleteAccountTransferRequired")
-                : t("couldNotDeleteAccount"),
-        }
-      )
-      setConfirmOpen(false)
-      const base = clientEnv.NEXT_PUBLIC_AUTH_APP_URL.replace(/\/$/, "")
-      window.location.assign(`${base}/${locale}/sign-in`)
-    } catch {
-      /* Toast reports the failure. */
-    }
+    await deleteAccount.mutateAsync({})
+    toastManager.add({ title: t("accountDeleted"), type: "success" })
+    setConfirmOpen(false)
+    const base = clientEnv.NEXT_PUBLIC_AUTH_APP_URL.replace(/\/$/, "")
+    window.location.assign(`${base}/${locale}/sign-in`)
   }
 
   if (isPending) return <Skeleton className="h-32 w-full" />
@@ -96,15 +96,12 @@ export function SecurityAccountDeletionScreen() {
 
   return (
     <>
-      <div className="space-y-4 rounded-lg border border-destructive/30 p-4">
+      <div className="min-w-0 space-y-4">
         <div className="space-y-2">
-          <p className="font-medium text-foreground">
-            {t("deleteAccountTitle")}
-          </p>
           <p className="text-sm text-muted-foreground">
             {t("deleteAccountSummary")}
           </p>
-          <dl className="space-y-2 text-sm text-muted-foreground">
+          <dl className="divide-y divide-border text-sm text-muted-foreground [&>div]:py-3">
             <div>
               <dt className="font-medium text-foreground">
                 {t("deleteAccountRetainedTitle")}
@@ -161,14 +158,27 @@ export function SecurityAccountDeletionScreen() {
             {t("sessionNotFreshForDeletion")}
           </p>
         ) : null}
+        {deletionStatus.isError ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+          >
+            {t("unableToLoadYourAccount")}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void deletionStatus.refetch()}
+            >
+              {t("tryAgain")}
+            </Button>
+          </div>
+        ) : null}
         <Button
           type="button"
           variant="destructive"
-          disabled={!fresh || deleteBlocked}
-          onClick={() => {
-            setConfirmation("")
-            setConfirmOpen(true)
-          }}
+          loading={deletionStatus.isFetching}
+          disabled={!fresh || deleteBlocked || !statusReady}
+          onClick={() => setConfirmOpen(true)}
         >
           {t("deleteAccount")}
         </Button>
@@ -187,35 +197,118 @@ export function SecurityAccountDeletionScreen() {
               {t("deleteAccountConfirmDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="space-y-2 px-4">
-            <Field>
-              <FieldLabel htmlFor="delete-account-confirm">
-                {t("typeEmailToConfirm")}
-              </FieldLabel>
-              <Input
-                id="delete-account-confirm"
-                autoComplete="off"
-                value={confirmation}
-                disabled={deleteAccount.isPending}
-                onChange={(event) => setConfirmation(event.target.value)}
-                placeholder={email}
-              />
-            </Field>
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogClose disabled={deleteAccount.isPending}>
-              {t("cancel")}
-            </AlertDialogClose>
-            <Button
-              type="button"
-              variant="destructive"
-              loading={deleteAccount.isPending}
-              disabled={!confirmationMatches || !fresh || deleteBlocked}
-              onClick={() => void removeAccount()}
-            >
-              {t("deleteAccount")}
-            </Button>
-          </AlertDialogFooter>
+          <FormKit
+            key={confirmOpen ? email : "closed"}
+            lang={locale}
+            className="[&>[data-slot=form-kit-error]]:px-4"
+            schema={confirmationSchema}
+            defaultValues={{ confirmation: "" }}
+            isPending={deleteAccount.isPending}
+            fallbackError={t("couldNotDeleteAccount")}
+            mapServerError={(error) => ({
+              form:
+                error instanceof Error && /session/i.test(error.message)
+                  ? t("sessionNotFreshForDeletion")
+                  : error instanceof Error &&
+                      /transfer ownership/i.test(error.message)
+                    ? t("deleteAccountTransferRequired")
+                    : t("couldNotDeleteAccount"),
+            })}
+            onSubmitCapture={(event) => {
+              // An exact email is a prerequisite, not consent to delete. Only
+              // activating the explicit delete button may submit this form.
+              if (!explicitDeleteSubmit.current) {
+                event.preventDefault()
+                event.stopPropagation()
+              }
+              explicitDeleteSubmit.current = false
+            }}
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                event.target instanceof HTMLInputElement
+              ) {
+                event.preventDefault()
+              }
+            }}
+            onSubmit={removeAccount}
+          >
+            {({ control, formState, watch }) => {
+              const confirmationMatches = watch("confirmation").trim() === email
+              const pending = deleteAccount.isPending || formState.isSubmitting
+              return (
+                <>
+                  <div className="space-y-2 px-4">
+                    <FormKit.Field
+                      control={control}
+                      name="confirmation"
+                      render={({ field, fieldState }) => (
+                        <Field invalid={fieldState.invalid}>
+                          <FieldLabel htmlFor="delete-account-confirm">
+                            {t("typeEmailToConfirm")}
+                          </FieldLabel>
+                          <Input
+                            {...field}
+                            id="delete-account-confirm"
+                            autoComplete="off"
+                            disabled={pending}
+                            aria-invalid={fieldState.invalid || undefined}
+                            aria-describedby={
+                              fieldState.error?.message
+                                ? "delete-account-confirm-error"
+                                : undefined
+                            }
+                            placeholder={email}
+                          />
+                          {fieldState.error?.message ? (
+                            <FieldError id="delete-account-confirm-error" match>
+                              {fieldState.error.message}
+                            </FieldError>
+                          ) : null}
+                        </Field>
+                      )}
+                    />
+                  </div>
+                  <AlertDialogFooter>
+                    <AlertDialogClose disabled={pending}>
+                      {t("cancel")}
+                    </AlertDialogClose>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      loading={pending}
+                      onClick={(event) => {
+                        if (
+                          !event.currentTarget.form ||
+                          !confirmOpen ||
+                          !confirmationMatches ||
+                          !fresh ||
+                          deleteBlocked ||
+                          !statusReady ||
+                          pending
+                        )
+                          return
+                        explicitDeleteSubmit.current = true
+                        try {
+                          event.currentTarget.form.requestSubmit()
+                        } finally {
+                          explicitDeleteSubmit.current = false
+                        }
+                      }}
+                      disabled={
+                        !confirmationMatches ||
+                        !fresh ||
+                        deleteBlocked ||
+                        !statusReady
+                      }
+                    >
+                      {t("deleteAccount")}
+                    </Button>
+                  </AlertDialogFooter>
+                </>
+              )
+            }}
+          </FormKit>
         </AlertDialogPopup>
       </AlertDialog>
     </>

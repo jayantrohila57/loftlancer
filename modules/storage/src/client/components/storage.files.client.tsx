@@ -180,16 +180,11 @@ export function StorageFilesScreen() {
     if (!trashTarget) return
     setTrashPending(true)
     try {
-      await toastManager.promise(fileActions.trashItem(trashTarget.id), {
-        loading: t("storageTrashMoving"),
-        success: t("storageTrashMoved"),
-        error: t("storageTrashMoveError"),
-      })
+      await fileActions.trashItem(trashTarget.id)
+      toastManager.add({ title: t("storageTrashMoved"), type: "success" })
       setTrashOpen(false)
       setTrashTarget(null)
       await list.refetch()
-    } catch {
-      /* toast reports failure */
     } finally {
       setTrashPending(false)
     }
@@ -513,6 +508,7 @@ export function StorageFilesScreen() {
         description={t("storageTrashConfirmDescription")}
         expectedName={trashTarget?.displayName ?? ""}
         confirmLabel={t("storageMoveToTrash")}
+        errorLabel={t("storageTrashMoveError")}
         pending={trashPending}
         onOpenChange={setTrashOpen}
         onConfirm={confirmTrash}

@@ -14,7 +14,7 @@ export function defineDeviceAuthorizationCommandActions(
   return [
     {
       description: translate("deviceAuthorizationCommandDescription"),
-      groupId: "account",
+      groupId: "security-and-activity",
       groupLabel: translate("securityAndActivity"),
       handler: {
         href: "/account/security/device-authorization",

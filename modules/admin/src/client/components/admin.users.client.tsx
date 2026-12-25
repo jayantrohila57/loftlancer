@@ -1,5 +1,6 @@
 "use client"
 
+import { FormKit } from "@features/form-kit"
 import { throwOnServiceResponseFailure } from "@modules/auth"
 import { securityRpc } from "@modules/security/client"
 import {
@@ -16,10 +17,18 @@ import { Field, FieldLabel } from "@packages/ui/components/field"
 import { Input } from "@packages/ui/components/input"
 import { Textarea } from "@packages/ui/components/textarea"
 import { toastManager } from "@packages/ui/components/toast"
-import { useState } from "react"
+import { useRef, useState } from "react"
+import { z } from "zod"
 
 import { useAdminBanUser, useAdminUnbanUser } from "../hooks/admin.users.api"
 import type { AdminUsersLabels, AdminUsersListItem } from "./admin.users"
+
+const banFormSchema = z.object({
+  banReason: z.string(),
+  banExpiresAt: z.string(),
+})
+
+type BanFormValues = z.infer<typeof banFormSchema>
 
 export function AdminUsersManagementClient(props: {
   labels: AdminUsersLabels
@@ -31,6 +40,7 @@ export function AdminUsersManagementClient(props: {
   const [banTarget, setBanTarget] = useState<AdminUsersListItem | null>(null)
   const [banReason, setBanReason] = useState("")
   const [banExpiresAt, setBanExpiresAt] = useState("")
+  const explicitBanSubmit = useRef(false)
   const [unbanTarget, setUnbanTarget] = useState<AdminUsersListItem | null>(
     null
   )
@@ -51,18 +61,20 @@ export function AdminUsersManagementClient(props: {
     )
   }
 
-  async function confirmBan() {
-    if (!banTarget) return
+  async function confirmBan(values: BanFormValues) {
+    if (!banTarget || banUser.isPending) return
+    await banUser.mutateAsync({
+      banExpiresAt: values.banExpiresAt
+        ? new Date(values.banExpiresAt)
+        : undefined,
+      banReason: values.banReason.trim() || undefined,
+      userId: banTarget.id,
+    })
+    toastManager.add({ title: props.labels.banSuccess, type: "success" })
+    setBanTarget(null)
+    setBanReason("")
+    setBanExpiresAt("")
     try {
-      await banUser.mutateAsync({
-        banExpiresAt: banExpiresAt ? new Date(banExpiresAt) : undefined,
-        banReason: banReason.trim() || undefined,
-        userId: banTarget.id,
-      })
-      toastManager.add({ title: props.labels.banSuccess, type: "success" })
-      setBanTarget(null)
-      setBanReason("")
-      setBanExpiresAt("")
       await refreshUsers()
     } catch (error) {
       toastManager.add({
@@ -150,7 +162,9 @@ export function AdminUsersManagementClient(props: {
       </div>
 
       <AlertDialog
-        onOpenChange={(open) => !open && setBanTarget(null)}
+        onOpenChange={(open) => {
+          if (!open && !banUser.isPending) setBanTarget(null)
+        }}
         open={Boolean(banTarget)}
       >
         <AlertDialogPopup>
@@ -160,42 +174,114 @@ export function AdminUsersManagementClient(props: {
               {props.labels.banConfirmDescription}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="space-y-3 px-4">
-            <Field>
-              <FieldLabel htmlFor="admin-ban-reason">
-                {props.labels.banReason}
-              </FieldLabel>
-              <Textarea
-                id="admin-ban-reason"
-                onChange={(event) => setBanReason(event.target.value)}
-                value={banReason}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="admin-ban-expires">
-                {props.labels.banExpires}
-              </FieldLabel>
-              <Input
-                id="admin-ban-expires"
-                onChange={(event) => setBanExpiresAt(event.target.value)}
-                type="datetime-local"
-                value={banExpiresAt}
-              />
-            </Field>
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>
-              {props.labels.cancel}
-            </AlertDialogClose>
-            <Button
-              disabled={banUser.isPending}
-              onClick={() => void confirmBan()}
-              type="button"
-              variant="destructive"
-            >
-              {props.labels.banAction}
-            </Button>
-          </AlertDialogFooter>
+          <FormKit
+            key={banTarget?.id ?? "closed"}
+            className="[&>[data-slot=form-kit-error]]:px-4"
+            schema={banFormSchema}
+            defaultValues={{ banReason, banExpiresAt }}
+            isPending={banUser.isPending}
+            fallbackError={props.labels.banFailed}
+            mapServerError={(error) => ({
+              form:
+                error instanceof Error ? error.message : props.labels.banFailed,
+            })}
+            onSubmitCapture={(event) => {
+              // Preserve the original explicit ban action; a bare form submit
+              // or Enter in an input must not ban an account.
+              if (!explicitBanSubmit.current) {
+                event.preventDefault()
+                event.stopPropagation()
+              }
+              explicitBanSubmit.current = false
+            }}
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                event.target instanceof HTMLInputElement
+              ) {
+                event.preventDefault()
+              }
+            }}
+            onSubmit={confirmBan}
+          >
+            {({ control, formState }) => (
+              <>
+                <div className="space-y-3 px-4">
+                  <FormKit.Field
+                    control={control}
+                    name="banReason"
+                    render={({ field }) => (
+                      <Field>
+                        <FieldLabel htmlFor="admin-ban-reason">
+                          {props.labels.banReason}
+                        </FieldLabel>
+                        <Textarea
+                          {...field}
+                          id="admin-ban-reason"
+                          disabled={banUser.isPending || formState.isSubmitting}
+                          onChange={(event) => {
+                            field.onChange(event)
+                            setBanReason(event.target.value)
+                          }}
+                        />
+                      </Field>
+                    )}
+                  />
+                  <FormKit.Field
+                    control={control}
+                    name="banExpiresAt"
+                    render={({ field }) => (
+                      <Field>
+                        <FieldLabel htmlFor="admin-ban-expires">
+                          {props.labels.banExpires}
+                        </FieldLabel>
+                        <Input
+                          {...field}
+                          id="admin-ban-expires"
+                          type="datetime-local"
+                          disabled={banUser.isPending || formState.isSubmitting}
+                          onChange={(event) => {
+                            field.onChange(event)
+                            setBanExpiresAt(event.target.value)
+                          }}
+                        />
+                      </Field>
+                    )}
+                  />
+                </div>
+                <AlertDialogFooter>
+                  <AlertDialogClose
+                    disabled={banUser.isPending || formState.isSubmitting}
+                    render={<Button variant="outline" />}
+                  >
+                    {props.labels.cancel}
+                  </AlertDialogClose>
+                  <Button
+                    loading={banUser.isPending || formState.isSubmitting}
+                    type="button"
+                    variant="destructive"
+                    onClick={(event) => {
+                      if (
+                        !event.currentTarget.form ||
+                        !banTarget ||
+                        banUser.isPending ||
+                        formState.isSubmitting
+                      )
+                        return
+                      explicitBanSubmit.current = true
+                      try {
+                        event.currentTarget.form.requestSubmit()
+                      } finally {
+                        explicitBanSubmit.current = false
+                      }
+                    }}
+                  >
+                    {props.labels.banAction}
+                  </Button>
+                </AlertDialogFooter>
+              </>
+            )}
+          </FormKit>
         </AlertDialogPopup>
       </AlertDialog>
 

@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "node --input-type=module -e \"console.log('\\n  Studio \u2192 http://localhost:3003/en-us  ( / redirects here )\\n')\" && next dev --port 3003",
+    "dev": "node --input-type=module -e \"console.log('\\n  Studio → http://localhost:3003/en-us  ( / redirects here )\\n')\" && next dev --port 3003",
     "build": "next build",
     "start": "next start --port 3003",
     "typecheck": "tsc --noEmit",
@@ -47,7 +47,9 @@
     "@modules/ai-usage": "workspace:*",
     "@modules/activity": "workspace:*",
     "@modules/security": "workspace:*",
-    "@features/form": "workspace:*"
+    "@features/form": "workspace:*",
+    "@features/form-kit": "workspace:*",
+    "react-hook-form": "7.91.0"
   },
   "devDependencies": {
     "@packages/typescript-config": "workspace:*",

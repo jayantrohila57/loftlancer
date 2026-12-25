@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { defaultSupportedLocales } from "@features/i18n/constants"
 import { buildPathnamePreservingBrowserQuery } from "@features/i18n/pathname"
 import { useShellNavigation } from "@features/shell"
@@ -232,34 +232,30 @@ export function AuthAccountRegionalForm({
   async function save(values: z.infer<typeof formSchema>) {
     const parsed = parseRegionalFormUpdate(section, values)
     if (!parsed.success) throw new Error(t("invalid"))
-    await toastManager.promise(
-      (async () => {
-        const result = await securityRpc.security.regionalPreferences.update({
-          payload: parsed.data,
-        })
-        const failure = regionalSaveErrorMessage(
-          result,
-          t("invalid"),
-          t("saveError"),
-          parsed
-        )
-        if (failure) throw new Error(failure)
-        queryClient.setQueryData(queryKey, result.data)
-        await queryClient.invalidateQueries({
-          queryKey: ["regionalPreferences"],
-        })
-        if (
-          section === "language" &&
-          values.value &&
-          hasLocale(defaultSupportedLocales, values.value)
-        ) {
-          router.replace(buildPathnamePreservingBrowserQuery(pathname), {
-            locale: values.value,
-          })
-        } else router.refresh()
-      })(),
-      { loading: t("saving"), success: t("saved"), error: t("saveError") }
+    const result = await securityRpc.security.regionalPreferences.update({
+      payload: parsed.data,
+    })
+    const failure = regionalSaveErrorMessage(
+      result,
+      t("invalid"),
+      t("saveError"),
+      parsed
     )
+    if (failure) throw new Error(failure)
+    queryClient.setQueryData(queryKey, result.data)
+    await queryClient.invalidateQueries({
+      queryKey: ["regionalPreferences"],
+    })
+    if (
+      section === "language" &&
+      values.value &&
+      hasLocale(defaultSupportedLocales, values.value)
+    ) {
+      router.replace(buildPathnamePreservingBrowserQuery(pathname), {
+        locale: values.value,
+      })
+    } else router.refresh()
+    toastManager.add({ title: t("saved"), type: "success" })
   }
 
   const defaultValues = {
@@ -271,7 +267,7 @@ export function AuthAccountRegionalForm({
   function renderFields() {
     if (section === "language") {
       return (
-        <FormKit.Section title={t("language")}>
+        <FormKit.Section>
           <div className="space-y-4">
             <FormKit.Field
               type="combobox"
@@ -295,7 +291,7 @@ export function AuthAccountRegionalForm({
     }
     if (section === "region") {
       return (
-        <FormKit.Section title={t("region")}>
+        <FormKit.Section>
           <div className="space-y-4">
             <FormKit.Field
               type="combobox"
@@ -319,7 +315,7 @@ export function AuthAccountRegionalForm({
     }
     if (section === "currency") {
       return (
-        <FormKit.Section title={t("currency")}>
+        <FormKit.Section>
           <div className="space-y-4">
             <FormKit.Field
               type="combobox"
@@ -343,7 +339,7 @@ export function AuthAccountRegionalForm({
     }
     if (section === "numbers") {
       return (
-        <FormKit.Section title={t("grouping")}>
+        <FormKit.Section>
           <div className="space-y-4">
             <FormKit.Field
               type="segmented"
@@ -365,7 +361,7 @@ export function AuthAccountRegionalForm({
     }
     if (section === "measurements") {
       return (
-        <FormKit.Section title={t("measurementSystem")}>
+        <FormKit.Section>
           <div className="space-y-4">
             <RegionalMeasurementField
               label={
@@ -385,7 +381,7 @@ export function AuthAccountRegionalForm({
     }
     return (
       <>
-        <FormKit.Section title={t("timeZone")}>
+        <FormKit.Section>
           <RegionalTimezoneField
             label={
               <FieldLabelWithHint
@@ -399,7 +395,7 @@ export function AuthAccountRegionalForm({
             placeholder={t("searchTimeZone")}
           />
         </FormKit.Section>
-        <FormKit.Section title={t("dateStyle")}>
+        <FormKit.Section>
           <FormKit.Field
             type="segmented"
             name="extra"
@@ -413,7 +409,7 @@ export function AuthAccountRegionalForm({
             options={extraOptions}
           />
         </FormKit.Section>
-        <FormKit.Section title={t("hourCycle")}>
+        <FormKit.Section>
           <FormKit.Field
             type="segmented"
             name="hourCycle"
@@ -427,7 +423,7 @@ export function AuthAccountRegionalForm({
             options={hourCycleOptions}
           />
         </FormKit.Section>
-        <FormKit.Section title={t("previewLabel")}>
+        <FormKit.Section>
           <RegionalPreferencePreview section="date-time" />
         </FormKit.Section>
       </>
@@ -446,11 +442,12 @@ export function AuthAccountRegionalForm({
           schema={formSchema}
           defaultValues={defaultValues}
           onSubmit={save}
+          fallbackError={t("saveError")}
         >
           {renderFields()}
           <FormKit.Actions>
             <FormKit.Reset />
-            <FormKit.Submit />
+            <FormKit.Submit pendingChildren={t("saving")} />
           </FormKit.Actions>
         </FormKit>
       </div>
