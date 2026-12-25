@@ -60,3 +60,37 @@ export function studioOnboardingCanAccessStep(
   const firstIndex = studioOnboardingStepIndex(first)
   return stepIndex <= firstIndex
 }
+
+/** Decide whether the current memberships need create or join onboarding. */
+export function resolveStudioOnboardingMembership(input: {
+  readonly organizations: readonly {
+    readonly id: string
+    readonly slug: string
+    readonly role: string
+  }[]
+  readonly createFinished: boolean
+  readonly join: {
+    readonly organizationId: string | null
+    readonly finishedAt: Date | null
+  } | null
+}) {
+  const joined = input.join?.finishedAt
+    ? input.organizations.find((org) => org.id === input.join?.organizationId)
+    : undefined
+  if (joined) return { finished: true, joinPending: false, slug: joined.slug }
+  if (input.createFinished && input.organizations.length > 0)
+    return {
+      finished: true,
+      joinPending: false,
+      slug: input.organizations[0]?.slug ?? null,
+    }
+  // Non-owner memberships must never enter the organization creator's billing flow.
+  const hasOwnedOrganization = input.organizations.some((org) =>
+    org.role.split(",").some((role) => role.trim().toLowerCase() === "owner")
+  )
+  return {
+    finished: false,
+    joinPending: input.organizations.length > 0 && !hasOwnedOrganization,
+    slug: input.organizations[0]?.slug ?? null,
+  }
+}

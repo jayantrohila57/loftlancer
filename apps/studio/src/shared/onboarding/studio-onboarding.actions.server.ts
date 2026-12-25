@@ -44,6 +44,9 @@ async function guardOnboardingStep(
   if (view.finished && view.organizationSlug) {
     redirectStudio(lang, `/${view.organizationSlug}`)
   }
+  if (view.joinPending) {
+    redirectStudio(lang, "/onboarding/join/finish")
+  }
   if (
     !studioOnboardingCanAccessStep(
       stepId,

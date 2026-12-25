@@ -261,3 +261,73 @@ test("Studio navigation exposes only the permitted settings destinations for eac
     }
   }
 })
+
+const { resolveStudioOnboardingMembership } = await import(
+  "../../../apps/studio/src/shared/onboarding/studio-onboarding.config.ts"
+)
+
+test("invitees resume join onboarding, never creator payment", () => {
+  for (const role of ["member", "manager", "admin"]) {
+    const organizations = [{ id: "joined", slug: "joined-org", role }]
+    assert.deepEqual(
+      resolveStudioOnboardingMembership({
+        organizations,
+        createFinished: false,
+        join: null,
+      }),
+      { finished: false, joinPending: true, slug: "joined-org" }
+    )
+    assert.deepEqual(
+      resolveStudioOnboardingMembership({
+        organizations,
+        createFinished: false,
+        join: { organizationId: "joined", finishedAt: new Date() },
+      }),
+      { finished: true, joinPending: false, slug: "joined-org" }
+    )
+    assert.deepEqual(
+      resolveStudioOnboardingMembership({
+        organizations,
+        createFinished: false,
+        join: { organizationId: "old-org", finishedAt: new Date() },
+      }),
+      { finished: false, joinPending: true, slug: "joined-org" }
+    )
+  }
+})
+
+test("organization creator still completes plan onboarding, and joined owner retains access", () => {
+  const organizations = [{ id: "owned", slug: "owned-org", role: "owner" }]
+  assert.deepEqual(
+    resolveStudioOnboardingMembership({
+      organizations,
+      createFinished: false,
+      join: null,
+    }),
+    { finished: false, joinPending: false, slug: "owned-org" }
+  )
+  assert.deepEqual(
+    resolveStudioOnboardingMembership({
+      organizations,
+      createFinished: true,
+      join: null,
+    }),
+    { finished: true, joinPending: false, slug: "owned-org" }
+  )
+  assert.deepEqual(
+    resolveStudioOnboardingMembership({
+      organizations,
+      createFinished: false,
+      join: { organizationId: "owned", finishedAt: new Date() },
+    }),
+    { finished: true, joinPending: false, slug: "owned-org" }
+  )
+  assert.deepEqual(
+    resolveStudioOnboardingMembership({
+      organizations: [],
+      createFinished: true,
+      join: { organizationId: "owned", finishedAt: new Date() },
+    }),
+    { finished: false, joinPending: false, slug: null }
+  )
+})
