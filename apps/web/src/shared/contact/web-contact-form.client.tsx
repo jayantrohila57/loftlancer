@@ -1,13 +1,11 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { Button } from "@packages/ui/components/button"
-import { useActionState } from "react"
+import { useState } from "react"
+import { useFormContext } from "react-hook-form"
 import type { WebContactActionState } from "@/shared/contact/web-contact.action"
-import {
-  submitWebContactForm,
-  webContactActionInitialState,
-} from "@/shared/contact/web-contact.action"
+import { submitWebContactForm } from "@/shared/contact/web-contact.action"
 import type { WebContactFormValues } from "@/shared/contact/web-contact.schema"
 import {
   webContactFormSchema,
@@ -35,9 +33,35 @@ function errorMessage(
   return labels.error.sendFailed
 }
 
+const webContactActionInitialState: WebContactActionState = { status: "idle" }
+
+class ContactSubmissionError extends Error {}
+
+function ContactHoneypot() {
+  const { register } = useFormContext<WebContactFormValues>()
+  return (
+    <input
+      {...register("companyWebsite")}
+      aria-hidden
+      autoComplete="off"
+      className="hidden"
+      tabIndex={-1}
+      type="text"
+    />
+  )
+}
+
+function ContactSubmit({ label }: { readonly label: string }) {
+  const { formState } = useFormContext<WebContactFormValues>()
+  return (
+    <Button loading={formState.isSubmitting} type="submit">
+      {label}
+    </Button>
+  )
+}
+
 export function WebContactForm({ labels }: WebContactFormProps) {
-  const [state, formAction, pending] = useActionState(
-    submitWebContactForm,
+  const [state, setState] = useState<WebContactActionState>(
     webContactActionInitialState
   )
 
@@ -66,8 +90,19 @@ export function WebContactForm({ labels }: WebContactFormProps) {
           formData.set("consent", "on")
         }
         formData.set("companyWebsite", values.companyWebsite ?? "")
-        await formAction(formData)
+        setState(webContactActionInitialState)
+        const result = await submitWebContactForm(state, formData)
+        setState(result)
+        const message = errorMessage(result, labels)
+        if (message) throw new ContactSubmissionError(message)
       }}
+      fallbackError={labels.error.sendFailed}
+      mapServerError={(error) => ({
+        form:
+          error instanceof ContactSubmissionError
+            ? error.message
+            : labels.error.sendFailed,
+      })}
       schema={webContactFormSchema}
       variant="embedded"
     >
@@ -76,20 +111,7 @@ export function WebContactForm({ labels }: WebContactFormProps) {
           {labels.success}
         </p>
       ) : null}
-      {errorMessage(state, labels) ? (
-        <p className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-          {errorMessage(state, labels)}
-        </p>
-      ) : null}
-      <input
-        aria-hidden
-        autoComplete="off"
-        className="hidden"
-        defaultValue=""
-        name="companyWebsite"
-        tabIndex={-1}
-        type="text"
-      />
+      <ContactHoneypot />
       <FormKit.Field label={labels.name} name="name" required type="text" />
       <FormKit.Field label={labels.email} name="email" required type="email" />
       <FormKit.Field
@@ -112,9 +134,7 @@ export function WebContactForm({ labels }: WebContactFormProps) {
         type="checkbox"
       />
       <FormKit.Actions>
-        <Button disabled={pending} type="submit">
-          {labels.submit}
-        </Button>
+        <ContactSubmit label={labels.submit} />
       </FormKit.Actions>
     </FormKit>
   )

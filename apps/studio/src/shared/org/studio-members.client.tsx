@@ -1,5 +1,7 @@
 "use client"
 
+import { FormKit } from "@features/form-kit"
+
 import type { OrgProductRoleId } from "@modules/org"
 import { resolveOrgProductRole } from "@modules/org"
 import { authClient } from "@packages/better-auth/client"
@@ -32,6 +34,7 @@ import { Skeleton } from "@packages/ui/components/skeleton"
 import { toastManager } from "@packages/ui/components/toast"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
+import { z } from "zod"
 import { listStudioManagementMembers } from "./studio-org-management.actions.server"
 
 type Member = Awaited<
@@ -54,7 +57,6 @@ export function StudioMembers({
 }) {
   const t = useTranslations("ui")
   const lang = useLocale()
-  const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
   const [page, setPage] = useState(1)
   const [change, setChange] = useState<Change | null>(null)
@@ -132,27 +134,36 @@ export function StudioMembers({
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <form
+      <FormKit
         className="flex flex-wrap items-center gap-2"
-        onSubmit={(event) => {
-          event.preventDefault()
-          setSearch(searchInput.trim())
+        lang={lang}
+        schema={z.object({ search: z.string().max(200) })}
+        defaultValues={{ search: "" }}
+        fallbackError={t("operationFailed")}
+        onSubmit={({ search: value }) => {
+          setSearch(value.trim())
           setPage(1)
         }}
       >
-        <Input
-          className="min-w-0 flex-1"
-          type="search"
-          aria-label={t("organizationMembersSearch")}
-          placeholder={t("organizationMembersSearch")}
-          maxLength={200}
-          value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
-        />
-        <Button type="submit" variant="outline">
-          {t("organizationMembersSearch")}
-        </Button>
-      </form>
+        {({ register }) => (
+          <>
+            <Input
+              {...register("search")}
+              className="min-w-0 flex-1"
+              type="search"
+              aria-label={t("organizationMembersSearch")}
+              placeholder={t("organizationMembersSearch")}
+              maxLength={200}
+            />
+            <FormKit.Submit
+              variant="outline"
+              pendingChildren={t("organizationMembersSearch")}
+            >
+              {t("organizationMembersSearch")}
+            </FormKit.Submit>
+          </>
+        )}
+      </FormKit>
       {data.isPending ? (
         <div className="space-y-2">
           {[0, 1, 2].map((key) => (

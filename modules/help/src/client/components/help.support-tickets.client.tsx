@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { useShellNavigation } from "@features/shell"
 import { serviceResponseFailureMessage } from "@modules/auth"
 import { securityRpc } from "@modules/security/client"
@@ -189,34 +189,25 @@ export function HelpSupportTicketsScreen() {
             subject: "",
             message: "",
           }}
+          fallbackError={t("errors.create")}
+          mapServerError={(error) => ({
+            form: error instanceof Error ? error.message : t("errors.create"),
+          })}
           onSubmit={async (values) => {
-            try {
-              await toastManager.promise(
-                (async () => {
-                  const response =
-                    await securityRpc.security.help.supportTickets.create({
-                      payload: values,
-                    })
-                  if (response.status !== "success") {
-                    throw new Error(
-                      serviceResponseFailureMessage(response, {
-                        invalid: t("errors.invalid"),
-                        fallback: t("errors.create"),
-                      })
-                    )
-                  }
-                  await refreshTickets()
-                })(),
-                {
-                  loading: t("creating"),
-                  success: t("createSuccess"),
-                  error: (err) =>
-                    err instanceof Error ? err.message : t("errors.create"),
-                }
+            const response =
+              await securityRpc.security.help.supportTickets.create({
+                payload: values,
+              })
+            if (response.status !== "success") {
+              throw new Error(
+                serviceResponseFailureMessage(response, {
+                  invalid: t("errors.invalid"),
+                  fallback: t("errors.create"),
+                })
               )
-            } catch {
-              /* Toast reports failure. */
             }
+            await refreshTickets()
+            toastManager.add({ title: t("createSuccess"), type: "success" })
           }}
           schema={schema}
           variant="embedded"
@@ -239,7 +230,7 @@ export function HelpSupportTicketsScreen() {
               type="textarea"
             />
             <FormKit.Actions>
-              <FormKit.Submit />
+              <FormKit.Submit pendingChildren={t("creating")} />
             </FormKit.Actions>
           </div>
         </FormKit>

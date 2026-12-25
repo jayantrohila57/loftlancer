@@ -1,6 +1,8 @@
 "use client"
 
-import { AppearanceThemedPreview, FormKit } from "@features/form"
+import { AppearanceThemedPreview } from "@features/form"
+import { useFormKitPending } from "@features/form-kit"
+import { FormKit } from "@features/form-kit/legacy"
 import { useShellNavigation } from "@features/shell"
 import { isThemeMode, useTheme } from "@features/theme"
 import {
@@ -17,6 +19,7 @@ import { useQuery, useQueryClient } from "@packages/react-query"
 import { Button } from "@packages/ui/components/button"
 import { toastManager } from "@packages/ui/components/toast"
 import { useTranslations } from "next-intl"
+import type { ComponentProps } from "react"
 import { useState } from "react"
 import { z } from "zod"
 import { appearancePreviewAssets } from "./appearance-preferences.assets"
@@ -31,6 +34,12 @@ import { appearanceFormBodyMinHeightClass } from "./appearance-preferences.layou
 const formSchema = z.object({
   value: z.string(),
 })
+
+/** Clear is a direct app action, but must respect the shared form submission lock. */
+function AppearanceUseDefaultButton(props: ComponentProps<typeof Button>) {
+  const pending = useFormKitPending()
+  return <Button {...props} disabled={props.disabled || pending} />
+}
 
 type AppearanceFieldKey =
   | "theme"
@@ -143,44 +152,40 @@ export function AuthAccountAppearanceForm({
     },
   ]
   async function save(values: z.infer<typeof formSchema>) {
-    await toastManager.promise(
-      (async () => {
-        const data = await persistAppearanceFormUpdate(
-          section,
-          values.value,
-          securityRpc.security.appearancePreferences.update,
-          { invalid: t("invalid"), saveError: t("saveError") }
-        )
-        queryClient.setQueryData(queryKey, data)
-        void queryClient.invalidateQueries({
-          queryKey: ["appearancePreferences"],
-        })
-        const nextValue = values.value ? values.value : null
-        try {
-          if (section === "theme" && nextValue && isThemeMode(nextValue)) {
-            setTheme(nextValue)
-          }
-          if (section === "density") {
-            applyInterfaceDensity(nextValue as "compact" | "comfortable" | null)
-          }
-          if (section === "sidebar") {
-            applySidebarBehavior(
-              nextValue as "expanded" | "collapsed" | "remember" | null
-            )
-          }
-          if (section === "zoom") {
-            applyAccountZoom(nextValue)
-          }
-        } catch {
-          createRuntimeLogger({
-            app: "auth",
-            module: "appearance-preferences",
-          }).error("browser.appearance_preview.failed", { outcome: "error" })
-        }
-        router.refresh()
-      })(),
-      { loading: t("saving"), success: t("saved"), error: t("saveError") }
+    const data = await persistAppearanceFormUpdate(
+      section,
+      values.value,
+      securityRpc.security.appearancePreferences.update,
+      { invalid: t("invalid"), saveError: t("saveError") }
     )
+    queryClient.setQueryData(queryKey, data)
+    void queryClient.invalidateQueries({
+      queryKey: ["appearancePreferences"],
+    })
+    const nextValue = values.value ? values.value : null
+    try {
+      if (section === "theme" && nextValue && isThemeMode(nextValue)) {
+        setTheme(nextValue)
+      }
+      if (section === "density") {
+        applyInterfaceDensity(nextValue as "compact" | "comfortable" | null)
+      }
+      if (section === "sidebar") {
+        applySidebarBehavior(
+          nextValue as "expanded" | "collapsed" | "remember" | null
+        )
+      }
+      if (section === "zoom") {
+        applyAccountZoom(nextValue)
+      }
+    } catch {
+      createRuntimeLogger({
+        app: "auth",
+        module: "appearance-preferences",
+      }).error("browser.appearance_preview.failed", { outcome: "error" })
+    }
+    router.refresh()
+    toastManager.add({ title: t("saved"), type: "success" })
   }
 
   function renderField() {
@@ -310,6 +315,8 @@ export function AuthAccountAppearanceForm({
           schema={formSchema}
           defaultValues={{ value: currentValue }}
           onSubmit={save}
+          isPending={clearing}
+          fallbackError={t("saveError")}
         >
           <FormKit.Section>
             <div className="flex w-full min-w-0 flex-col items-start text-left">
@@ -318,7 +325,7 @@ export function AuthAccountAppearanceForm({
           </FormKit.Section>
           <FormKit.Actions>
             {section === "sidebar" || section === "zoom" ? (
-              <Button
+              <AppearanceUseDefaultButton
                 type="button"
                 variant="outline"
                 loading={clearing}
@@ -328,17 +335,17 @@ export function AuthAccountAppearanceForm({
                   try {
                     await save({ value: "" })
                   } catch {
-                    // The promise toast reports the error.
+                    toastManager.add({ title: t("saveError"), type: "error" })
                   } finally {
                     setClearing(false)
                   }
                 }}
               >
                 {t("useDefault")}
-              </Button>
+              </AppearanceUseDefaultButton>
             ) : null}
             <FormKit.Reset />
-            <FormKit.Submit />
+            <FormKit.Submit pendingChildren={t("saving")} />
           </FormKit.Actions>
         </FormKit>
       </div>

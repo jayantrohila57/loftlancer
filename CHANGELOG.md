@@ -22,6 +22,8 @@ to write entries.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-26
+
 ### Added
 
 - Studio organization management history, security connection inventory, searchable member directory, and complete organization profile settings.
@@ -84,9 +86,8 @@ to write entries.
 - After email verification, welcome and first-login now continue into Studio. Organization billing, usage, and settings are available there; the existing Auth account pages are unchanged for now.
 - Studio is split into three areas with their own sidebars: Organizations (`/organizations`), the org workspace (`/{org}` for home, usage, and activity), and Settings (`/settings/{org}` for general, members, invitations, roles, billing, ownership, and danger). Old `/{org}/settings` and `/{org}/billing` addresses redirect to the new settings paths.
 
-### Fixed
-
 - Start Pro trial on the pricing page no longer loops between sign-in and the pricing page. Signed-in users go to checkout; signed-out users are sent to sign-in once.
+- Contact messages can now be submitted successfully; if delivery fails, entered details are retained and the form can be retried without duplicate submissions.
 
 ## [0.0.1] - 2026-11-15
 
@@ -94,5 +95,6 @@ to write entries.
 
 - Initial release.
 
-[Unreleased]: https://github.com/white-ai/loftlancer-template/compare/v0.0.1...HEAD
-[0.0.1]: https://github.com/white-ai/loftlancer-template/releases/tag/v0.0.1
+[Unreleased]: https://github.com/jayantrohila57/loftlancer/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/jayantrohila57/loftlancer/compare/v0.0.1...v0.1.0
+[0.0.1]: https://github.com/jayantrohila57/loftlancer/releases/tag/v0.0.1

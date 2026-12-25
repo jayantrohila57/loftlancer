@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { serviceResponseFailureMessage } from "@modules/auth"
 import { securityRpc } from "@modules/security/client"
 import { authClient } from "@packages/better-auth/client"
@@ -68,43 +68,31 @@ export function PrivacyDataExportScreen() {
           variant="embedded"
           schema={schema}
           defaultValues={{ message: "" }}
+          fallbackError={t("submitError")}
+          mapServerError={(error) => ({
+            form: error instanceof Error ? error.message : t("submitError"),
+          })}
           onSubmit={async (values) => {
-            try {
-              await toastManager.promise(
-                (async () => {
-                  const trimmed = values.message?.trim()
-                  const response =
-                    await securityRpc.security.privacy.dataExport.request({
-                      payload: {
-                        ...(trimmed ? { message: trimmed } : {}),
-                      },
-                    })
-                  if (response.status !== "success") {
-                    if (response.error?.code === "DATA_EXPORT_RATE_LIMITED") {
-                      throw new Error(t("rateLimited"))
-                    }
-                    throw new Error(
-                      serviceResponseFailureMessage(response, {
-                        invalid: t("invalid"),
-                        fallback: t("submitError"),
-                      })
-                    )
-                  }
-                  setResult({
-                    downloadUrl: response.data?.downloadUrl,
-                    expiresAt: response.data?.expiresAt,
-                  })
-                })(),
-                {
-                  loading: t("submitting"),
-                  success: t("submitSuccess"),
-                  error: (err) =>
-                    err instanceof Error ? err.message : t("submitError"),
-                }
+            const trimmed = values.message?.trim()
+            const response =
+              await securityRpc.security.privacy.dataExport.request({
+                payload: { ...(trimmed ? { message: trimmed } : {}) },
+              })
+            if (response.status !== "success") {
+              if (response.error?.code === "DATA_EXPORT_RATE_LIMITED")
+                throw new Error(t("rateLimited"))
+              throw new Error(
+                serviceResponseFailureMessage(response, {
+                  invalid: t("invalid"),
+                  fallback: t("submitError"),
+                })
               )
-            } catch {
-              /* Toast reports failure. */
             }
+            setResult({
+              downloadUrl: response.data?.downloadUrl,
+              expiresAt: response.data?.expiresAt,
+            })
+            toastManager.add({ title: t("submitSuccess"), type: "success" })
           }}
         >
           <div className="space-y-4">
@@ -118,7 +106,7 @@ export function PrivacyDataExportScreen() {
               description={t("messageDescription")}
             />
             <FormKit.Actions>
-              <FormKit.Submit />
+              <FormKit.Submit pendingChildren={t("submitting")} />
             </FormKit.Actions>
           </div>
         </FormKit>

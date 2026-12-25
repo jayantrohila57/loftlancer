@@ -6,6 +6,14 @@
     "moduleResolution": "Bundler",
     "noEmit": true,
     "paths": {
+      "@features/form-kit": ["../../features/form-kit/src/index.ts"],
+      "@features/form-kit/legacy": ["../../features/form-kit/src/legacy.tsx"],
+      "@features/form-kit/layout": [
+        "../../features/form-kit/src/form-layout.tsx"
+      ],
+      "@features/form/migration-controls": [
+        "../../features/form/src/migration-controls.ts"
+      ],
       "@features/action": ["../../features/action/src/index.ts"],
       "@modules/admin": ["./src/index.ts"],
       "@modules/admin/*": ["./src/*"],

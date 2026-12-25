@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { Button } from "@packages/ui/components/button"
 import { useTranslations } from "next-intl"
 import { useFormState } from "react-hook-form"

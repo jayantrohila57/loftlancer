@@ -38,7 +38,9 @@
     "next-intl": "^4.14.9",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zod": "^4.3.6"
+    "zod": "^4.3.6",
+    "@features/form-kit": "workspace:*",
+    "react-hook-form": "7.91.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",

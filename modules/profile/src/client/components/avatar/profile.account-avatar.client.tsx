@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { FormKit } from "@features/form-kit/legacy"
 import { authClient } from "@packages/better-auth/client"
 import { Button } from "@packages/ui/components/button"
 import { toastManager } from "@packages/ui/components/toast"
@@ -53,20 +53,13 @@ export function ProfileAccountAvatar() {
   async function saveAvatar({ image }: AvatarFormInput) {
     const wasEditingUrl = editingUrl
     try {
-      await toastManager.promise(
-        (async () => {
-          if (image) await verifyImage(image)
-          await persistAvatar(image || null, updateProfile)
-          setEditingUrl(false)
-        })(),
-        {
-          loading: t("savingAvatar"),
-          success: t("avatarUpdated"),
-          error: t("couldNotUpdateYourAvatar"),
-        }
-      )
+      if (image) await verifyImage(image)
+      await persistAvatar(image || null, updateProfile)
+      setEditingUrl(false)
+      toastManager.add({ title: t("avatarUpdated"), type: "success" })
     } catch {
       if (wasEditingUrl) setEditingUrl(true)
+      throw new Error(t("couldNotUpdateYourAvatar"))
     }
   }
 
@@ -84,6 +77,7 @@ export function ProfileAccountAvatar() {
         schema={avatarFormSchema}
         defaultValues={{ image: data.user.image ?? "" }}
         onSubmit={saveAvatar}
+        fallbackError={t("couldNotUpdateYourAvatar")}
       >
         <FormKit.Field
           type="avatar-upload"
@@ -131,7 +125,7 @@ export function ProfileAccountAvatar() {
               >
                 {t("cancel")}
               </Button>
-              <FormKit.Submit />
+              <FormKit.Submit pendingChildren={t("savingAvatar")} />
             </>
           ) : (
             <Button
