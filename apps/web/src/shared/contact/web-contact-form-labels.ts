@@ -1,4 +1,7 @@
-import type { WebContactTopic } from "@/shared/contact/web-contact.schema"
+import type {
+  WebContactTopic,
+  WebContactValidationMessages,
+} from "@/shared/contact/web-contact.schema"
 
 export type WebContactFormLabels = {
   readonly consent: string
@@ -8,6 +11,7 @@ export type WebContactFormLabels = {
     readonly sendFailed: string
     readonly validation: string
   }
+  readonly fieldErrors: WebContactValidationMessages
   readonly message: string
   readonly name: string
   readonly submit: string

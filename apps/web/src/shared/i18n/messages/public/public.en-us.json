@@ -512,6 +512,13 @@
       "honeypot": "",
       "submit": "Send message",
       "success": "Thanks—your message was sent.",
+      "fieldErrors": {
+        "nameLength": "Enter a name between 2 and 120 characters.",
+        "emailInvalid": "Enter a valid email address (up to 254 characters).",
+        "messageLength": "Enter a message between 20 and 5,000 characters.",
+        "consentRequired": "Please confirm that we may process your message to respond.",
+        "topicInvalid": "Select a valid topic."
+      },
       "error": {
         "validation": "Check the fields and try again.",
         "rateLimited": "Too many messages—wait a few minutes and retry.",

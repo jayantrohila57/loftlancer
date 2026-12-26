@@ -1,7 +1,7 @@
 "use client"
 
 import { Checkbox } from "@packages/ui/components/checkbox"
-import { FieldLabel } from "@packages/ui/components/field"
+import { FieldItem, FieldLabel } from "@packages/ui/components/field"
 import type { Ref } from "react"
 import { useRef, useState } from "react"
 import { useFieldKitLocalization } from "../field.localization"
@@ -87,7 +87,7 @@ export function CheckboxGroupField({
                 ? `${optionId}-description`
                 : undefined
               return (
-                <div
+                <FieldItem
                   className={
                     appearance === "card"
                       ? "flex items-start gap-3 rounded-md border p-3 has-[[data-checked]]:border-primary has-[[data-checked]]:bg-primary/5"
@@ -128,7 +128,7 @@ export function CheckboxGroupField({
                       </span>
                     ) : null}
                   </FieldLabel>
-                </div>
+                </FieldItem>
               )
             })}
           </fieldset>
