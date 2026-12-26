@@ -6,6 +6,10 @@
     "moduleResolution": "Bundler",
     "noEmit": true,
     "paths": {
+      "@features/form-kit": ["../../features/form-kit/src/index.ts"],
+      "@features/form-kit/layout": [
+        "../../features/form-kit/src/form-layout.tsx"
+      ],
       "@features/action": ["../../features/action/src/index.ts"],
       "@features/form": ["../../features/form/src/index.ts"],
       "@features/i18n/constants": [
@@ -90,7 +94,8 @@
       "better-auth/plugins/organization": [
         "../../packages/better-auth/node_modules/better-auth/dist/plugins/organization"
       ],
-      "drizzle-orm": ["../../packages/drizzle/node_modules/drizzle-orm"]
+      "drizzle-orm": ["../../packages/drizzle/node_modules/drizzle-orm"],
+      "@features/form/composition": ["../../features/form/src/composition.tsx"]
     }
   },
   "include": ["src", "src/types/**/*.d.ts"],

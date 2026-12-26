@@ -1,6 +1,8 @@
 "use client"
 
-import { FieldKit } from "@features/form"
+import { NumberField } from "@features/field-kit/fields/number"
+import { SwitchField } from "@features/field-kit/fields/switch"
+import { FormKit } from "@features/form-kit"
 import {
   useOrgSessionActiveId,
   useOrgSessionActiveIdPending,
@@ -13,18 +15,14 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@packages/ui/components/empty"
-import { Input } from "@packages/ui/components/input"
 import { Skeleton } from "@packages/ui/components/skeleton"
-import { Switch } from "@packages/ui/components/switch"
 import { toastManager } from "@packages/ui/components/toast"
 import { Bell, Sparkles } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useCallback, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import { z } from "zod"
 
 import { useAiUsageApi } from "../hooks/ai-usage.api"
-
-const toggleSchema = z.object({ enabled: z.boolean() })
 
 function ThresholdRow({
   description,
@@ -51,24 +49,17 @@ function ThresholdRow({
       </div>
       <div className="w-auto shrink-0">
         {readOnly ? (
-          <Switch checked={enabled} disabled aria-label={label} />
+          <SwitchField label={label} hideLabel value={enabled} disabled />
         ) : (
-          <FieldKit
-            schema={toggleSchema}
-            values={{ enabled }}
-            onValuesChange={(next) => {
-              if (typeof next.enabled !== "boolean" || next.enabled === enabled)
-                return
-              onToggle?.(next.enabled)
+          <SwitchField
+            name="enabled"
+            label={label}
+            value={enabled}
+            disabled={disabled}
+            onValueChange={(next) => {
+              if (next !== enabled) onToggle?.(next)
             }}
-          >
-            <FieldKit.Field
-              type="switch"
-              name="enabled"
-              label={label}
-              disabled={disabled}
-            />
-          </FieldKit>
+          />
         )}
       </div>
     </div>
@@ -93,11 +84,20 @@ export function AiUsageLimitsAlertsScreen() {
   const update = useAiUsageApi.useLimitsAlertsUpdate(organizationId)
   const [busy, setBusy] = useState(false)
   const [capDraft, setCapDraft] = useState<string>("")
+  const explicitCapSubmit = useRef(false)
 
   const persist = useCallback(
-    async (patch: Parameters<typeof update.mutateAsync>[0]) => {
+    async (
+      patch: Parameters<typeof update.mutateAsync>[0],
+      errorPresentation: "toast" | "form" = "toast"
+    ) => {
       setBusy(true)
       try {
+        if (errorPresentation === "form") {
+          await update.mutateAsync(patch)
+          toastManager.add({ title: t("aiUsageLimitsSaved"), type: "success" })
+          return
+        }
         await toastManager.promise(update.mutateAsync(patch), {
           loading: t("aiUsageLimitsSaving"),
           success: t("aiUsageLimitsSaved"),
@@ -106,8 +106,9 @@ export function AiUsageLimitsAlertsScreen() {
               ? error.message
               : t("aiUsageLimitsSaveError"),
         })
-      } catch {
-        /* Toast reports failure. */
+      } catch (error) {
+        if (errorPresentation === "form") throw error
+        /* Toast reports failure for standalone switches. */
       } finally {
         setBusy(false)
       }
@@ -225,38 +226,123 @@ export function AiUsageLimitsAlertsScreen() {
           }
         />
         {data.monthlySpendCapEnabled ? (
-          <div className="space-y-2">
-            <label className="text-sm font-medium" htmlFor="ai-monthly-cap">
-              {t("aiUsageLimitsMonthlyCapCredits")}
-            </label>
-            <Input
-              id="ai-monthly-cap"
-              type="number"
-              min={1}
-              disabled={readOnly || busy || update.isPending}
-              value={capValue}
-              onChange={(event) => setCapDraft(event.target.value)}
-            />
-            <p className="text-sm text-muted-foreground">
-              {t("aiUsageLimitsMonthlyCapCreditsHelp")}
-            </p>
-            {!readOnly ? (
-              <Button
-                type="button"
-                disabled={busy || update.isPending}
-                onClick={() => {
-                  const cap = Number.parseInt(capValue, 10)
-                  if (!Number.isFinite(cap) || cap < 1) return
-                  void persist({
-                    monthlySpendCapEnabled: true,
-                    monthlySpendCapCredits: cap,
-                  })
-                }}
-              >
-                {t("submit")}
-              </Button>
-            ) : null}
-          </div>
+          <FormKit
+            key={`${organizationId}:${data.monthlySpendCapCredits ?? "none"}`}
+            schema={z.object({
+              cap: z.string().refine(
+                (value) => {
+                  const cap = Number.parseInt(value, 10)
+                  return Number.isFinite(cap) && cap >= 1
+                },
+                { message: t("aiUsageLimitsMonthlyCapCreditsHelp") }
+              ),
+            })}
+            defaultValues={{ cap: capValue }}
+            isPending={busy || update.isPending}
+            fallbackError={t("aiUsageLimitsSaveError")}
+            mapServerError={(error) => ({
+              form:
+                error instanceof Error
+                  ? error.message
+                  : t("aiUsageLimitsSaveError"),
+            })}
+            onSubmitCapture={(event) => {
+              // Saving an organization spend cap requires the explicit Save
+              // action; entering a value alone must not persist it.
+              if (!explicitCapSubmit.current) {
+                event.preventDefault()
+                event.stopPropagation()
+              }
+              explicitCapSubmit.current = false
+            }}
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                event.target instanceof HTMLInputElement
+              ) {
+                event.preventDefault()
+              }
+            }}
+            onSubmit={async ({ cap: value }) => {
+              if (readOnly || busy || update.isPending) return
+              const cap = Number.parseInt(value, 10)
+              if (!Number.isFinite(cap) || cap < 1) return
+              await persist(
+                {
+                  monthlySpendCapEnabled: true,
+                  monthlySpendCapCredits: cap,
+                },
+                "form"
+              )
+            }}
+            className="space-y-2"
+          >
+            {({ control, formState }) => (
+              <>
+                <FormKit.Field
+                  control={control}
+                  name="cap"
+                  render={({ field, fieldState }) => (
+                    <NumberField
+                      id="ai-monthly-cap"
+                      label={t("aiUsageLimitsMonthlyCapCredits")}
+                      description={t("aiUsageLimitsMonthlyCapCreditsHelp")}
+                      min={1}
+                      name={field.name}
+                      ref={field.ref}
+                      onBlur={field.onBlur}
+                      value={
+                        field.value && Number.isFinite(Number(field.value))
+                          ? Number(field.value)
+                          : null
+                      }
+                      disabled={
+                        readOnly ||
+                        busy ||
+                        update.isPending ||
+                        formState.isSubmitting
+                      }
+                      error={fieldState.error?.message}
+                      onValueChange={(next) => {
+                        const value = next === null ? "" : String(next)
+                        setCapDraft(value)
+                        field.onChange(
+                          value ||
+                            (data.monthlySpendCapCredits !== null
+                              ? String(data.monthlySpendCapCredits)
+                              : "100")
+                        )
+                      }}
+                    />
+                  )}
+                />
+                {!readOnly ? (
+                  <Button
+                    type="button"
+                    loading={busy || update.isPending || formState.isSubmitting}
+                    onClick={(event) => {
+                      if (
+                        !event.currentTarget.form ||
+                        readOnly ||
+                        busy ||
+                        update.isPending ||
+                        formState.isSubmitting
+                      )
+                        return
+                      explicitCapSubmit.current = true
+                      try {
+                        event.currentTarget.form.requestSubmit()
+                      } finally {
+                        explicitCapSubmit.current = false
+                      }
+                    }}
+                  >
+                    {t("submit")}
+                  </Button>
+                ) : null}
+              </>
+            )}
+          </FormKit>
         ) : null}
       </div>
     </div>

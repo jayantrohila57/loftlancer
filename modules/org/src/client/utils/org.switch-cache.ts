@@ -5,6 +5,8 @@ export const ORG_SCOPED_QUERY_ROOTS = [
   "billing",
   "storage",
   "ai-usage",
+  "org",
+  "organization-join-requests",
 ] as const
 
 type OrgScopedQueryClient = Pick<

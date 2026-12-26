@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { isValidOrganizationSlug } from "../org.slug"
 import type { OrganizationSetupV2 } from "./org.setup.schema"
 import { organizationSetupSchemaV2 } from "./org.setup.schema"
 
@@ -37,9 +38,7 @@ export const createOrganizationSchema = organizationSetupSchema.extend({
   name: z.string().trim().min(2).max(100),
   slug: z
     .string()
-    .min(1)
-    .max(100)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    .refine(isValidOrganizationSlug, "Invalid organization URL slug"),
   logo: z.union([z.url(), z.literal("")]).optional(),
 })
 
@@ -47,9 +46,7 @@ export const createOrganizationSchemaV2 = z.object({
   name: z.string().trim().min(2).max(100),
   slug: z
     .string()
-    .min(1)
-    .max(100)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    .refine(isValidOrganizationSlug, "Invalid organization URL slug"),
   logo: z.union([z.url(), z.literal("")]).optional(),
   setup: organizationSetupSchemaV2,
 })

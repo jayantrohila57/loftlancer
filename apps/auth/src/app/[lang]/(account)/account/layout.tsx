@@ -4,6 +4,7 @@ import { AccountUserMenuLoader } from "@modules/shell"
 import { Suspense } from "react"
 import { AuthAccountSessionGate } from "@/shared/auth/auth-account-session-gate"
 import { AuthAccountFormatProvider } from "@/shared/i18n/auth.account-format-provider.client"
+import { AuthAccountBreadcrumbs } from "@/shared/shell/auth-account-breadcrumbs.client"
 import { AuthAccountSessionFallback } from "@/shared/shell/auth-account-session-fallback"
 import { AuthAccountSidebarNav } from "@/shared/shell/auth-account-sidebar-nav"
 import { HeaderLanguageSelector } from "@/shared/shell/auth-header-language-selector"
@@ -20,6 +21,7 @@ export default function AuthAccountLayout({
     <AuthAccountFormatProvider>
       <AuthShellCommandMenu>
         <ShellLayout
+          breadcrumbs={<AuthAccountBreadcrumbs />}
           userMenu={<AccountUserMenuLoader />}
           languageSelector={<HeaderLanguageSelector />}
           navigation={<AuthAccountSidebarNav />}

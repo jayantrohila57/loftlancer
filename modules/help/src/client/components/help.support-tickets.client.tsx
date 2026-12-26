@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { LoftlancerForm } from "@features/form/composition"
 import { useShellNavigation } from "@features/shell"
 import { serviceResponseFailureMessage } from "@modules/auth"
 import { securityRpc } from "@modules/security/client"
@@ -183,66 +183,57 @@ export function HelpSupportTicketsScreen() {
 
       <section className="space-y-3">
         <h3 className="text-sm font-medium">{t("createTitle")}</h3>
-        <FormKit
+        <LoftlancerForm
           defaultValues={{
             category: "account" as const,
             subject: "",
             message: "",
           }}
+          fallbackError={t("errors.create")}
+          mapServerError={(error) => ({
+            form: error instanceof Error ? error.message : t("errors.create"),
+          })}
           onSubmit={async (values) => {
-            try {
-              await toastManager.promise(
-                (async () => {
-                  const response =
-                    await securityRpc.security.help.supportTickets.create({
-                      payload: values,
-                    })
-                  if (response.status !== "success") {
-                    throw new Error(
-                      serviceResponseFailureMessage(response, {
-                        invalid: t("errors.invalid"),
-                        fallback: t("errors.create"),
-                      })
-                    )
-                  }
-                  await refreshTickets()
-                })(),
-                {
-                  loading: t("creating"),
-                  success: t("createSuccess"),
-                  error: (err) =>
-                    err instanceof Error ? err.message : t("errors.create"),
-                }
+            const response =
+              await securityRpc.security.help.supportTickets.create({
+                payload: values,
+              })
+            if (response.status !== "success") {
+              throw new Error(
+                serviceResponseFailureMessage(response, {
+                  invalid: t("errors.invalid"),
+                  fallback: t("errors.create"),
+                })
               )
-            } catch {
-              /* Toast reports failure. */
             }
+            await refreshTickets()
+            toastManager.add({ title: t("createSuccess"), type: "success" })
           }}
           schema={schema}
           variant="embedded"
         >
           <div className="space-y-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               label={t("categoryLabel")}
               name="category"
               options={categoryOptions}
               type="select"
             />
-            <FormKit.Field
+            <LoftlancerForm.Field
               label={t("subjectLabel")}
               name="subject"
               type="text"
             />
-            <FormKit.Field
+            <LoftlancerForm.Field
               label={t("messageLabel")}
               name="message"
               type="textarea"
             />
-            <FormKit.Actions>
-              <FormKit.Submit />
-            </FormKit.Actions>
+            <LoftlancerForm.Actions>
+              <LoftlancerForm.Submit pendingChildren={t("creating")} />
+            </LoftlancerForm.Actions>
           </div>
-        </FormKit>
+        </LoftlancerForm>
       </section>
     </div>
   )

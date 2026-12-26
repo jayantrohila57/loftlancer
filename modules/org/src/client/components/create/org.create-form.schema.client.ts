@@ -1,6 +1,11 @@
 import type { useTranslations } from "next-intl"
 import { z } from "zod"
 
+import {
+  isReservedOrganizationSlug,
+  ORG_SLUG_MAX_LENGTH,
+  ORG_SLUG_PATTERN,
+} from "../../../utils/org.slug"
 import { isValidIanaTimeZone } from "../../../utils/validation/org.timezone"
 
 type UiT = ReturnType<typeof useTranslations<"ui">>
@@ -35,8 +40,15 @@ export function createOrganizationFormSchema(t: UiT) {
         .string()
         .trim()
         .min(1, t("organizationSlugRequired"))
-        .max(100, t("organizationSlugTooLong", { max: 100 }))
-        .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, t("organizationSlugInvalid")),
+        .max(
+          ORG_SLUG_MAX_LENGTH,
+          t("organizationSlugTooLong", { max: ORG_SLUG_MAX_LENGTH })
+        )
+        .regex(ORG_SLUG_PATTERN, t("organizationSlugInvalid"))
+        .refine(
+          (slug) => !isReservedOrganizationSlug(slug),
+          t("organizationSlugAlreadyTaken")
+        ),
       logo: z
         .union([z.url(t("organizationLogoInvalidUrl")), z.literal("")])
         .optional(),

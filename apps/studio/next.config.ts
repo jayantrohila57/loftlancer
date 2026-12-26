@@ -44,6 +44,8 @@ const nextConfig: NextConfig = {
     "@packages/ui",
     "@features/font",
     "@features/form",
+    "@features/form-kit",
+    "@features/field-kit",
     "@features/theme",
     "@features/i18n",
     "@packages/orpc",

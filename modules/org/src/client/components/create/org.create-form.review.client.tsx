@@ -18,7 +18,6 @@ const SECTION_KEYS = [
   ["legal", "organizationCreateSectionLegal"],
   ["branding", "organizationCreateSectionBranding"],
   ["workspace", "organizationCreateSectionWorkspace"],
-  ["team", "organizationCreateSectionTeam"],
 ] as const
 
 const TYPE_LABEL_KEYS = {
@@ -53,12 +52,21 @@ export function OrgCreateFormReview() {
         return values.legalSkipped || values.legal.skipped
           ? t("organizationReviewStatusSkipped")
           : values.legal.legalBusinessName ||
+              values.legal.registrationNumber ||
               values.legal.taxIdNumber ||
               values.legal.taxDocumentUrl
             ? t("organizationReviewStatusProvided")
             : t("organizationReviewStatusOptional")
       default:
-        return t("organizationReviewStatusOptional")
+        return Object.values(values[section]).some((value) =>
+          typeof value === "string"
+            ? value.trim().length > 0
+            : Array.isArray(value)
+              ? value.length > 0
+              : value != null
+        )
+          ? t("organizationReviewStatusProvided")
+          : t("organizationReviewStatusOptional")
     }
   }
 

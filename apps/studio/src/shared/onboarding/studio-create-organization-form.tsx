@@ -1,7 +1,8 @@
 "use client"
 
 import type { ComboboxOption } from "@features/form"
-import { callingCodeForRegion, FormKit, useFormKitFormId } from "@features/form"
+import { callingCodeForRegion } from "@features/form"
+import { LoftlancerForm, useFormKitFormId } from "@features/form/composition"
 import { withClientRetry } from "@modules/auth"
 import { formatOrgClientError } from "@modules/org"
 import { securityRpc } from "@modules/security/client"
@@ -95,12 +96,12 @@ function StudioOnboardingOrganizationTypeSection() {
   )
 
   return (
-    <FormKit.Section
+    <LoftlancerForm.Section
       title={t("onboardingOrganizationTypeTitle")}
       description={t("onboardingOrganizationTypeDescription")}
     >
       <div className="[&_[data-slot=field]]:items-stretch [&_[data-slot=radio-group]]:grid [&_[data-slot=radio-group]]:w-full [&_[data-slot=radio-group]]:min-w-0 [&_[data-slot=radio-group]]:gap-4 [&_[data-slot=radio-group]]:md:grid-cols-2 [&_[data-slot=radio-group]>*]:w-full [&_[data-slot=radio-group]>*]:min-w-0">
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="radio-group"
           name="type"
           label={t("organizationType")}
@@ -109,7 +110,7 @@ function StudioOnboardingOrganizationTypeSection() {
           required
         />
       </div>
-    </FormKit.Section>
+    </LoftlancerForm.Section>
   )
 }
 
@@ -123,19 +124,19 @@ function StudioOnboardingContactSection() {
   )
 
   return (
-    <FormKit.Section
+    <LoftlancerForm.Section
       title={t("onboardingOrganizationContactTitle")}
       description={t("onboardingOrganizationContactDescription")}
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="email"
           name="contact.primaryEmail"
           label={t("organizationPrimaryEmail")}
           description={t("organizationPrimaryEmailDescription")}
           required
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="tel"
           name="contact.businessPhone"
           label={t("organizationBusinessPhoneOptional")}
@@ -143,7 +144,7 @@ function StudioOnboardingContactSection() {
           defaultCallingCode={defaultCallingCode}
         />
       </div>
-    </FormKit.Section>
+    </LoftlancerForm.Section>
   )
 }
 
@@ -243,7 +244,7 @@ export function StudioCreateOrganizationForm() {
   }
 
   return (
-    <FormKit
+    <LoftlancerForm
       schema={schema}
       defaultValues={defaultValues}
       onSubmit={onSubmit}
@@ -255,12 +256,12 @@ export function StudioCreateOrganizationForm() {
         placeholderDefaults={regionalDefaults}
         sessionEmail={session?.user.email}
       />
-      <FormKit.Section
+      <LoftlancerForm.Section
         title={t("onboardingOrganizationBasicsTitle")}
         description={t("onboardingOrganizationBasicsDescription")}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <FormKit.Field
+          <LoftlancerForm.Field
             type="text"
             name="name"
             label={t("organizationName")}
@@ -271,7 +272,7 @@ export function StudioCreateOrganizationForm() {
         </div>
         <StudioOnboardingSlugAutoFill />
         <StudioOnboardingSlugPreview />
-      </FormKit.Section>
+      </LoftlancerForm.Section>
       <StudioOnboardingOrganizationTypeSection />
       <StudioOnboardingContactSection />
       <StudioOnboardingLocationSection
@@ -284,7 +285,7 @@ export function StudioCreateOrganizationForm() {
           <StudioOnboardingCreateSubmit />
         </div>
       </StudioOnboardingPageFooter>
-    </FormKit>
+    </LoftlancerForm>
   )
 }
 
@@ -429,13 +430,13 @@ function StudioOnboardingLocationSection({
 }) {
   const t = useTranslations("ui")
   return (
-    <FormKit.Section
+    <LoftlancerForm.Section
       title={t("onboardingOrganizationLocationTitle")}
       description={t("onboardingOrganizationLocationDescription")}
     >
       <StudioOnboardingLocationCountryCurrencySync />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="combobox"
           name="location.countryCode"
           label={t("organizationCountryCode")}
@@ -444,20 +445,20 @@ function StudioOnboardingLocationSection({
           placeholder={t("searchRegion")}
           required
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="text"
           name="location.city"
           label={t("organizationCityOptional")}
           description={t("organizationOptionalWizardFieldDescription")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="select-timezone"
           name="location.timezone"
           label={t("organizationTimezone")}
           description={t("organizationTimezoneFieldDescription")}
           required
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="combobox"
           name="location.currencyCode"
           label={t("organizationCurrencyCode")}
@@ -466,7 +467,7 @@ function StudioOnboardingLocationSection({
           placeholder={t("searchCurrency")}
           required
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="combobox"
           name="location.defaultLanguage"
           label={t("language")}
@@ -475,6 +476,6 @@ function StudioOnboardingLocationSection({
           placeholder={t("selectLanguage")}
         />
       </div>
-    </FormKit.Section>
+    </LoftlancerForm.Section>
   )
 }

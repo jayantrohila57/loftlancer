@@ -57,7 +57,8 @@ export async function listStudioOrganizationsForSession(lang: string) {
 
 export async function requireStudioOrganization(
   lang: string,
-  slug: string
+  slug: string,
+  options?: { readonly syncActive?: boolean }
 ): Promise<{
   session: StudioSession
   organization: StudioUserOrganization
@@ -75,7 +76,7 @@ export async function requireStudioOrganization(
     "activeOrganizationId" in session.session
       ? session.session.activeOrganizationId
       : null
-  if (activeId !== organization.id) {
+  if (options?.syncActive !== false && activeId !== organization.id) {
     await setStudioActiveOrganization(organization.id)
   }
   return { session, organization }

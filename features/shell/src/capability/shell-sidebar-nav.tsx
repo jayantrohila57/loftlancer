@@ -23,10 +23,7 @@ import { ChevronRight } from "lucide-react"
 import type { ReactNode } from "react"
 import { lazy, Suspense, useEffect, useState } from "react"
 import type { ShellSidebarNavGroup } from "../types/shell-nav.types"
-import {
-  isShellSidebarHrefActive,
-  isShellSidebarSubItemActive,
-} from "../utils/shell-nav.utils"
+import { isShellSidebarSubItemActive } from "../utils/shell-nav.utils"
 import { useShellNavigation } from "./shell.navigation-context"
 
 const ShellSidebarToggle = lazy(() =>
@@ -57,6 +54,9 @@ function SidebarSection({
   readonly initiallyOpen: boolean
 }) {
   const [open, setOpen] = useState(initiallyOpen)
+  useEffect(() => {
+    if (initiallyOpen) setOpen(true)
+  }, [initiallyOpen])
 
   return (
     <Collapsible
@@ -76,6 +76,13 @@ export function ShellSidebarNav({
 }: ShellSidebarNavProps) {
   const { Link, usePathname } = useShellNavigation()
   const pathname = usePathname()
+  const destinations = groups.flatMap((group) =>
+    group.items.flatMap<{ readonly href: string }>((item) =>
+      item.subItems?.length ? item.subItems : [{ href: item.href }]
+    )
+  )
+  const isActive = (href: string) =>
+    isShellSidebarSubItemActive(pathname, href, destinations)
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -99,7 +106,7 @@ export function ShellSidebarNav({
         {leading ? (
           <div className="border-b border-sidebar-border p-2">
             {leadingLabel ? (
-              <span className="sr-only">{leadingLabel}</span>
+              <SidebarGroupLabel>{leadingLabel}</SidebarGroupLabel>
             ) : null}
             {leading}
           </div>
@@ -114,20 +121,15 @@ export function ShellSidebarNav({
                   const subItems = item.subItems ?? []
                   const sectionActive =
                     subItems.length > 0
-                      ? subItems.some((sub) =>
-                          isShellSidebarSubItemActive(
-                            pathname,
-                            sub.href,
-                            subItems
-                          )
-                        )
-                      : isShellSidebarHrefActive(pathname, item.href)
+                      ? subItems.some((sub) => isActive(sub.href))
+                      : isActive(item.href)
 
                   if (subItems.length === 0) {
                     return (
                       <SidebarMenuItem key={item.href}>
                         <SidebarMenuButton
                           isActive={sectionActive}
+                          aria-current={sectionActive ? "page" : undefined}
                           render={<Link href={item.href} />}
                           tooltip={item.label}
                         >
@@ -162,11 +164,10 @@ export function ShellSidebarNav({
                             {subItems.map((sub) => (
                               <SidebarMenuSubItem key={sub.href}>
                                 <SidebarMenuSubButton
-                                  isActive={isShellSidebarSubItemActive(
-                                    pathname,
-                                    sub.href,
-                                    subItems
-                                  )}
+                                  isActive={isActive(sub.href)}
+                                  aria-current={
+                                    isActive(sub.href) ? "page" : undefined
+                                  }
                                   render={<Link href={sub.href} />}
                                 >
                                   {sub.icon && <sub.icon aria-hidden="true" />}

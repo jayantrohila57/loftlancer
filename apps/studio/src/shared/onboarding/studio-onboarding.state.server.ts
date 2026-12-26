@@ -1,10 +1,14 @@
 import "server-only"
 
 import { getDb } from "@packages/drizzle"
-import { studioOnboardingProgress } from "@packages/drizzle/schema"
+import {
+  studioJoinOnboarding,
+  studioOnboardingProgress,
+} from "@packages/drizzle/schema"
 import { eq } from "drizzle-orm"
 import type { StudioOnboardingStepId } from "@/shared/onboarding/studio-onboarding.config"
 import {
+  resolveStudioOnboardingMembership,
   STUDIO_ONBOARDING_STEP_IDS,
   STUDIO_ONBOARDING_STEPS,
   studioOnboardingFirstAccessibleStep,
@@ -22,6 +26,7 @@ export type StudioOnboardingView = {
   readonly totalSteps: number
   readonly progressPercent: number
   readonly finished: boolean
+  readonly joinPending: boolean
   readonly organizationSlug: string | null
   readonly planTier: StudioOnboardingPlanTier | null
 }
@@ -58,14 +63,19 @@ export async function readStudioOnboardingProgressRow(userId: string) {
 
 export function buildStudioOnboardingView(
   organizations: readonly StudioUserOrganization[],
-  row: Awaited<ReturnType<typeof readStudioOnboardingProgressRow>>
+  row: Awaited<ReturnType<typeof readStudioOnboardingProgressRow>>,
+  join: { organizationId: string | null; finishedAt: Date | null } | null = null
 ): StudioOnboardingView {
   const completed = parseCompletedSteps(row?.completedSteps)
   const hasOrganization = organizations.length > 0
   if (hasOrganization) {
     completed.add("organization")
   }
-  const finished = row?.finishedAt != null
+  const membership = resolveStudioOnboardingMembership({
+    organizations,
+    createFinished: row?.finishedAt != null,
+    join,
+  })
   const currentStep = studioOnboardingFirstAccessibleStep(
     completed,
     hasOrganization
@@ -83,8 +93,9 @@ export function buildStudioOnboardingView(
     currentStepNumber,
     totalSteps,
     progressPercent,
-    finished,
-    organizationSlug: organizations[0]?.slug ?? null,
+    finished: membership.finished,
+    joinPending: membership.joinPending,
+    organizationSlug: membership.slug,
     planTier,
   }
 }
@@ -93,8 +104,19 @@ export async function loadStudioOnboardingView(
   userId: string,
   organizations: readonly StudioUserOrganization[]
 ) {
-  const row = await readStudioOnboardingProgressRow(userId)
-  return buildStudioOnboardingView(organizations, row)
+  const db = await requireDb()
+  const [row, [join]] = await Promise.all([
+    readStudioOnboardingProgressRow(userId),
+    db
+      .select({
+        organizationId: studioJoinOnboarding.organizationId,
+        finishedAt: studioJoinOnboarding.finishedAt,
+      })
+      .from(studioJoinOnboarding)
+      .where(eq(studioJoinOnboarding.userId, userId))
+      .limit(1),
+  ])
+  return buildStudioOnboardingView(organizations, row, join ?? null)
 }
 
 export async function upsertStudioOnboardingProgress(
@@ -158,5 +180,6 @@ export function studioOnboardingResumePath(view: StudioOnboardingView) {
   if (view.finished && view.organizationSlug) {
     return `/${view.organizationSlug}`
   }
+  if (view.joinPending) return "/onboarding/join/finish"
   return studioOnboardingStepPath(view.currentStep)
 }

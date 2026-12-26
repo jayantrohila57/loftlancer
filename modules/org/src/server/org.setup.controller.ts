@@ -1,6 +1,7 @@
 import { createFailed } from "@packages/orpc"
 import { ORPCError } from "@packages/orpc/server"
 import { orgRoutes } from "../utils/config/org.config.routes"
+import { canEditOrganizationSettings } from "../utils/org.member-role"
 import {
   orgSetupGetOutputSchema,
   orgSetupPatchInputSchema,
@@ -13,13 +14,16 @@ export const orgSetupController = {
   get: orgProcedure
     .route(orgRoutes.setupGet)
     .output(orgSetupGetOutputSchema)
-    .handler(async ({ context }) =>
-      orgSetupGetOutputSchema.parse(
-        await orgSetupService.get({
-          organizationId: context.organizationId,
+    .handler(async ({ context }) => {
+      if (!canEditOrganizationSettings(context.orgRole)) {
+        throw new ORPCError("FORBIDDEN", {
+          message: "Organization settings require owner or admin access.",
         })
+      }
+      return orgSetupGetOutputSchema.parse(
+        await orgSetupService.get({ organizationId: context.organizationId })
       )
-    ),
+    }),
   patch: orgProcedure
     .route(orgRoutes.setupPatch)
     .use(async ({ next }, _input, output) => {
@@ -50,7 +54,7 @@ export const orgSetupController = {
         await orgSetupService.patch({
           organizationId: context.organizationId,
           patch: input.patch,
-          orgRole: context.orgRole,
+          actorUserId: context.auth.user.id,
         })
       )
     ),

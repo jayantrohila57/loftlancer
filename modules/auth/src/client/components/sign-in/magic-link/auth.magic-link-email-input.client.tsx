@@ -1,31 +1,28 @@
 "use client"
 
-import { Field, FieldLabel } from "@packages/ui/components/field"
-import { Input } from "@packages/ui/components/input"
+import { TextField } from "@features/field-kit/fields/text"
+import { FormKit, useController, useFormKitPending } from "@features/form-kit"
 import { useTranslations } from "next-intl"
 
 import { authSignInLayout } from "../auth.sign-in-layout"
-import { useAuthMagicLinkSignInContext } from "./auth.magic-link-sign-in.context.client"
 
 export function AuthMagicLinkEmailInput() {
   const t = useTranslations("ui")
 
-  const { email, pending, setEmail } = useAuthMagicLinkSignInContext()
-
+  const pending = useFormKitPending()
+  const { field, fieldState } = useController<{ email: string }>({
+    name: "email",
+  })
   return (
-    <Field className={authSignInLayout.magicLink.field}>
-      <FieldLabel htmlFor="auth-magic-link-email">{t("email")}</FieldLabel>
-      <Input
-        autoComplete="email"
-        disabled={pending}
-        id="auth-magic-link-email"
-        name="email"
-        onChange={(event) => setEmail(event.target.value)}
-        required
-        size="lg"
-        type="email"
-        value={email}
-      />
-    </Field>
+    <TextField
+      {...FormKit.bindField({ field, fieldState }, pending)}
+      id="auth-magic-link-email"
+      label={t("email")}
+      autoComplete="email"
+      size="lg"
+      required
+      type="email"
+      className={authSignInLayout.magicLink.field}
+    />
   )
 }

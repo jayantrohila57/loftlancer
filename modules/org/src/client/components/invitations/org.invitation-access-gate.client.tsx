@@ -12,17 +12,24 @@ import {
 import { Mail } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { ReactNode } from "react"
-import { isOrganizationOwnerRole } from "../../../utils/org.member-role"
+import { orgRoleHasPermission } from "../../../shared/org.organization-access-control"
 import {
   useOrgActiveMemberRole,
   useOrgSessionActiveId,
 } from "../../hooks/org.session.client"
 
-export function OrgInvitationAccessGate(props: { children: ReactNode }) {
+export function OrgInvitationAccessGate(props: {
+  children: ReactNode
+  organizationId?: string
+  organizationRole?: string
+}) {
   const t = useTranslations("ui")
   const { Link } = useShellNavigation()
-  const organizationId = useOrgSessionActiveId()
-  const { role, isPending: rolePending } = useOrgActiveMemberRole()
+  const activeId = useOrgSessionActiveId()
+  const active = useOrgActiveMemberRole()
+  const organizationId = props.organizationId ?? activeId
+  const role = props.organizationRole ?? active.role
+  const rolePending = props.organizationRole ? false : active.isPending
 
   if (!organizationId) {
     return (
@@ -45,7 +52,10 @@ export function OrgInvitationAccessGate(props: { children: ReactNode }) {
     )
   }
 
-  if (!rolePending && (!role || !isOrganizationOwnerRole(role))) {
+  if (
+    !rolePending &&
+    (!role || !orgRoleHasPermission(role, "invitationsManage"))
+  ) {
     return (
       <Empty>
         <EmptyHeader>

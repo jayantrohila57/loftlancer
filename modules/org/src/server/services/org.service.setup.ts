@@ -1,75 +1,91 @@
 import { getDb } from "@packages/drizzle"
-import { createError, createSuccess } from "@packages/orpc"
+import { member, organization } from "@packages/drizzle/schema"
+import { createSuccess } from "@packages/orpc"
 import { ORPCError } from "@packages/orpc/server"
-import type { z } from "zod"
+import { and, eq } from "drizzle-orm"
 import { canEditOrganizationSettings } from "../../utils/org.member-role"
-import type {
-  OrganizationSetupV2,
-  organizationSetupPatchSchema,
-} from "../../utils/validation/org.setup.schema"
-import { organizationSetupSchemaV2 } from "../../utils/validation/org.setup.schema"
+import type { SetupPatch } from "../../utils/org.setup-merge"
+import { mergeSetup } from "../../utils/org.setup-merge"
 import { provisionOrganizationSetupV2 } from "../repositories/org.repository.setup-provision"
 import { readOrganizationSetupV2 } from "../repositories/org.repository.setup-read"
-
-type SetupPatch = z.infer<typeof organizationSetupPatchSchema>
-
-function mergeSetup(
-  current: OrganizationSetupV2,
-  patch: SetupPatch
-): OrganizationSetupV2 {
-  return organizationSetupSchemaV2.parse({
-    version: 2,
-    basics: { ...current.basics, ...patch.basics },
-    business: { ...current.business, ...patch.business },
-    contact: { ...current.contact, ...patch.contact },
-    location: { ...current.location, ...patch.location },
-    legal: { ...current.legal, ...patch.legal },
-    branding: { ...current.branding, ...patch.branding },
-    workspace: { ...current.workspace, ...patch.workspace },
-    team: { ...current.team, ...patch.team },
-  })
-}
+import { recordManagementEvent } from "./org.service.management-history"
 
 export const orgSetupService = {
   async get({ organizationId }: { organizationId: string }) {
     const setup = await readOrganizationSetupV2(organizationId)
     return createSuccess({ setup }, "Organization setup loaded.")
   },
-  async patch({
-    organizationId,
-    patch,
-    orgRole,
-  }: {
+  async patch(input: {
     organizationId: string
     patch: SetupPatch
-    orgRole: string
+    actorUserId: string
   }) {
-    if (!canEditOrganizationSettings(orgRole)) {
-      throw new ORPCError("FORBIDDEN", {
-        message: "Only organization owners and admins can edit setup.",
-        data: { code: "rbac.forbidden" },
-      })
-    }
-    const current = await readOrganizationSetupV2(organizationId)
-    if (!current) {
-      return createError("Organization setup not found.", {
-        code: "ORG_SETUP_NOT_FOUND",
-      })
-    }
-    const nextSetup = mergeSetup(current, patch)
-    const db = getDb()
-    if (!db) {
-      throw new ORPCError("SERVICE_UNAVAILABLE", {
-        message: "Database unavailable.",
-      })
-    }
-    await db.transaction(async (tx) => {
-      await provisionOrganizationSetupV2({
-        organizationId,
-        setup: nextSetup,
-        tx,
-      })
-    })
-    return createSuccess({ setup: nextSetup }, "Organization setup updated.")
+    const setup = await saveOrganizationSetupDraft(input)
+    return createSuccess({ setup }, "Organization setup updated.")
   },
+}
+
+/** Editable draft, including a minimally-created organization with missing sections. */
+export async function readOrganizationSetupDraft(organizationId: string) {
+  return readOrganizationSetupV2(organizationId, { allowPartial: true })
+}
+
+/** Explicit tenant and current membership, serialized profile writes. */
+export async function saveOrganizationSetupDraft(input: {
+  organizationId: string
+  actorUserId: string
+  patch: SetupPatch
+}) {
+  const db = getDb()
+  if (!db)
+    throw new ORPCError("SERVICE_UNAVAILABLE", {
+      message: "Database unavailable.",
+    })
+  return db.transaction(async (tx) => {
+    const [org] = await tx
+      .select({ id: organization.id })
+      .from(organization)
+      .where(eq(organization.id, input.organizationId))
+      .for("update")
+    if (!org)
+      throw new ORPCError("FORBIDDEN", { message: "Organization unavailable." })
+    const [membership] = await tx
+      .select({ role: member.role })
+      .from(member)
+      .where(
+        and(
+          eq(member.organizationId, input.organizationId),
+          eq(member.userId, input.actorUserId)
+        )
+      )
+      .for("update")
+    if (!membership || !canEditOrganizationSettings(membership.role)) {
+      throw new ORPCError("FORBIDDEN", {
+        message: "Only owners and admins can edit organization settings.",
+      })
+    }
+    const current = await readOrganizationSetupV2(input.organizationId, {
+      allowPartial: true,
+      executor: tx,
+    })
+    if (!current)
+      throw new ORPCError("SERVICE_UNAVAILABLE", {
+        message: "Organization settings unavailable.",
+      })
+    const setup = mergeSetup(current, input.patch)
+    await provisionOrganizationSetupV2({
+      organizationId: input.organizationId,
+      setup,
+      tx,
+    })
+    await recordManagementEvent(
+      {
+        organizationId: input.organizationId,
+        actorUserId: input.actorUserId,
+        action: "organization.profile.updated",
+      },
+      tx
+    )
+    return setup
+  })
 }

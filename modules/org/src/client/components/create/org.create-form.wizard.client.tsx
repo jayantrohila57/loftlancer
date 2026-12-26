@@ -130,7 +130,6 @@ const PHASE_LABEL_KEYS = [
   "organizationCreateSectionLegal",
   "organizationCreateSectionBranding",
   "organizationCreateSectionWorkspace",
-  "organizationCreateSectionTeam",
   "organizationCreateSectionReview",
 ] as const
 

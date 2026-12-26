@@ -1,6 +1,7 @@
 "use client"
 
-import { FieldKit, FormKit } from "@features/form"
+import { SelectField } from "@features/field-kit/fields/select"
+import { LoftlancerForm } from "@features/form/composition"
 import { useShellNavigation } from "@features/shell"
 import { authClient } from "@packages/better-auth/client"
 import { Button } from "@packages/ui/components/button"
@@ -16,7 +17,6 @@ import { toastManager } from "@packages/ui/components/toast"
 import { Users } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useMemo, useState } from "react"
-import { z } from "zod"
 import { formatOrgClientError } from "../../../utils/org.client-error"
 import type { OrgProductMemberRole } from "../../../utils/org.member-role"
 import {
@@ -75,10 +75,6 @@ function roleLabel(role: OrgProductMemberRole, t: UiTranslate): string {
   return t("organizationRoleMember")
 }
 
-const memberRoleFieldSchema = z.object({
-  role: z.enum(["member", "manager", "admin"]),
-})
-
 function OrgMemberRoleSelect({
   value,
   disabled,
@@ -99,30 +95,22 @@ function OrgMemberRoleSelect({
   }))
 
   return (
-    <FieldKit
-      schema={memberRoleFieldSchema}
-      values={{ role: value }}
-      onValuesChange={(next) => {
-        if (disabled) return
+    <SelectField
+      name="role"
+      label={t("organizationMembersRoleColumn")}
+      value={value}
+      options={roleOptions}
+      disabled={disabled}
+      onValueChange={(next) => {
         if (
-          next.role !== "member" &&
-          next.role !== "manager" &&
-          next.role !== "admin"
-        ) {
+          disabled ||
+          (next !== "member" && next !== "manager" && next !== "admin") ||
+          next === value
+        )
           return
-        }
-        if (next.role === value) return
-        onPick(next.role)
+        onPick(next)
       }}
-    >
-      <FieldKit.Field
-        name="role"
-        type="select"
-        label={t("organizationMembersRoleColumn")}
-        options={roleOptions}
-        disabled={disabled}
-      />
-    </FieldKit>
+    />
   )
 }
 
@@ -144,7 +132,7 @@ function OrgMembersInviteForm({
   ]
 
   return (
-    <FormKit
+    <LoftlancerForm
       variant="embedded"
       schema={schema}
       defaultValues={{ email: "", role: "member" }}
@@ -183,21 +171,21 @@ function OrgMembersInviteForm({
           {t("organizationInviteMemberTitle")}
         </p>
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,10rem)_auto] sm:items-end">
-          <FormKit.Field
+          <LoftlancerForm.Field
             name="email"
             type="email"
             label={t("organizationInviteEmail")}
           />
-          <FormKit.Field
+          <LoftlancerForm.Field
             name="role"
             type="select"
             label={t("organizationInviteRole")}
             options={inviteRoleOptions}
           />
-          <FormKit.Submit />
+          <LoftlancerForm.Submit />
         </div>
       </div>
-    </FormKit>
+    </LoftlancerForm>
   )
 }
 

@@ -47,7 +47,10 @@
     "@modules/ai-usage": "workspace:*",
     "@modules/activity": "workspace:*",
     "@modules/security": "workspace:*",
-    "@features/form": "workspace:*"
+    "@features/form": "workspace:*",
+    "@features/form-kit": "workspace:*",
+    "react-hook-form": "7.91.0",
+    "@features/field-kit": "workspace:*"
   },
   "devDependencies": {
     "@packages/typescript-config": "workspace:*",

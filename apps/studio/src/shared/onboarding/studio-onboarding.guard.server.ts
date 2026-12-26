@@ -32,6 +32,9 @@ export async function requireStudioOnboardingStep(
   if (view.finished && view.organizationSlug) {
     redirectStudio(lang, `/${view.organizationSlug}`)
   }
+  if (view.joinPending) {
+    redirectStudio(lang, "/onboarding/join/finish")
+  }
 
   if (stepId === "organization" && organizations.length > 0) {
     redirectStudio(lang, studioOnboardingStepPath(view.currentStep))

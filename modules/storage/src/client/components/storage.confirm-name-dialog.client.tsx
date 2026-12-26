@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { LoftlancerForm } from "@features/form/composition"
 import {
   AlertDialog,
   AlertDialogClose,
@@ -22,6 +22,7 @@ type StorageConfirmNameDialogProps = {
   description: string
   expectedName: string
   confirmLabel: string
+  errorLabel: string
   pending?: boolean
   onOpenChange: (open: boolean) => void
   onConfirm: () => void | Promise<void>
@@ -57,6 +58,7 @@ export function StorageConfirmNameDialog({
   description,
   expectedName,
   confirmLabel,
+  errorLabel,
   pending = false,
   onOpenChange,
   onConfirm,
@@ -87,17 +89,20 @@ export function StorageConfirmNameDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
-        <FormKit
+        <LoftlancerForm
           key={open ? expectedName : "closed"}
           variant="embedded"
           schema={schema}
           defaultValues={{ confirmName: "" }}
+          fallbackError={errorLabel}
+          mapServerError={() => ({ form: errorLabel })}
+          isPending={pending}
           onSubmit={async () => {
             await onConfirm()
           }}
         >
           <div className="space-y-4 px-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               name="confirmName"
               type="text"
               label={t("storageTypeFileNameToConfirm")}
@@ -109,15 +114,15 @@ export function StorageConfirmNameDialog({
             <AlertDialogClose disabled={pending}>
               {t("cancel")}
             </AlertDialogClose>
-            <FormKit.Actions className="p-0">
+            <LoftlancerForm.Actions className="p-0">
               <ConfirmSubmitButton
                 label={confirmLabel}
                 pending={pending}
                 expectedName={expectedName}
               />
-            </FormKit.Actions>
+            </LoftlancerForm.Actions>
           </AlertDialogFooter>
-        </FormKit>
+        </LoftlancerForm>
       </AlertDialogPopup>
     </AlertDialog>
   )

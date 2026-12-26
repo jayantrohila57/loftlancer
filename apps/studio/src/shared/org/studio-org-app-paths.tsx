@@ -32,7 +32,7 @@ export function StudioOrgAppPathsProvider({
       createOrganizationUrl: absoluteStudioPath(locale, "/organizations/new"),
       organizationSettingsUrl: (org) =>
         org?.slug
-          ? absoluteStudioPath(locale, studioSettingsPath(org.slug, "/general"))
+          ? absoluteStudioPath(locale, studioSettingsPath(org.slug))
           : absoluteStudioPath(locale, "/settings"),
       organizationsInvitationsUrl: absoluteStudioPath(
         locale,

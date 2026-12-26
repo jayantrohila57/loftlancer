@@ -1,30 +1,28 @@
 "use client"
 
-import { Field, FieldLabel } from "@packages/ui/components/field"
-import { Input } from "@packages/ui/components/input"
+import { TextField } from "@features/field-kit/fields/text"
+import { FormKit, useController, useFormKitPending } from "@features/form-kit"
 import { useTranslations } from "next-intl"
 
 import { authSignInLayout } from "../auth.sign-in-layout"
-import { useAuthSsoSignInContext } from "./auth.sso-sign-in.context.client"
 
 export function AuthSsoEmailInput() {
   const t = useTranslations("ui")
-  const { email, pending, setEmail } = useAuthSsoSignInContext()
-
+  const pending = useFormKitPending()
+  const { field, fieldState } = useController<{ email: string }>({
+    name: "email",
+  })
   return (
-    <Field className={authSignInLayout.magicLink.field}>
-      <FieldLabel>{t("workEmail")}</FieldLabel>
-      <Input
-        autoComplete="email"
-        disabled={pending}
-        name="email"
-        onChange={(event) => setEmail(event.target.value)}
-        placeholder={t("workEmailPlaceholder")}
-        required
-        size="lg"
-        type="email"
-        value={email}
-      />
-    </Field>
+    <TextField
+      {...FormKit.bindField({ field, fieldState }, pending)}
+      id="auth-sso-email"
+      label={t("workEmail")}
+      autoComplete="email"
+      size="lg"
+      required
+      type="email"
+      placeholder={t("workEmailPlaceholder")}
+      className={authSignInLayout.magicLink.field}
+    />
   )
 }

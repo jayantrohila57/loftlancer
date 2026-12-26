@@ -6,6 +6,10 @@
     "moduleResolution": "Bundler",
     "noEmit": true,
     "paths": {
+      "@features/form-kit": ["../../features/form-kit/src/index.ts"],
+      "@features/form-kit/layout": [
+        "../../features/form-kit/src/form-layout.tsx"
+      ],
       "@packages/better-auth/client": [
         "../../packages/better-auth/src/integration/better-auth.client.ts"
       ],
@@ -25,7 +29,8 @@
       "next/navigation": ["../../apps/auth/node_modules/next/navigation.d.ts"],
       "next-intl": ["../../apps/auth/node_modules/next-intl"],
       "lucide-react": ["../../apps/auth/node_modules/lucide-react"],
-      "zod": ["../../apps/auth/node_modules/zod"]
+      "zod": ["../../apps/auth/node_modules/zod"],
+      "@features/form/composition": ["../../features/form/src/composition.tsx"]
     }
   },
   "include": ["src"],

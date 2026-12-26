@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { LoftlancerForm } from "@features/form/composition"
 import type { AppearancePreferences } from "@modules/appearance-preferences/utils"
 import { AuthSessionEndedNotice } from "@modules/auth"
 import { RegionalLoadError } from "@modules/regional-preferences/client"
@@ -166,14 +166,14 @@ export function AuthAccountAppearanceOverview() {
   if (sessionPending || (userId && query.isPending && !query.data)) {
     panelBody = (
       <div className={appearanceOverviewBodyMinHeightClass}>
-        <FormKit.Section
+        <LoftlancerForm.Section
           description={t("overviewAppearanceSectionDetail")}
           title={t("overviewGroupAppearance")}
         >
           <AppearanceOverviewFieldsSkeleton
             fieldIds={APPEARANCE_FIELDS.map((field) => field.fieldId)}
           />
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       </div>
     )
   } else if (!userId) {
@@ -200,7 +200,7 @@ export function AuthAccountAppearanceOverview() {
           <Palette className="size-4 shrink-0" aria-hidden="true" />
           {t("overviewStatus")}
         </p>
-        <FormKit.Section
+        <LoftlancerForm.Section
           description={t("overviewAppearanceSectionDetail")}
           title={t("overviewGroupAppearance")}
         >
@@ -214,7 +214,7 @@ export function AuthAccountAppearanceOverview() {
             t={t}
             unsetBadgeLabel={unsetBadgeLabel}
           />
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       </>
     )
   }

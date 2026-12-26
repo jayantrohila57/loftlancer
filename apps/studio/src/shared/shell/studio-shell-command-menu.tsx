@@ -2,10 +2,7 @@
 
 import { createActionRegistry } from "@features/action"
 import type { CommandPaletteItem } from "@features/command"
-import {
-  createNavigationRegistry,
-  defineHomeNavigationItems,
-} from "@features/navigation"
+import { createNavigationRegistry } from "@features/navigation"
 import { ShellCommandMenu } from "@features/shell"
 import { useTheme } from "@features/theme"
 import { createRuntimeLogger } from "@packages/logger"
@@ -14,15 +11,20 @@ import { useTranslations } from "next-intl"
 import type { ReactNode } from "react"
 import { useCallback, useMemo } from "react"
 import { useRouter } from "@/shared/i18n/studio.i18n"
+import { studioOrgRoleAccess } from "@/shared/org/studio-org-access"
+import { studioOrganizationsNavigationItems } from "./studio-organizations-nav"
+import { studioSettingsNavigationItems } from "./studio-settings-nav"
+import { studioWorkspaceNavigationItems } from "./studio-workspace-nav"
 
 export interface StudioShellCommandMenuProps {
   readonly children: ReactNode
   readonly groupLabel: string
+  readonly organization?: { slug: string; role: string }
 }
 
 export function StudioShellCommandMenu({
   children,
-  groupLabel,
+  organization,
 }: StudioShellCommandMenuProps) {
   const t = useTranslations("command")
   const tUi = useTranslations("ui")
@@ -51,17 +53,31 @@ export function StudioShellCommandMenu({
     [commandLogger]
   )
 
-  const navigationRegistry = useMemo(
-    () =>
-      createNavigationRegistry({
-        items: defineHomeNavigationItems({
-          groupLabel,
-          homeDescription: t("homeDescription"),
-          homeLabel: tUi("home"),
+  const navigationRegistry = useMemo(() => {
+    const tUiKey = tUi as (key: string) => string
+    const tCommand = t as (key: string) => string
+    const organizations = studioOrganizationsNavigationItems({
+      t: tUiKey,
+      tCommand,
+    })
+    if (!organization) return createNavigationRegistry({ items: organizations })
+    return createNavigationRegistry({
+      items: [
+        ...organizations,
+        ...studioWorkspaceNavigationItems({
+          slug: organization.slug,
+          t: tUiKey,
+          tCommand,
         }),
-      }),
-    [groupLabel, t, tUi]
-  )
+        ...studioSettingsNavigationItems({
+          slug: organization.slug,
+          access: studioOrgRoleAccess(organization.role),
+          rolePending: false,
+          t: tUiKey,
+        }),
+      ],
+    })
+  }, [t, tUi, organization])
 
   const labels = useMemo(
     () => ({

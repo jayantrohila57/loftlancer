@@ -1,7 +1,7 @@
 "use client"
 
 import type { ComboboxOption } from "@features/form"
-import { FormKit } from "@features/form"
+import { LoftlancerForm } from "@features/form/composition"
 import { clientEnv } from "@packages/t3-env/client"
 import {
   Alert,
@@ -18,7 +18,6 @@ import {
   OrgCreateSlugAutoFill,
   OrgCreateSlugPreview,
 } from "./org.create-form.slug-fields.client"
-import { uploadOrgWizardImageStub } from "./org.create-form.upload.client"
 
 type OrganizationFormValues = z.infer<
   ReturnType<typeof createOrganizationFormSchema>
@@ -38,7 +37,7 @@ export function OrgCreateWizardStepBasics({
   const t = useTranslations("ui")
   return (
     <div className="flex w-full flex-col gap-4">
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="name"
         label={t("organizationName")}
@@ -46,7 +45,7 @@ export function OrgCreateWizardStepBasics({
         required
       />
       <OrgCreateSlugAutoFill<OrganizationFormValues> />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="slug"
         label={t("organizationSlug")}
@@ -54,7 +53,7 @@ export function OrgCreateWizardStepBasics({
         required
       />
       <OrgCreateSlugPreview<OrganizationFormValues> />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="radio-group"
         name="basics.type"
         label={t("organizationType")}
@@ -63,28 +62,20 @@ export function OrgCreateWizardStepBasics({
         card
         required
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="basics.tagline"
         label={t("organizationTaglineOptional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="textarea"
         name="basics.description"
         label={t("organizationDescriptionOptional")}
         description={t("organizationDescriptionFieldDescription")}
         maxLength={500}
       />
-      <FormKit.Field
-        type="avatar-upload"
-        name="basics.logoUrl"
-        layout="inline"
-        label={t("organizationLogoOptional")}
-        description={t("organizationLogoUploadBlockerNotice")}
-        upload={uploadOrgWizardImageStub}
-      />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="url"
         name="logo"
         label={t("organizationLogoUrlFallback")}
@@ -98,25 +89,25 @@ export function OrgCreateWizardStepBusiness() {
   const t = useTranslations("ui")
   return (
     <div className="flex w-full flex-col gap-4">
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="business.industry"
         label={t("organizationIndustryOptional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="business.category"
         label={t("organizationCategoryOptional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="url"
         name="business.website"
         label={t("organizationWebsiteOptional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="url"
         name="business.portfolioUrl"
         label={t("organizationPortfolioOptional")}
@@ -130,26 +121,26 @@ export function OrgCreateWizardStepContact() {
   const t = useTranslations("ui")
   return (
     <div className="flex w-full flex-col gap-4">
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="email"
         name="contact.primaryEmail"
         label={t("organizationPrimaryEmail")}
         description={t("organizationPrimaryEmailDescription")}
         required
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="email"
         name="contact.alternativeEmail"
         label={t("organizationAlternativeEmailOptional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="email"
         name="contact.supportEmail"
         label={t("organizationSupportEmailOptional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="tel"
         name="contact.businessPhone"
         label={t("organizationBusinessPhoneOptional")}
@@ -171,7 +162,7 @@ export function OrgCreateWizardStepLocation({
   const t = useTranslations("ui")
   return (
     <div className="flex w-full flex-col gap-4">
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="combobox"
         name="location.countryCode"
         label={t("organizationCountryCode")}
@@ -180,44 +171,44 @@ export function OrgCreateWizardStepLocation({
         placeholder={t("searchRegion")}
         required
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="location.city"
         label={t("organizationCityOptional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="location.addressLine1"
         label={t("organizationAddressLine1Optional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="location.addressLine2"
         label={t("organizationAddressLine2Optional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="location.postalCode"
         label={t("organizationPostalCodeOptional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="address-map"
         name="location.geo"
         label={t("organizationMapPinOptional")}
         workerUrl={mapWorkerUrl}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="select-timezone"
         name="location.timezone"
         label={t("organizationTimezone")}
         description={t("organizationTimezoneFieldDescription")}
         required
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="combobox"
         name="location.currencyCode"
         label={t("organizationCurrencyCode")}
@@ -246,7 +237,7 @@ export function OrgCreateWizardStepLegal() {
           <AlertDescription>
             {t("organizationLegalFreelancerBannerDescription")}
           </AlertDescription>
-          <FormKit.Field
+          <LoftlancerForm.Field
             type="checkbox"
             name="legalSkipped"
             label={t("organizationLegalSkipNotApplicable")}
@@ -256,25 +247,25 @@ export function OrgCreateWizardStepLegal() {
       ) : null}
       {!legalSkipped ? (
         <>
-          <FormKit.Field
+          <LoftlancerForm.Field
             type="text"
             name="legal.legalBusinessName"
             label={t("organizationLegalBusinessNameOptional")}
             description={t("organizationOptionalWizardFieldDescription")}
           />
-          <FormKit.Field
+          <LoftlancerForm.Field
             type="text"
             name="legal.registrationNumber"
             label={t("organizationRegistrationNumberOptional")}
             description={t("organizationOptionalWizardFieldDescription")}
           />
-          <FormKit.Field
+          <LoftlancerForm.Field
             type="text"
             name="legal.taxIdNumber"
             label={t("organizationTaxIdOptional")}
             description={t("organizationOptionalWizardFieldDescription")}
           />
-          <FormKit.Field
+          <LoftlancerForm.Field
             type="url"
             name="legal.taxDocumentUrl"
             label={t("organizationTaxDocumentOptional")}
@@ -287,7 +278,7 @@ export function OrgCreateWizardStepLegal() {
         </p>
       )}
       {!isFreelancer && !legalSkipped ? (
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="checkbox"
           name="legalSkipped"
           label={t("organizationLegalSkipNotApplicable")}
@@ -312,25 +303,23 @@ export function OrgCreateWizardStepBranding() {
   const t = useTranslations("ui")
   return (
     <div className="flex w-full flex-col gap-4">
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="branding.displayName"
         label={t("organizationDisplayNameOptional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="branding.brandColor"
         label={t("organizationBrandColorOptional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
-        type="avatar-upload"
+      <LoftlancerForm.Field
+        type="url"
         name="branding.primaryLogoUrl"
-        layout="inline"
         label={t("organizationPrimaryLogoOptional")}
-        upload={uploadOrgWizardImageStub}
-        description={t("organizationLogoUploadBlockerNotice")}
+        description={t("organizationLogoFieldDescription")}
       />
     </div>
   )
@@ -340,7 +329,7 @@ export function OrgCreateWizardStepWorkspace() {
   const t = useTranslations("ui")
   return (
     <div className="flex w-full flex-col gap-4">
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="select"
         name="workspace.defaultMemberRole"
         label={t("organizationDefaultMemberRoleOptional")}
@@ -350,7 +339,7 @@ export function OrgCreateWizardStepWorkspace() {
           { value: "manager", label: t("organizationRoleManager") },
         ]}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="workspace.projectNumberPrefix"
         label={t("organizationProjectPrefixOptional")}
@@ -367,13 +356,13 @@ export function OrgCreateWizardStepTeam() {
       <p className="text-sm text-muted-foreground">
         {t("organizationTeamStepDescription")}
       </p>
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="textarea"
         name="team.inviteEmails"
         label={t("organizationInviteEmailsOptional")}
         description={t("organizationInviteEmailsHint")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="team.firstTeamName"
         label={t("organizationFirstTeamNameOptional")}
@@ -431,8 +420,6 @@ export function OrgCreateWizardSections({
     case 7:
       return <OrgCreateWizardStepWorkspace />
     case 8:
-      return <OrgCreateWizardStepTeam />
-    case 9:
       return <OrgCreateFormReview />
     default:
       return null

@@ -1,5 +1,6 @@
 "use client"
 
+import { fileUploaderPlugin } from "@features/field-kit/plugins/file-uploader"
 import {
   ORG_OWNER_MEMBER_ROLE,
   useOrgActiveMemberRole,
@@ -43,7 +44,6 @@ import {
   HardDrive,
   MoreHorizontal,
   Trash2,
-  Upload,
   Users,
 } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
@@ -124,9 +124,9 @@ export function StorageFilesScreen() {
     [t]
   )
 
-  async function handleFilesSelected(files: FileList | null) {
+  async function handleFilesSelected(files: readonly File[]) {
     if (!files?.length || uploading) return
-    const file = files.item(0)
+    const file = files[0]
     if (!file) return
     setUploading(true)
     try {
@@ -180,16 +180,11 @@ export function StorageFilesScreen() {
     if (!trashTarget) return
     setTrashPending(true)
     try {
-      await toastManager.promise(fileActions.trashItem(trashTarget.id), {
-        loading: t("storageTrashMoving"),
-        success: t("storageTrashMoved"),
-        error: t("storageTrashMoveError"),
-      })
+      await fileActions.trashItem(trashTarget.id)
+      toastManager.add({ title: t("storageTrashMoved"), type: "success" })
       setTrashOpen(false)
       setTrashTarget(null)
       await list.refetch()
-    } catch {
-      /* toast reports failure */
     } finally {
       setTrashPending(false)
     }
@@ -286,22 +281,15 @@ export function StorageFilesScreen() {
           ) : null}
         </div>
         <div className="flex items-center gap-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            className="sr-only"
+          <fileUploaderPlugin.Component
+            label={t("storageUploadFile")}
+            hideLabel
+            buttonLabel={t("storageUploadFile")}
+            inputRef={fileInputRef}
             disabled={uploading}
-            onChange={(event) => void handleFilesSelected(event.target.files)}
+            onValueChange={(files) => void handleFilesSelected(files)}
+            className="w-auto"
           />
-          <Button
-            type="button"
-            size="sm"
-            disabled={uploading}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Upload className="size-4" />
-            {t("storageUploadFile")}
-          </Button>
         </div>
       </div>
 
@@ -513,6 +501,7 @@ export function StorageFilesScreen() {
         description={t("storageTrashConfirmDescription")}
         expectedName={trashTarget?.displayName ?? ""}
         confirmLabel={t("storageMoveToTrash")}
+        errorLabel={t("storageTrashMoveError")}
         pending={trashPending}
         onOpenChange={setTrashOpen}
         onConfirm={confirmTrash}

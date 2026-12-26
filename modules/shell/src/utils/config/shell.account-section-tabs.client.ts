@@ -76,7 +76,23 @@ export function accountSectionTabs(
         value: "general",
       },
     ],
-    activity: [],
+    activity: [
+      {
+        href: "/account/security/user-activity",
+        label: translate("accountActivity"),
+        value: "user-activity",
+      },
+      {
+        href: "/account/security/activity",
+        label: translate("securityActivity"),
+        value: "activity",
+      },
+      {
+        href: "/account/security/user-activity/data-management",
+        label: translate("dataManagement"),
+        value: "data-management",
+      },
+    ],
     permissions: [],
     organization: [],
     security: [
@@ -99,16 +115,6 @@ export function accountSectionTabs(
         href: "/account/security/device-authorization",
         label: translate("deviceAuthorization"),
         value: "device-authorization",
-      },
-      {
-        href: "/account/security/user-activity",
-        label: translate("accountActivity"),
-        value: "user-activity",
-      },
-      {
-        href: "/account/security/activity",
-        label: translate("securityActivity"),
-        value: "activity",
       },
       {
         href: "/account/security/permissions",

@@ -19,7 +19,7 @@ Copy `apps/studio/.env.example` to `apps/studio/.env` and `apps/studio/.env.loca
 
 `GET http://localhost:3003/api/health/db` — `@modules/health`.
 
-Studio's home page requires a verified Better Auth session. Configure the same `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, and `DATABASE_URL` as the auth app. Signed-out visitors are sent to Auth with a return destination; organization membership is not implemented yet.
+Studio's home page requires a verified Better Auth session. Configure the same `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, and `DATABASE_URL` as the auth app. Signed-out visitors are sent to Auth with a return destination; organization membership is enforced against the route-selected organization. See [Studio organization management](studio-organization-management.md) for the current settings, role policy, history migration and rollout checks.
 
 ## PWA
 

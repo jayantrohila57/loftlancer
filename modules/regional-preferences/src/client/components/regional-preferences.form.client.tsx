@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { LoftlancerForm } from "@features/form/composition"
 import { defaultSupportedLocales } from "@features/i18n/constants"
 import { buildPathnamePreservingBrowserQuery } from "@features/i18n/pathname"
 import { useShellNavigation } from "@features/shell"
@@ -232,34 +232,30 @@ export function AuthAccountRegionalForm({
   async function save(values: z.infer<typeof formSchema>) {
     const parsed = parseRegionalFormUpdate(section, values)
     if (!parsed.success) throw new Error(t("invalid"))
-    await toastManager.promise(
-      (async () => {
-        const result = await securityRpc.security.regionalPreferences.update({
-          payload: parsed.data,
-        })
-        const failure = regionalSaveErrorMessage(
-          result,
-          t("invalid"),
-          t("saveError"),
-          parsed
-        )
-        if (failure) throw new Error(failure)
-        queryClient.setQueryData(queryKey, result.data)
-        await queryClient.invalidateQueries({
-          queryKey: ["regionalPreferences"],
-        })
-        if (
-          section === "language" &&
-          values.value &&
-          hasLocale(defaultSupportedLocales, values.value)
-        ) {
-          router.replace(buildPathnamePreservingBrowserQuery(pathname), {
-            locale: values.value,
-          })
-        } else router.refresh()
-      })(),
-      { loading: t("saving"), success: t("saved"), error: t("saveError") }
+    const result = await securityRpc.security.regionalPreferences.update({
+      payload: parsed.data,
+    })
+    const failure = regionalSaveErrorMessage(
+      result,
+      t("invalid"),
+      t("saveError"),
+      parsed
     )
+    if (failure) throw new Error(failure)
+    queryClient.setQueryData(queryKey, result.data)
+    await queryClient.invalidateQueries({
+      queryKey: ["regionalPreferences"],
+    })
+    if (
+      section === "language" &&
+      values.value &&
+      hasLocale(defaultSupportedLocales, values.value)
+    ) {
+      router.replace(buildPathnamePreservingBrowserQuery(pathname), {
+        locale: values.value,
+      })
+    } else router.refresh()
+    toastManager.add({ title: t("saved"), type: "success" })
   }
 
   const defaultValues = {
@@ -271,9 +267,9 @@ export function AuthAccountRegionalForm({
   function renderFields() {
     if (section === "language") {
       return (
-        <FormKit.Section title={t("language")}>
+        <LoftlancerForm.Section>
           <div className="space-y-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               type="combobox"
               name="value"
               showClear
@@ -290,14 +286,14 @@ export function AuthAccountRegionalForm({
             />
             <RegionalPreferencePreview section={section} />
           </div>
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       )
     }
     if (section === "region") {
       return (
-        <FormKit.Section title={t("region")}>
+        <LoftlancerForm.Section>
           <div className="space-y-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               type="combobox"
               name="value"
               showClear
@@ -314,14 +310,14 @@ export function AuthAccountRegionalForm({
             />
             <RegionalPreferencePreview section={section} />
           </div>
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       )
     }
     if (section === "currency") {
       return (
-        <FormKit.Section title={t("currency")}>
+        <LoftlancerForm.Section>
           <div className="space-y-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               type="combobox"
               name="value"
               showClear
@@ -338,14 +334,14 @@ export function AuthAccountRegionalForm({
             />
             <RegionalPreferencePreview section={section} />
           </div>
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       )
     }
     if (section === "numbers") {
       return (
-        <FormKit.Section title={t("grouping")}>
+        <LoftlancerForm.Section>
           <div className="space-y-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               type="segmented"
               name="value"
               label={
@@ -360,12 +356,12 @@ export function AuthAccountRegionalForm({
             />
             <RegionalPreferencePreview section={section} />
           </div>
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       )
     }
     if (section === "measurements") {
       return (
-        <FormKit.Section title={t("measurementSystem")}>
+        <LoftlancerForm.Section>
           <div className="space-y-4">
             <RegionalMeasurementField
               label={
@@ -380,12 +376,12 @@ export function AuthAccountRegionalForm({
             />
             <RegionalPreferencePreview section={section} />
           </div>
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       )
     }
     return (
       <>
-        <FormKit.Section title={t("timeZone")}>
+        <LoftlancerForm.Section>
           <RegionalTimezoneField
             label={
               <FieldLabelWithHint
@@ -398,9 +394,9 @@ export function AuthAccountRegionalForm({
             notSetLabel={automaticTimeZoneLabel}
             placeholder={t("searchTimeZone")}
           />
-        </FormKit.Section>
-        <FormKit.Section title={t("dateStyle")}>
-          <FormKit.Field
+        </LoftlancerForm.Section>
+        <LoftlancerForm.Section>
+          <LoftlancerForm.Field
             type="segmented"
             name="extra"
             label={
@@ -412,9 +408,9 @@ export function AuthAccountRegionalForm({
             }
             options={extraOptions}
           />
-        </FormKit.Section>
-        <FormKit.Section title={t("hourCycle")}>
-          <FormKit.Field
+        </LoftlancerForm.Section>
+        <LoftlancerForm.Section>
+          <LoftlancerForm.Field
             type="segmented"
             name="hourCycle"
             label={
@@ -426,10 +422,10 @@ export function AuthAccountRegionalForm({
             }
             options={hourCycleOptions}
           />
-        </FormKit.Section>
-        <FormKit.Section title={t("previewLabel")}>
+        </LoftlancerForm.Section>
+        <LoftlancerForm.Section>
           <RegionalPreferencePreview section="date-time" />
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       </>
     )
   }
@@ -440,19 +436,20 @@ export function AuthAccountRegionalForm({
       title={config.title}
     >
       <div className={bodyMinClass}>
-        <FormKit
+        <LoftlancerForm
           key={`${section}:${JSON.stringify(prefs)}`}
           variant="embedded"
           schema={formSchema}
           defaultValues={defaultValues}
           onSubmit={save}
+          fallbackError={t("saveError")}
         >
           {renderFields()}
-          <FormKit.Actions>
-            <FormKit.Reset />
-            <FormKit.Submit />
-          </FormKit.Actions>
-        </FormKit>
+          <LoftlancerForm.Actions>
+            <LoftlancerForm.Reset />
+            <LoftlancerForm.Submit pendingChildren={t("saving")} />
+          </LoftlancerForm.Actions>
+        </LoftlancerForm>
       </div>
     </RegionalPreferencesFrame>
   )

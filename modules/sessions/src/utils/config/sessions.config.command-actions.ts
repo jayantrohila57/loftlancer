@@ -17,7 +17,7 @@ export function defineSessionsCommandActions(
     {
       activityActionId: "auth.session.revoke",
       description: translate("revokeOtherSessionsCommandDescription"),
-      groupId: "account",
+      groupId: "security-and-activity",
       groupLabel: translate("securityAndActivity"),
       handler: {
         href: "/account/security/sessions",

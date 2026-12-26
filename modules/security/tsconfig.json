@@ -6,6 +6,10 @@
     "moduleResolution": "Bundler",
     "noEmit": true,
     "paths": {
+      "@features/form-kit": ["../../features/form-kit/src/index.ts"],
+      "@features/form-kit/layout": [
+        "../../features/form-kit/src/form-layout.tsx"
+      ],
       "@modules/security": ["./src/index.ts"],
       "@modules/security/*": ["./src/*"],
       "@modules/security/server": ["./src/server/index.ts"],
@@ -98,7 +102,8 @@
       "@packages/t3-env/server": ["../../packages/t3-env/src/server/env.ts"],
       "@packages/logger/server": [
         "../../packages/logger/src/integration/logger.integration.ts"
-      ]
+      ],
+      "@features/form/composition": ["../../features/form/src/composition.tsx"]
     }
   },
   "include": [

@@ -1,9 +1,9 @@
-import { ORG_OWNER_MEMBER_ROLE } from "@modules/org/utils/constants/org.constants.entitlements"
 import { readActiveOrganizationId } from "@modules/org/utils/org.session"
 import { getDb } from "@packages/drizzle"
 import { member } from "@packages/drizzle/schema"
 import { ORPCError } from "@packages/orpc/server"
 import { and, eq } from "drizzle-orm"
+import { isOrganizationOwnerRole } from "../../utils/org.member-role"
 
 export type ActiveOrgMembershipContext = {
   readonly organizationId: string
@@ -55,7 +55,7 @@ export async function resolveActiveOrgMembershipContext(
   }
 
   const orgRole = membership.role
-  const isOrgOwner = orgRole === ORG_OWNER_MEMBER_ROLE
+  const isOrgOwner = isOrganizationOwnerRole(orgRole)
 
   return { organizationId, orgRole, isOrgOwner }
 }

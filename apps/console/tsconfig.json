@@ -3,6 +3,10 @@
   "compilerOptions": {
     "resolveJsonModule": true,
     "paths": {
+      "@features/form-kit": ["../../features/form-kit/src/index.ts"],
+      "@features/form-kit/layout": [
+        "../../features/form-kit/src/form-layout.tsx"
+      ],
       "@/*": ["./src/*"],
       "@/shared/*": ["./src/shared/*"],
       "@features/font": ["../../features/font/src/index.ts"],
@@ -155,7 +159,8 @@
       "zod": ["../auth/node_modules/zod"],
       "@packages/billing": ["../../packages/billing/src/index.ts"],
       "@modules/org/*": ["../../modules/org/src/*"],
-      "@modules/storage/*": ["../../modules/storage/src/*"]
+      "@modules/storage/*": ["../../modules/storage/src/*"],
+      "@features/form/composition": ["../../features/form/src/composition.tsx"]
     },
     "plugins": [
       {

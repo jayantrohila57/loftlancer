@@ -1,16 +1,28 @@
 import type { BetterAuthOrganizationPluginOptions } from "@packages/better-auth"
 import { APIError } from "@packages/better-auth"
+import { getDb } from "@packages/drizzle"
+import {
+  invitation,
+  member,
+  orgEntitlement,
+  orgStorageItem,
+  ssoProvider,
+} from "@packages/drizzle/schema"
 import { logger } from "@packages/logger/server"
+import { and, eq, ne } from "drizzle-orm"
+import { isValidOrganizationSlug } from "../../utils/org.slug"
 import {
   parseOrganizationMetadataSetup,
   validateCreateOrganizationInput,
 } from "../../utils/validation/org.create.schema"
 import { invitationAssignsOwnerRole } from "../../utils/validation/org.invitation-role"
 import { syncJoinRequestInvitationStatus } from "../repositories/org.repository.join-requests"
+import { recordObservedManagementEvent } from "../services/org.service.management-history"
 import {
   assertUserCanCreateOwnedOrg,
   provisionOrganizationOnCreate,
 } from "../services/org.service.provisioning"
+import { readOrgAuthActorUserId } from "./org.auth-request-context"
 import { sendOrgInvitationEmail } from "./org.invitation-email"
 import {
   assertInvitationRolePolicy,
@@ -34,6 +46,19 @@ export function buildOrgOrganizationPluginOptions(): BetterAuthOrganizationPlugi
     requireEmailVerificationOnInvitation: true,
     roles: orgOrganizationPluginRoles,
     async sendInvitationEmail(data) {
+      const actorRole = await resolveOrgMembershipActorRole({
+        organizationId: data.organization.id,
+        inviterId: data.inviter.user.id,
+      })
+      if (!actorRole)
+        throw APIError.from("FORBIDDEN", {
+          code: "ORG_ROLE_ASSIGN_FORBIDDEN",
+          message: "org.role_assign_forbidden",
+        })
+      assertInvitationRolePolicy({
+        actorRole,
+        invitationRole: data.invitation.role,
+      })
       await sendOrgInvitationEmail({
         id: data.id,
         email: data.email,
@@ -44,7 +69,62 @@ export function buildOrgOrganizationPluginOptions(): BetterAuthOrganizationPlugi
       })
     },
     organizationHooks: {
+      async afterUpdateOrganization(data) {
+        if (data.organization)
+          await recordObservedManagementEvent({
+            organizationId: data.organization.id,
+            actorUserId: data.user.id,
+            action: "organization.identity.updated",
+          })
+      },
+      async afterUpdateMemberRole(data) {
+        const actor = readOrgAuthActorUserId()
+        if (actor)
+          await recordObservedManagementEvent({
+            organizationId: data.organization.id,
+            actorUserId: actor,
+            action: "organization.member.role.updated",
+            subjectId: data.member.userId,
+            previousRole: data.previousRole,
+            nextRole: data.member.role,
+          })
+      },
+      async afterRemoveMember(data) {
+        const actor = readOrgAuthActorUserId()
+        if (actor)
+          await recordObservedManagementEvent({
+            organizationId: data.organization.id,
+            actorUserId: actor,
+            action: "organization.member.removed",
+            subjectId: data.member.userId,
+            previousRole: data.member.role,
+          })
+      },
+      async afterCreateInvitation(data) {
+        await recordObservedManagementEvent({
+          organizationId: data.organization.id,
+          actorUserId: data.inviter.id,
+          action: "organization.invitation.created",
+          subjectId: data.invitation.id,
+          nextRole: data.invitation.role,
+        })
+      },
+      async afterCancelInvitation(data) {
+        await recordObservedManagementEvent({
+          organizationId: data.organization.id,
+          actorUserId: data.cancelledBy.id,
+          action: "organization.invitation.canceled",
+          subjectId: data.invitation.id,
+        })
+      },
       async afterAcceptInvitation(data) {
+        await recordObservedManagementEvent({
+          organizationId: data.organization.id,
+          actorUserId: data.user.id,
+          action: "organization.invitation.accepted",
+          subjectId: data.invitation.id,
+          nextRole: data.member.role,
+        })
         await syncJoinRequestInvitationStatus(
           data.organization.id,
           data.user.id,
@@ -52,6 +132,12 @@ export function buildOrgOrganizationPluginOptions(): BetterAuthOrganizationPlugi
         )
       },
       async afterRejectInvitation(data) {
+        await recordObservedManagementEvent({
+          organizationId: data.organization.id,
+          actorUserId: data.user.id,
+          action: "organization.invitation.declined",
+          subjectId: data.invitation.id,
+        })
         await syncJoinRequestInvitationStatus(
           data.organization.id,
           data.user.id,
@@ -113,6 +199,97 @@ export function buildOrgOrganizationPluginOptions(): BetterAuthOrganizationPlugi
           targetRole: data.member.role,
         })
       },
+      async beforeDeleteOrganization(data) {
+        const db = getDb()
+        if (!db)
+          throw APIError.from("INTERNAL_SERVER_ERROR", {
+            code: "ORG_DELETE_CHECK_FAILED",
+            message: "Could not verify whether organization deletion is safe.",
+          })
+        const id = data.organization.id
+        const [entitlement] = await db
+          .select({
+            customer: orgEntitlement.autumnCustomerId,
+            plan: orgEntitlement.planTier,
+            status: orgEntitlement.subscriptionStatus,
+          })
+          .from(orgEntitlement)
+          .where(eq(orgEntitlement.organizationId, id))
+          .limit(1)
+        const [otherMember] = await db
+          .select({ id: member.id })
+          .from(member)
+          .where(
+            and(eq(member.organizationId, id), ne(member.userId, data.user.id))
+          )
+          .limit(1)
+        const [file] = await db
+          .select({ id: orgStorageItem.id })
+          .from(orgStorageItem)
+          .where(eq(orgStorageItem.organizationId, id))
+          .limit(1)
+        const [connection] = await db
+          .select({ id: ssoProvider.id })
+          .from(ssoProvider)
+          .where(eq(ssoProvider.organizationId, id))
+          .limit(1)
+        const [pendingInvite] = await db
+          .select({ id: invitation.id })
+          .from(invitation)
+          .where(
+            and(
+              eq(invitation.organizationId, id),
+              eq(invitation.status, "pending")
+            )
+          )
+          .limit(1)
+        if (
+          !entitlement ||
+          entitlement.customer ||
+          entitlement.plan !== "free" ||
+          entitlement.status !== "active" ||
+          otherMember ||
+          file ||
+          connection ||
+          pendingInvite
+        ) {
+          throw APIError.from("FORBIDDEN", {
+            code: "ORG_DELETE_TEARDOWN_REQUIRED",
+            message:
+              "Organization deletion requires a verified billing, storage and membership cleanup. Contact support.",
+          })
+        }
+      },
+      async beforeUpdateOrganization(data) {
+        const { name, slug, logo } = data.organization
+        if (
+          (name !== undefined &&
+            (name.trim().length < 2 || name.trim().length > 100)) ||
+          (slug !== undefined && !isValidOrganizationSlug(slug)) ||
+          (logo && (!URL.canParse(logo) || new URL(logo).protocol !== "https:"))
+        ) {
+          throw APIError.from("BAD_REQUEST", {
+            code: "INVALID_ORGANIZATION_SETUP",
+            message: "Invalid organization name or URL slug.",
+          })
+        }
+      },
+      async beforeCancelInvitation(data) {
+        const actorRole = await resolveOrgMembershipActorRole({
+          organizationId: data.organization.id,
+          inviterId: data.cancelledBy.id,
+        })
+        if (!actorRole) {
+          throw APIError.from("FORBIDDEN", {
+            code: "ORG_ROLE_ASSIGN_FORBIDDEN",
+            message: "org.role_assign_forbidden",
+          })
+        }
+        assertInvitationRolePolicy({
+          actorRole,
+          invitationRole: data.invitation.role,
+        })
+      },
       async beforeCreateOrganization(data) {
         const rawMetadata = data.organization.metadata
         const metadata =
@@ -137,6 +314,11 @@ export function buildOrgOrganizationPluginOptions(): BetterAuthOrganizationPlugi
         await assertUserCanCreateOwnedOrg({ userId: data.user.id })
       },
       async afterCreateOrganization(data) {
+        await recordObservedManagementEvent({
+          organizationId: data.organization.id,
+          actorUserId: data.user.id,
+          action: "organization.created",
+        })
         const metadata =
           typeof data.organization.metadata === "string"
             ? JSON.parse(data.organization.metadata)

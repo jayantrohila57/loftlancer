@@ -1,13 +1,7 @@
 "use client"
 
+import { SelectField } from "@features/field-kit/fields/select"
 import { defaultI18nTimeZone } from "@features/i18n"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@packages/ui/components/select"
 import { useFormatter } from "next-intl"
 import { useEffect, useState } from "react"
 
@@ -42,7 +36,13 @@ export function WebStatusTimezoneSelect({
   }, [])
 
   return (
-    <Select
+    <SelectField
+      className="w-[7.5rem]"
+      size="sm"
+      hideLabel
+      label="Timezone"
+      placeholder="UTC"
+      options={options}
       onValueChange={(next) => {
         if (!next) return
         setValue(next)
@@ -53,18 +53,7 @@ export function WebStatusTimezoneSelect({
         )
       }}
       value={value}
-    >
-      <SelectTrigger className="h-9 w-[7.5rem]" size="sm">
-        <SelectValue placeholder="UTC" />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    />
   )
 }
 

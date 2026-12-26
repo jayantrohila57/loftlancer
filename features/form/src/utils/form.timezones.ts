@@ -2,7 +2,10 @@ export type TimezoneOption = { label: string; value: string; minutes: number }
 
 /** Build Coss-style labels and sort them by the current UTC offset. */
 export function getTimezoneOptions(now: Date): TimezoneOption[] {
-  return Intl.supportedValuesOf("timeZone")
+  // Include common valid IANA aliases and UTC even when the runtime omits them.
+  return [
+    ...new Set(["UTC", "Asia/Kolkata", ...Intl.supportedValuesOf("timeZone")]),
+  ]
     .map((timezone) => {
       const formatter = new Intl.DateTimeFormat("en", {
         timeZone: timezone,

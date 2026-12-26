@@ -94,6 +94,12 @@ export function assertMemberRoleUpdatePolicy(input: {
   targetCurrentRole: string
   nextRole: string
 }) {
+  if (roleIsOwner(input.targetCurrentRole)) {
+    throw APIError.from("FORBIDDEN", {
+      code: "ORG_OWNER_TRANSFER_REQUIRED",
+      message: "Transfer ownership before changing an owner's role.",
+    })
+  }
   assertRolePluginValueAllowedForActor(input.actorRole, input.nextRole)
   const actorProductRole = resolveOrgProductRole(input.actorRole)
   if (
@@ -117,6 +123,12 @@ export function assertMemberRemovalPolicy(input: {
   actorRole: string
   targetRole: string
 }) {
+  if (roleIsOwner(input.targetRole)) {
+    throw APIError.from("FORBIDDEN", {
+      code: "ORG_OWNER_TRANSFER_REQUIRED",
+      message: "Transfer ownership before removing an owner.",
+    })
+  }
   const actorProductRole = resolveOrgProductRole(input.actorRole)
   if (actorProductRole === "manager" && roleIsElevated(input.targetRole)) {
     throw APIError.from("FORBIDDEN", {

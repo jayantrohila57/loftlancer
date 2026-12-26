@@ -4,6 +4,10 @@ import { AccountSectionSubnav } from "@modules/shell"
 import Shell from "@packages/ui/components/shell"
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
+import {
+  AuthAccountSectionIdentity,
+  AuthAccountSectionText,
+} from "./auth-account-section-title.client"
 
 export function AuthAccountSectionLayout({
   action,
@@ -21,16 +25,25 @@ export function AuthAccountSectionLayout({
   readonly title: string
 }) {
   return (
-    <Shell.Panel>
-      <ShellSubHeader
-        action={action}
-        description={description}
-        icon={icon}
-        title={title}
-      >
-        <AccountSectionSubnav section={section} />
-      </ShellSubHeader>
-      <Shell.Scroll>{children}</Shell.Scroll>
-    </Shell.Panel>
+    <AuthAccountSectionIdentity
+      section={section}
+      title={title}
+      description={description}
+    >
+      <Shell.Panel>
+        <ShellSubHeader
+          action={action}
+          description={<AuthAccountSectionText kind="description" />}
+          headingLevel={1}
+          icon={icon}
+          title={<AuthAccountSectionText />}
+        >
+          <div className="min-w-0 md:hidden">
+            <AccountSectionSubnav section={section} />
+          </div>
+        </ShellSubHeader>
+        <Shell.Scroll>{children}</Shell.Scroll>
+      </Shell.Panel>
+    </AuthAccountSectionIdentity>
   )
 }

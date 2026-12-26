@@ -1,18 +1,13 @@
 "use client"
 
-import { FieldKit } from "@features/form"
+import { AdvancedTextField } from "@features/field-kit/plugins/advanced-text"
 import { useShellNavigation } from "@features/shell"
 import { useTranslations } from "next-intl"
 import { useMemo, useState } from "react"
-import { z } from "zod"
 import type {
   HelpArticleCategory,
   HelpArticleIndex,
 } from "../../utils/types/help.types.article"
-
-const helpSearchSchema = z.object({
-  query: z.string(),
-})
 
 const categoryOrder: readonly HelpArticleCategory[] = [
   "billing",
@@ -73,20 +68,15 @@ export function HelpHelpCenterScreen({
 
   return (
     <div className="space-y-6">
-      <FieldKit
-        onValuesChange={(next) => {
-          setQuery(typeof next.query === "string" ? next.query : "")
-        }}
-        schema={helpSearchSchema}
-        values={{ query }}
-      >
-        <FieldKit.Field
-          label={t("helpSearchArticles")}
-          name="query"
-          placeholder={t("helpSearchPlaceholder")}
-          type="search"
-        />
-      </FieldKit>
+      <AdvancedTextField
+        label={t("helpSearchArticles")}
+        name="query"
+        placeholder={t("helpSearchPlaceholder")}
+        type="search"
+        value={query}
+        onValueChange={setQuery}
+        messages={{ clearSearch: "Clear search" }}
+      />
 
       {filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground">

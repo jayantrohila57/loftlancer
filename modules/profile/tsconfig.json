@@ -6,6 +6,9 @@
     "moduleResolution": "Bundler",
     "noEmit": true,
     "paths": {
+      "@features/form-kit/layout": [
+        "../../features/form-kit/src/form-layout.tsx"
+      ],
       "@features/theme": ["../../features/theme/src/index.ts"],
       "@modules/profile": ["./src/index.ts"],
       "@modules/profile/*": ["./src/*"],
@@ -39,7 +42,10 @@
       "@packages/blob": ["../../packages/blob/src/index.ts"],
       "@packages/react-query": ["../../packages/react-query/src/index.ts"],
       "@packages/better-auth": ["../../packages/better-auth/src/index.ts"],
-      "@packages/orpc": ["../../packages/orpc/src/index.ts"]
+      "@packages/orpc": ["../../packages/orpc/src/index.ts"],
+      "@features/field-kit": ["../../features/field-kit/src/index.ts"],
+      "@features/form-kit": ["../../features/form-kit/src/index.ts"],
+      "@features/form/composition": ["../../features/form/src/composition.tsx"]
     }
   },
   "include": ["src"],

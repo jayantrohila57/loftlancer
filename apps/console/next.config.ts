@@ -43,6 +43,7 @@ const nextConfig: NextConfig = {
     "@packages/t3-env",
     "@packages/ui",
     "@features/font",
+    "@features/form-kit",
     "@features/theme",
     "@features/i18n",
     "@packages/orpc",

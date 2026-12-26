@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "node --input-type=module -e \"console.log('\\n  Web → http://localhost:3001/en-us  ( / redirects here )\\n')\" && next dev --port 3001",
+    "dev": "node --input-type=module -e \"console.log('\\n  Web \u2192 http://localhost:3001/en-us  ( / redirects here )\\n')\" && next dev --port 3001",
     "build": "next build --webpack",
     "start": "next start --port 3001",
     "typecheck": "tsc --noEmit"
@@ -44,7 +44,10 @@
     "@packages/logger": "workspace:*",
     "@packages/observability": "workspace:*",
     "@packages/sentry": "workspace:*",
-    "@sentry/nextjs": "^11.8.0"
+    "@sentry/nextjs": "^11.8.0",
+    "@features/form-kit": "workspace:*",
+    "react-hook-form": "7.91.0",
+    "@features/field-kit": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

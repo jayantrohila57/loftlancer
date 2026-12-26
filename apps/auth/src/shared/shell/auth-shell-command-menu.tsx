@@ -19,6 +19,7 @@ import type { ReactNode } from "react"
 import { useCallback, useMemo } from "react"
 import { useRouter } from "@/shared/i18n/auth.i18n"
 import { defineAuthAccountNavigationItems } from "@/shared/shell/auth-account-command-navigation"
+import { mergeAuthNavigationAliases } from "./auth-command-aliases"
 
 export interface AuthShellCommandMenuProps {
   readonly children: ReactNode
@@ -72,9 +73,14 @@ export function AuthShellCommandMenu({ children }: AuthShellCommandMenuProps) {
   const navigationRegistry = useMemo(
     () =>
       createNavigationRegistry({
-        items: defineAuthAccountNavigationItems(
-          accountSidebarNavGroups(tUi),
-          tUi
+        items: mergeAuthNavigationAliases(
+          defineAuthAccountNavigationItems(accountSidebarNavGroups(tUi), tUi),
+          [
+            ...defineSessionsCommandActions(tUi),
+            ...defineConnectedAccountsCommandActions(tUi),
+            ...defineDeviceAuthorizationCommandActions(tUi),
+            ...defineAccountDeletionCommandActions(tUi),
+          ]
         ),
       }),
     [tUi]
@@ -111,38 +117,32 @@ export function AuthShellCommandMenu({ children }: AuthShellCommandMenuProps) {
     const isDark = resolvedTheme === "dark"
 
     return createActionRegistry({
-      items: mergeActionItems(
-        [
-          {
-            groupLabel: tCommand("actionsGroup"),
-            handler: { kind: "run", run: signOut },
-            icon: LogOut,
-            id: "account.sign-out",
-            keywords: ["logout", "sign out"],
-            label: tUi("signOut"),
-            order: 1,
-            placements: ["command"],
+      items: mergeActionItems([
+        {
+          groupLabel: tCommand("actionsGroup"),
+          handler: { kind: "run", run: signOut },
+          icon: LogOut,
+          id: "account.sign-out",
+          keywords: ["logout", "sign out"],
+          label: tUi("signOut"),
+          order: 1,
+          placements: ["command"],
+        },
+        {
+          description: tCommand("toggleThemeDescription"),
+          groupLabel: tCommand("actionsGroup"),
+          handler: {
+            kind: "run",
+            run: () => setTheme(isDark ? "light" : "dark"),
           },
-          {
-            description: tCommand("toggleThemeDescription"),
-            groupLabel: tCommand("actionsGroup"),
-            handler: {
-              kind: "run",
-              run: () => setTheme(isDark ? "light" : "dark"),
-            },
-            icon: isDark ? Sun : Moon,
-            id: "theme.toggle",
-            keywords: ["theme", "dark", "light", "appearance"],
-            label: tCommand("toggleTheme"),
-            order: 0,
-            placements: ["command"],
-          },
-        ],
-        defineSessionsCommandActions(tUi),
-        defineConnectedAccountsCommandActions(tUi),
-        defineDeviceAuthorizationCommandActions(tUi),
-        defineAccountDeletionCommandActions(tUi)
-      ),
+          icon: isDark ? Sun : Moon,
+          id: "theme.toggle",
+          keywords: ["theme", "dark", "light", "appearance"],
+          label: tCommand("toggleTheme"),
+          order: 0,
+          placements: ["command"],
+        },
+      ]),
     })
   }, [resolvedTheme, setTheme, signOut, tCommand, tUi])
 

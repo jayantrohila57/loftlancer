@@ -1,14 +1,13 @@
 "use client"
 
+import { useFormKitPending } from "@features/form-kit"
 import { Button } from "@packages/ui/components/button"
 import { Spinner } from "@packages/ui/components/spinner"
 import { useTranslations } from "next-intl"
 
-import { useAuthSsoSignInContext } from "./auth.sso-sign-in.context.client"
-
 export function AuthSsoSubmitButton() {
   const t = useTranslations("ui")
-  const { pending } = useAuthSsoSignInContext()
+  const pending = useFormKitPending()
 
   return (
     <Button className="w-full" disabled={pending} size="lg" type="submit">

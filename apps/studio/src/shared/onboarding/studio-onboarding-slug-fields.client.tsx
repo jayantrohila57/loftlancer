@@ -1,7 +1,8 @@
 "use client"
 
+import { slugPlugin } from "@features/field-kit/plugins/slug"
 import type { FieldAsyncStatus } from "@features/form"
-import { FormKit } from "@features/form"
+import { FormKit, useFormKitPending } from "@features/form-kit"
 import { withClientRetry } from "@modules/auth"
 import { organizationSlugFromName } from "@modules/org"
 import { authClient } from "@packages/better-auth/client"
@@ -86,6 +87,7 @@ export function StudioOnboardingSlugPreview() {
 
 export function StudioOnboardingSlugField() {
   const t = useTranslations("ui")
+  const pending = useFormKitPending()
   const { control, setError, clearErrors, trigger } =
     useFormContext<StudioOnboardingOrganizationValues>()
   const slug = useWatch({ control, name: "slug" })
@@ -177,14 +179,23 @@ export function StudioOnboardingSlugField() {
   return (
     <>
       <FormKit.Field
-        type="text"
+        control={control}
         name="slug"
-        label={t("organizationSlug")}
-        description={t("organizationSlugFieldDescription")}
-        required
-        asyncStatus={asyncStatus}
-        asyncStatusLabels={asyncStatusLabels}
+        render={({ field, fieldState }) => (
+          <slugPlugin.Component
+            {...FormKit.bindField({ field, fieldState }, pending)}
+            label={t("organizationSlug")}
+            description={t("organizationSlugFieldDescription")}
+            required
+            normalizeOnBlur={false}
+          />
+        )}
       />
+      {asyncStatus !== "idle" ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {asyncStatusLabels[asyncStatus]}
+        </p>
+      ) : null}
       {apiStatus === "error" ? (
         <p className="text-sm text-destructive" role="status">
           {t("organizationSlugCheckFailed")}

@@ -6,6 +6,10 @@
     "moduleResolution": "Bundler",
     "noEmit": true,
     "paths": {
+      "@features/form-kit": ["../../features/form-kit/src/index.ts"],
+      "@features/form-kit/layout": [
+        "../../features/form-kit/src/form-layout.tsx"
+      ],
       "@features/action": ["../../features/action/src/index.ts"],
       "@modules/account-onboarding": ["../account-onboarding/src/index.ts"],
       "@modules/account-onboarding/server": [
@@ -106,7 +110,8 @@
       "react": ["../../apps/auth/node_modules/@types/react"],
       "react/jsx-runtime": [
         "../../apps/auth/node_modules/@types/react/jsx-runtime"
-      ]
+      ],
+      "@features/form/composition": ["../../features/form/src/composition.tsx"]
     }
   },
   "include": [

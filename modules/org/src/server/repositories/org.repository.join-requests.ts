@@ -1,3 +1,4 @@
+import type { Db } from "@packages/drizzle"
 import { getDb } from "@packages/drizzle"
 import {
   invitation,
@@ -7,7 +8,18 @@ import {
   organizationProfile,
   user,
 } from "@packages/drizzle/schema"
-import { and, asc, desc, eq, gt, ilike, notExists, or, sql } from "drizzle-orm"
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  ilike,
+  isNull,
+  notExists,
+  or,
+  sql,
+} from "drizzle-orm"
 
 function requireDb() {
   const db = getDb()
@@ -29,7 +41,8 @@ export async function withdrawOrganizationJoinRequest(
       and(
         eq(organizationJoinRequest.id, requestId),
         eq(organizationJoinRequest.userId, userId),
-        eq(organizationJoinRequest.status, "pending")
+        eq(organizationJoinRequest.status, "pending"),
+        isNull(organizationJoinRequest.reviewedAt)
       )
     )
     .returning({ id: organizationJoinRequest.id })
@@ -207,11 +220,13 @@ export async function findExistingJoinRequest({
 export async function isOrganizationMember({
   organizationId,
   userId,
+  executor,
 }: {
   readonly organizationId: string
   readonly userId: string
+  readonly executor?: Pick<Db, "select">
 }) {
-  const db = requireDb()
+  const db = executor ?? requireDb()
   const [row] = await db
     .select({ id: member.id })
     .from(member)
@@ -225,11 +240,13 @@ export async function isOrganizationMember({
 export async function hasPendingOrganizationInvitation({
   organizationId,
   email,
+  executor,
 }: {
   readonly organizationId: string
   readonly email: string
+  readonly executor?: Pick<Db, "select">
 }) {
-  const db = requireDb()
+  const db = executor ?? requireDb()
   const [row] = await db
     .select({ id: invitation.id })
     .from(invitation)

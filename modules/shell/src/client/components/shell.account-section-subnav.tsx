@@ -14,10 +14,12 @@ export function AccountSectionSubnav({
 }) {
   const t = useTranslations("ui")
   const translate = t as unknown as ShellTranslate
+  const tabs = accountSectionTabs(translate)[section]
+  if (tabs.length <= 1) return null
   return (
     <ShellSectionSubnav
       resolveTabValue={resolveAccountSectionTabValue}
-      tabs={accountSectionTabs(translate)[section]}
+      tabs={tabs}
     />
   )
 }

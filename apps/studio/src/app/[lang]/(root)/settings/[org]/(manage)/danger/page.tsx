@@ -19,8 +19,16 @@ export default async function StudioOrgDangerPage({ params }: OrgPageProps) {
     <Shell.Section variant="dashboard">
       <ShellAccountFrame>
         <ShellAccountFrameSection
-          description={t("dangerZoneDescription")}
-          title={t("dangerZone")}
+          description={t(
+            isOrganizationOwnerRole(organization.role)
+              ? "dangerZoneDescription"
+              : "organizationMemberAccessDescription"
+          )}
+          title={t(
+            isOrganizationOwnerRole(organization.role)
+              ? "dangerZone"
+              : "organizationMemberAccess"
+          )}
         >
           <StudioDangerZone
             isOwner={isOrganizationOwnerRole(organization.role)}

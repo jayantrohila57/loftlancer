@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form"
+import { LoftlancerForm } from "@features/form/composition"
 import { authClient } from "@packages/better-auth/client"
 import { Button } from "@packages/ui/components/button"
 import {
@@ -108,26 +108,16 @@ export function StorageFilesGrantsSheet({
     includesDescendants?: boolean
   }) {
     if (!target) return
-    try {
-      await toastManager.promise(
-        grantMutations.createGrant({
-          userId: values.userId,
-          folderId: target.kind === "folder" ? target.id : undefined,
-          itemId: target.kind === "file" ? target.id : undefined,
-          includesDescendants:
-            target.kind === "folder"
-              ? (values.includesDescendants ?? true)
-              : undefined,
-        }),
-        {
-          loading: t("storageGrantCreating"),
-          success: t("storageGrantCreated"),
-          error: t("storageGrantCreateError"),
-        }
-      )
-    } catch {
-      /* toast reports failure */
-    }
+    await grantMutations.createGrant({
+      userId: values.userId,
+      folderId: target.kind === "folder" ? target.id : undefined,
+      itemId: target.kind === "file" ? target.id : undefined,
+      includesDescendants:
+        target.kind === "folder"
+          ? (values.includesDescendants ?? true)
+          : undefined,
+    })
+    toastManager.add({ title: t("storageGrantCreated"), type: "success" })
   }
 
   async function revokeGrant(grantId: string) {
@@ -203,17 +193,19 @@ export function StorageFilesGrantsSheet({
           )}
 
           {target ? (
-            <FormKit
+            <LoftlancerForm
               variant="embedded"
               schema={grantSchema}
               defaultValues={{ userId: "", includesDescendants: true }}
+              fallbackError={t("storageGrantCreateError")}
+              mapServerError={() => ({ form: t("storageGrantCreateError") })}
               onSubmit={createGrant}
             >
               <div className="space-y-4">
                 <p className="text-sm font-medium">
                   {t("storageGrantAddHeading")}
                 </p>
-                <FormKit.Field
+                <LoftlancerForm.Field
                   name="userId"
                   type="select"
                   label={t("storageGrantMemberLabel")}
@@ -221,17 +213,17 @@ export function StorageFilesGrantsSheet({
                   disabled={memberOptions.length === 0}
                 />
                 {target.kind === "folder" ? (
-                  <FormKit.Field
+                  <LoftlancerForm.Field
                     name="includesDescendants"
                     type="checkbox"
                     label={t("storageGrantIncludesDescendants")}
                   />
                 ) : null}
-                <FormKit.Actions className="justify-start p-0">
+                <LoftlancerForm.Actions className="justify-start p-0">
                   <GrantAddButton label={t("storageGrantAdd")} />
-                </FormKit.Actions>
+                </LoftlancerForm.Actions>
               </div>
-            </FormKit>
+            </LoftlancerForm>
           ) : null}
         </SheetPanel>
       </SheetPopup>

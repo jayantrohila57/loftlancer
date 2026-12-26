@@ -16,8 +16,10 @@
   "dependencies": {
     "@features/action": "workspace:*",
     "@features/command": "workspace:*",
+    "@features/field-kit": "workspace:*",
     "@features/font": "workspace:*",
     "@features/form": "workspace:*",
+    "@features/form-kit": "workspace:*",
     "@features/i18n": "workspace:*",
     "@features/navigation": "workspace:*",
     "@features/shell": "workspace:*",
