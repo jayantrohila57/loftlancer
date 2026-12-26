@@ -29,6 +29,13 @@ export async function WebContactPage({ params }: LangPageProps) {
       press: formT("topicOptions.press"),
       other: formT("topicOptions.other"),
     },
+    fieldErrors: {
+      nameLength: formT("fieldErrors.nameLength"),
+      emailInvalid: formT("fieldErrors.emailInvalid"),
+      messageLength: formT("fieldErrors.messageLength"),
+      consentRequired: formT("fieldErrors.consentRequired"),
+      topicInvalid: formT("fieldErrors.topicInvalid"),
+    },
     error: {
       validation: formT("error.validation"),
       rateLimited: formT("error.rateLimited"),
