@@ -1,6 +1,6 @@
 "use client"
 
-import { FieldKit } from "@features/form"
+import { SwitchField } from "@features/field-kit/fields/switch"
 import { useShellNavigation } from "@features/shell"
 import { serviceResponseFailureMessage } from "@modules/auth"
 import type { PrivacyConsents } from "@modules/privacy/utils"
@@ -13,10 +13,7 @@ import { BarChart3, MapPin, Megaphone } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { ReactNode } from "react"
 import { useCallback, useMemo, useState } from "react"
-import { z } from "zod"
 import { PrivacyAccountFrame } from "./privacy.frame"
-
-const toggleSchema = z.object({ enabled: z.boolean() })
 
 function ConsentRow({
   description,
@@ -42,22 +39,15 @@ function ConsentRow({
         <p className="font-medium">{title}</p>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
-      <FieldKit
-        schema={toggleSchema}
-        values={{ enabled }}
-        onValuesChange={(next) => {
-          if (typeof next.enabled !== "boolean" || next.enabled === enabled)
-            return
-          onToggle(next.enabled)
+      <SwitchField
+        name="enabled"
+        label={label}
+        value={enabled}
+        disabled={disabled}
+        onValueChange={(next) => {
+          if (next !== enabled) onToggle(next)
         }}
-      >
-        <FieldKit.Field
-          type="switch"
-          name="enabled"
-          label={label}
-          disabled={disabled}
-        />
-      </FieldKit>
+      />
     </div>
   )
 }

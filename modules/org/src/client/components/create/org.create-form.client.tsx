@@ -1,7 +1,7 @@
 "use client"
 
 import type { ComboboxOption } from "@features/form"
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { withClientRetry } from "@modules/auth"
 import { securityRpc } from "@modules/security/client"
 import { authClient } from "@packages/better-auth/client"
@@ -69,7 +69,7 @@ function OrgCreateFormBody({
   )
 
   return (
-    <FormKit.Group>
+    <LoftlancerForm.Group>
       {compact ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {wizard}
@@ -78,7 +78,7 @@ function OrgCreateFormBody({
         wizard
       )}
       <OrgCreateFormWizardFooter nav={nav} onCancel={onCancel} />
-    </FormKit.Group>
+    </LoftlancerForm.Group>
   )
 }
 
@@ -290,7 +290,7 @@ export function OrgCreateForm({
   ] as const satisfies readonly OrganizationTypeOption[]
 
   return (
-    <FormKit
+    <LoftlancerForm
       key={session?.user.email ?? "org-create"}
       variant={compact ? "card" : "embedded"}
       fillViewport={compact}
@@ -305,6 +305,6 @@ export function OrgCreateForm({
         countryOptions={countryOptions}
         currencyOptions={currencyOptions}
       />
-    </FormKit>
+    </LoftlancerForm>
   )
 }

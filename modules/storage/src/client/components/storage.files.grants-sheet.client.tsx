@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { authClient } from "@packages/better-auth/client"
 import { Button } from "@packages/ui/components/button"
 import {
@@ -193,7 +193,7 @@ export function StorageFilesGrantsSheet({
           )}
 
           {target ? (
-            <FormKit
+            <LoftlancerForm
               variant="embedded"
               schema={grantSchema}
               defaultValues={{ userId: "", includesDescendants: true }}
@@ -205,7 +205,7 @@ export function StorageFilesGrantsSheet({
                 <p className="text-sm font-medium">
                   {t("storageGrantAddHeading")}
                 </p>
-                <FormKit.Field
+                <LoftlancerForm.Field
                   name="userId"
                   type="select"
                   label={t("storageGrantMemberLabel")}
@@ -213,17 +213,17 @@ export function StorageFilesGrantsSheet({
                   disabled={memberOptions.length === 0}
                 />
                 {target.kind === "folder" ? (
-                  <FormKit.Field
+                  <LoftlancerForm.Field
                     name="includesDescendants"
                     type="checkbox"
                     label={t("storageGrantIncludesDescendants")}
                   />
                 ) : null}
-                <FormKit.Actions className="justify-start p-0">
+                <LoftlancerForm.Actions className="justify-start p-0">
                   <GrantAddButton label={t("storageGrantAdd")} />
-                </FormKit.Actions>
+                </LoftlancerForm.Actions>
               </div>
-            </FormKit>
+            </LoftlancerForm>
           ) : null}
         </SheetPanel>
       </SheetPopup>

@@ -33,9 +33,8 @@ export { FieldSwitch } from "./capability/fields/switch/form.field.switch"
 export { FieldTextarea } from "./capability/fields/textarea/form.field.textarea"
 export { FieldToggle } from "./capability/fields/toggle/form.field.toggle"
 export { FieldToggleGroup } from "./capability/fields/toggle/form.field.toggle-group"
-export { FieldKit } from "./capability/form.field-kit"
 export { useFormKitFormId } from "./capability/form.form-id.context"
-export { FormKit } from "./capability/form.form-kit"
+export { LoftlancerForm } from "./composition"
 export { callingCodeForRegion } from "./constants/form.constants"
 export type {
   AppearancePreviewSrc,
@@ -74,7 +73,6 @@ export type {
   ToggleFieldProps,
   ToggleGroupFieldProps,
 } from "./types/form.field.types"
-export type { FieldKitProps } from "./types/form.field-kit.types"
 export type { FormKitProps } from "./types/form.form-kit.types"
 export {
   getTimezoneOptions,

@@ -1,6 +1,6 @@
 "use client"
 
-import { FieldKit } from "@features/form"
+import { SwitchField } from "@features/field-kit/fields/switch"
 import { capturePermittedLocation } from "@modules/auth"
 import {
   AlertDialog,
@@ -23,11 +23,8 @@ import { toastManager } from "@packages/ui/components/toast"
 import { Info, MapPin, ShieldCheck, Trash2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useState } from "react"
-import { z } from "zod"
 import { useBrowserLocationPermission } from "../hooks/location.hook.browser-permission"
 import { useLocationApi } from "../hooks/location.location.hooks"
-
-const permissionSchema = z.object({ enabled: z.boolean() })
 
 type LocationState = import("../../utils/types/location.types").LocationState
 
@@ -323,30 +320,19 @@ export function SecurityPermissionsScreen() {
             </p>
           </div>
           <div className="w-auto shrink-0">
-            <FieldKit
+            <SwitchField
               key={fieldVersion}
-              schema={permissionSchema}
-              values={{ enabled: state?.enabled ?? false }}
-              onValuesChange={(next) => {
-                if (
-                  !state ||
-                  busy ||
-                  typeof next.enabled !== "boolean" ||
-                  next.enabled === state.enabled
-                )
-                  return
+              name="enabled"
+              label={t("locationCollection")}
+              value={state?.enabled ?? false}
+              disabled={!state || busy}
+              onValueChange={(next) => {
+                if (!state || busy || next === state.enabled) return
                 setFieldVersion((version) => version + 1)
                 if (state.enabled) setConfirmDisable(true)
                 else void enable()
               }}
-            >
-              <FieldKit.Field
-                type="switch"
-                name="enabled"
-                label={t("locationCollection")}
-                disabled={!state || busy}
-              />
-            </FieldKit>
+            />
           </div>
         </div>
         {error && (

@@ -4,12 +4,8 @@
     "resolveJsonModule": true,
     "paths": {
       "@features/form-kit": ["../../features/form-kit/src/index.ts"],
-      "@features/form-kit/legacy": ["../../features/form-kit/src/legacy.tsx"],
       "@features/form-kit/layout": [
         "../../features/form-kit/src/form-layout.tsx"
-      ],
-      "@features/form/migration-controls": [
-        "../../features/form/src/migration-controls.ts"
       ],
       "@/*": ["./src/*"],
       "@/shared/*": ["./src/shared/*"],
@@ -163,7 +159,8 @@
       "zod": ["../auth/node_modules/zod"],
       "@packages/billing": ["../../packages/billing/src/index.ts"],
       "@modules/org/*": ["../../modules/org/src/*"],
-      "@modules/storage/*": ["../../modules/storage/src/*"]
+      "@modules/storage/*": ["../../modules/storage/src/*"],
+      "@features/form/composition": ["../../features/form/src/composition.tsx"]
     },
     "plugins": [
       {

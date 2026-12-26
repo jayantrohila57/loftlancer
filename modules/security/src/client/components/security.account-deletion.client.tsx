@@ -1,5 +1,6 @@
 "use client"
 
+import { TextField } from "@features/field-kit/fields/text"
 import { FormKit } from "@features/form-kit"
 import { AuthSessionEndedNotice } from "@modules/auth"
 import { ACCOUNT_DELETION_FRESH_SESSION_SECONDS } from "@modules/security/utils"
@@ -15,8 +16,6 @@ import {
   AlertDialogTitle,
 } from "@packages/ui/components/alert-dialog"
 import { Button } from "@packages/ui/components/button"
-import { Field, FieldError, FieldLabel } from "@packages/ui/components/field"
-import { Input } from "@packages/ui/components/input"
 import { Skeleton } from "@packages/ui/components/skeleton"
 import { toastManager } from "@packages/ui/components/toast"
 import { useLocale, useTranslations } from "next-intl"
@@ -243,29 +242,13 @@ export function SecurityAccountDeletionScreen() {
                       control={control}
                       name="confirmation"
                       render={({ field, fieldState }) => (
-                        <Field invalid={fieldState.invalid}>
-                          <FieldLabel htmlFor="delete-account-confirm">
-                            {t("typeEmailToConfirm")}
-                          </FieldLabel>
-                          <Input
-                            {...field}
-                            id="delete-account-confirm"
-                            autoComplete="off"
-                            disabled={pending}
-                            aria-invalid={fieldState.invalid || undefined}
-                            aria-describedby={
-                              fieldState.error?.message
-                                ? "delete-account-confirm-error"
-                                : undefined
-                            }
-                            placeholder={email}
-                          />
-                          {fieldState.error?.message ? (
-                            <FieldError id="delete-account-confirm-error" match>
-                              {fieldState.error.message}
-                            </FieldError>
-                          ) : null}
-                        </Field>
+                        <TextField
+                          {...FormKit.bindField({ field, fieldState }, pending)}
+                          id="delete-account-confirm"
+                          label={t("typeEmailToConfirm")}
+                          autoComplete="off"
+                          placeholder={email}
+                        />
                       )}
                     />
                   </div>

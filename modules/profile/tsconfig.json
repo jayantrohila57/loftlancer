@@ -6,12 +6,8 @@
     "moduleResolution": "Bundler",
     "noEmit": true,
     "paths": {
-      "@features/form-kit/legacy": ["../../features/form-kit/src/legacy.tsx"],
       "@features/form-kit/layout": [
         "../../features/form-kit/src/form-layout.tsx"
-      ],
-      "@features/form/migration-controls": [
-        "../../features/form/src/migration-controls.ts"
       ],
       "@features/theme": ["../../features/theme/src/index.ts"],
       "@modules/profile": ["./src/index.ts"],
@@ -48,7 +44,8 @@
       "@packages/better-auth": ["../../packages/better-auth/src/index.ts"],
       "@packages/orpc": ["../../packages/orpc/src/index.ts"],
       "@features/field-kit": ["../../features/field-kit/src/index.ts"],
-      "@features/form-kit": ["../../features/form-kit/src/index.ts"]
+      "@features/form-kit": ["../../features/form-kit/src/index.ts"],
+      "@features/form/composition": ["../../features/form/src/composition.tsx"]
     }
   },
   "include": ["src"],

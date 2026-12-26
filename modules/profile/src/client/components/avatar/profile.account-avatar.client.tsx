@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { authClient } from "@packages/better-auth/client"
 import { Button } from "@packages/ui/components/button"
 import { toastManager } from "@packages/ui/components/toast"
@@ -71,7 +71,7 @@ export function ProfileAccountAvatar() {
 
   return (
     <div className={avatarLayout.panelShell}>
-      <FormKit
+      <LoftlancerForm
         variant="embedded"
         key={`${data.user.id}:${data.user.image ?? ""}:${editingUrl}:${avatarEpoch}`}
         schema={avatarFormSchema}
@@ -79,7 +79,7 @@ export function ProfileAccountAvatar() {
         onSubmit={saveAvatar}
         fallbackError={t("couldNotUpdateYourAvatar")}
       >
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="avatar-upload"
           layout="profile"
           name="image"
@@ -107,7 +107,7 @@ export function ProfileAccountAvatar() {
         />
         {editingUrl ? (
           <div className="space-y-4 border-t pt-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               type="avatar-url"
               name="image"
               label={t("imageURL")}
@@ -115,7 +115,7 @@ export function ProfileAccountAvatar() {
             />
           </div>
         ) : null}
-        <FormKit.Actions>
+        <LoftlancerForm.Actions>
           {editingUrl ? (
             <>
               <Button
@@ -125,7 +125,7 @@ export function ProfileAccountAvatar() {
               >
                 {t("cancel")}
               </Button>
-              <FormKit.Submit pendingChildren={t("savingAvatar")} />
+              <LoftlancerForm.Submit pendingChildren={t("savingAvatar")} />
             </>
           ) : (
             <Button
@@ -136,8 +136,8 @@ export function ProfileAccountAvatar() {
               {t("useImageURL")}
             </Button>
           )}
-        </FormKit.Actions>
-      </FormKit>
+        </LoftlancerForm.Actions>
+      </LoftlancerForm>
     </div>
   )
 }

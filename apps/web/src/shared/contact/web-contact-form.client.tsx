@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { Button } from "@packages/ui/components/button"
 import { useState } from "react"
 import { useFormContext } from "react-hook-form"
@@ -71,7 +71,7 @@ export function WebContactForm({ labels }: WebContactFormProps) {
   }))
 
   return (
-    <FormKit<WebContactFormValues>
+    <LoftlancerForm<WebContactFormValues>
       defaultValues={{
         name: "",
         email: "",
@@ -112,30 +112,40 @@ export function WebContactForm({ labels }: WebContactFormProps) {
         </p>
       ) : null}
       <ContactHoneypot />
-      <FormKit.Field label={labels.name} name="name" required type="text" />
-      <FormKit.Field label={labels.email} name="email" required type="email" />
-      <FormKit.Field
+      <LoftlancerForm.Field
+        label={labels.name}
+        name="name"
+        required
+        type="text"
+      />
+      <LoftlancerForm.Field
+        label={labels.email}
+        name="email"
+        required
+        type="email"
+      />
+      <LoftlancerForm.Field
         label={labels.topic}
         name="topic"
         options={topicOptions}
         required
         type="select"
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         label={labels.message}
         name="message"
         required
         type="textarea"
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         label={labels.consent}
         name="consent"
         required
         type="checkbox"
       />
-      <FormKit.Actions>
+      <LoftlancerForm.Actions>
         <ContactSubmit label={labels.submit} />
-      </FormKit.Actions>
-    </FormKit>
+      </LoftlancerForm.Actions>
+    </LoftlancerForm>
   )
 }

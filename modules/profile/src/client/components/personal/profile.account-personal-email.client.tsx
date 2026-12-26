@@ -1,7 +1,7 @@
 "use client"
 
+import { TextField } from "@features/field-kit"
 import { FormKit } from "@features/form-kit"
-
 import {
   AlertDialog,
   AlertDialogClose,
@@ -12,8 +12,6 @@ import {
   AlertDialogTitle,
 } from "@packages/ui/components/alert-dialog"
 import { Button } from "@packages/ui/components/button"
-import { Field, FieldError, FieldLabel } from "@packages/ui/components/field"
-import { Input } from "@packages/ui/components/input"
 import { toastManager } from "@packages/ui/components/toast"
 import { useLocale, useTranslations } from "next-intl"
 import { useRef } from "react"
@@ -103,33 +101,13 @@ export function ProfileAccountPersonalEmailChange({
                   control={control}
                   name="newEmail"
                   render={({ field, fieldState }) => (
-                    <Field invalid={Boolean(fieldState.error)}>
-                      <FieldLabel htmlFor="profile-new-email">
-                        {t("newEmailAddress")}
-                      </FieldLabel>
-                      <Input
-                        id="profile-new-email"
-                        type="email"
-                        autoComplete="email"
-                        disabled={pending}
-                        name={field.name}
-                        value={field.value}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        ref={field.ref}
-                        aria-invalid={Boolean(fieldState.error) || undefined}
-                        aria-describedby={
-                          fieldState.error
-                            ? "profile-new-email-error"
-                            : undefined
-                        }
-                      />
-                      {fieldState.error?.message ? (
-                        <FieldError id="profile-new-email-error" match>
-                          {fieldState.error.message}
-                        </FieldError>
-                      ) : null}
-                    </Field>
+                    <TextField
+                      {...FormKit.bindField({ field, fieldState }, pending)}
+                      id="profile-new-email"
+                      label={t("newEmailAddress")}
+                      type="email"
+                      autoComplete="email"
+                    />
                   )}
                 />
                 <AlertDialogFooter>

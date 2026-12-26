@@ -12,5 +12,8 @@
   "devDependencies": {
     "@packages/typescript-config": "workspace:*",
     "typescript": "^7"
+  },
+  "dependencies": {
+    "@features/field-kit": "workspace:*"
   }
 }

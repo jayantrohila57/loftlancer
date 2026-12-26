@@ -7,12 +7,8 @@
     "noEmit": true,
     "paths": {
       "@features/form-kit": ["../../features/form-kit/src/index.ts"],
-      "@features/form-kit/legacy": ["../../features/form-kit/src/legacy.tsx"],
       "@features/form-kit/layout": [
         "../../features/form-kit/src/form-layout.tsx"
-      ],
-      "@features/form/migration-controls": [
-        "../../features/form/src/migration-controls.ts"
       ],
       "@modules/security": ["../../modules/security/src/index.ts"],
       "@modules/account-onboarding/server": [
@@ -73,7 +69,10 @@
       "@modules/location/client": [
         "../../modules/location/src/client/index.ts"
       ],
-      "@modules/activity/server": ["../../modules/activity/src/server/index.ts"]
+      "@modules/activity/server": [
+        "../../modules/activity/src/server/index.ts"
+      ],
+      "@features/form/composition": ["../../features/form/src/composition.tsx"]
     }
   },
   "include": ["src"],

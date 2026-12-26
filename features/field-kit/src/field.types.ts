@@ -30,3 +30,9 @@ export type FieldOption = {
   description?: string
   disabled?: boolean
 }
+
+/** Consumer presentation options can include existing localized React content. */
+export type DisplayFieldOption = Omit<FieldOption, "label" | "description"> & {
+  label: ReactNode
+  description?: ReactNode
+}

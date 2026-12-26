@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { authClient } from "@packages/better-auth/client"
 import { Alert, AlertDescription } from "@packages/ui/components/alert"
 import { Button } from "@packages/ui/components/button"
@@ -164,23 +164,23 @@ export function SecurityDeviceAuthorizationScreen({
       <p className="text-sm text-muted-foreground">
         {t("deviceAuthorizationDescription")}
       </p>
-      <FormKit
+      <LoftlancerForm
         schema={deviceAuthorizationUserCodeSchema}
         defaultValues={{ userCode }}
         isPending={busy}
         onSubmit={async (values) => onLookup(values.userCode)}
       >
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="text"
           name="userCode"
           label={t("deviceAuthorizationUserCode")}
           description={t("deviceAuthorizationUserCodeHint")}
           disabled={busy}
         />
-        <FormKit.Actions>
-          <FormKit.Submit />
-        </FormKit.Actions>
-      </FormKit>
+        <LoftlancerForm.Actions>
+          <LoftlancerForm.Submit />
+        </LoftlancerForm.Actions>
+      </LoftlancerForm>
       {verification ? (
         <DeviceAuthorizationRequestDetails
           clientId={verification.client_id}

@@ -6,9 +6,6 @@
     "moduleResolution": "Bundler",
     "noEmit": true,
     "paths": {
-      "@features/form/migration-controls": [
-        "../../features/form/src/migration-controls.ts"
-      ],
       "@/*": ["./src/*"],
       "@packages/ui/components/*": [
         "../../packages/ui/src/integration/components/*.tsx"

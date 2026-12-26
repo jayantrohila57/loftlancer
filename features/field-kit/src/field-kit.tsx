@@ -29,6 +29,7 @@ export function FieldKit({
       locale={options.locale}
       dir={options.dir}
       translate={options.translate}
+      translateCopy={options.translateCopy}
     >
       <div
         {...props}
@@ -83,3 +84,5 @@ export function useFieldKit<T extends Record<string, unknown>>(
 
   return { values, setValue, setValues, bind }
 }
+
+export * from "./plugins/contract"

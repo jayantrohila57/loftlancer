@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { formatOrgClientError } from "@modules/org"
 import { securityRpc } from "@modules/security/client"
 import { authClient } from "@packages/better-auth/client"
@@ -102,7 +102,7 @@ export function StudioOnboardingMinimalOrganization() {
 
   return (
     <div className="w-full max-w-4xl">
-      <FormKit
+      <LoftlancerForm
         schema={schema}
         defaultValues={{
           name: "",
@@ -113,12 +113,12 @@ export function StudioOnboardingMinimalOrganization() {
         onSubmit={submit}
         variant="embedded"
       >
-        <FormKit.Section
+        <LoftlancerForm.Section
           title={t("onboardingOrganizationBasicsTitle")}
           description={t("onboardingOrganizationBasicsDescription")}
         >
           <div className="flex flex-col gap-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               type="text"
               name="name"
               label={t("organizationName")}
@@ -128,7 +128,7 @@ export function StudioOnboardingMinimalOrganization() {
             <StudioOnboardingSlugField />
             <StudioOnboardingSlugAutoFill />
             <StudioOnboardingSlugPreview />
-            <FormKit.Field
+            <LoftlancerForm.Field
               type="select"
               name="type"
               label={t("organizationType")}
@@ -140,7 +140,7 @@ export function StudioOnboardingMinimalOrganization() {
                 { value: "company", label: t("organizationTypeCompany") },
               ]}
             />
-            <FormKit.Field
+            <LoftlancerForm.Field
               type="textarea"
               name="description"
               label={t("organizationDescriptionOptional")}
@@ -152,8 +152,8 @@ export function StudioOnboardingMinimalOrganization() {
               </Button>
             </div>
           </div>
-        </FormKit.Section>
-      </FormKit>
+        </LoftlancerForm.Section>
+      </LoftlancerForm>
     </div>
   )
 }

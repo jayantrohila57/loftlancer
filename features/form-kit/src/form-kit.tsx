@@ -4,7 +4,11 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@packages/ui/components/button"
 import type { ComponentProps, FormEvent, ReactNode } from "react"
 import { createContext, useContext, useEffect, useRef, useState } from "react"
-import type { FieldPath, FieldValues } from "react-hook-form"
+import type {
+  ControllerFieldState,
+  FieldPath,
+  FieldValues,
+} from "react-hook-form"
 import { Controller, FormProvider, useForm } from "react-hook-form"
 import { firstInvalidField, formErrorMessage } from "./form-kit.errors"
 import {
@@ -219,8 +223,36 @@ function FormKitActions(props: ComponentProps<"div">) {
   return <div data-slot="form-kit-actions" {...props} />
 }
 
-/** Field Kit and ordinary shadcn inputs are both valid children. */
+/** Bind any controlled field without importing its implementation or schema. */
+function bindField<Value>(
+  {
+    field,
+    fieldState,
+  }: {
+    field: {
+      name: string
+      value: Value
+      onChange: (value: NoInfer<Value>) => void
+      onBlur: () => void
+      ref: (element: HTMLElement | null) => void
+      disabled?: boolean | undefined
+    }
+    fieldState: ControllerFieldState
+  },
+  pending = false
+) {
+  return {
+    name: field.name,
+    value: field.value,
+    onValueChange: field.onChange,
+    onBlur: field.onBlur,
+    ref: field.ref,
+    error: fieldState.error?.message,
+    ...(pending || field.disabled ? { disabled: true } : {}),
+  }
+}
 export const FormKit = Object.assign(FormKitRoot, {
+  bindField,
   Field: Controller,
   Actions: FormKitActions,
   Submit: FormKitSubmit,

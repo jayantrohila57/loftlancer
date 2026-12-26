@@ -5,7 +5,12 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./fields/text": "./src/fields/field-text.tsx"
+    "./fields/text": "./src/fields/field-text.tsx",
+    "./fields/*": "./src/fields/field-*.tsx",
+    "./plugins/*": "./src/plugins/*.tsx",
+    "./plugins/contract": "./src/plugins/contract.ts",
+    "./core": "./src/field-kit.tsx",
+    "./plugins/appearance-preview-data": "./src/plugins/appearance-preview-data.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -14,7 +19,9 @@
     "@base-ui/react": "1.9.0",
     "@packages/ui": "workspace:*",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "lucide-react": "^1.67.0",
+    "next-intl": "^4.14.9"
   },
   "devDependencies": {
     "@packages/typescript-config": "workspace:*",

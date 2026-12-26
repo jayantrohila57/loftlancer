@@ -1,26 +1,26 @@
 "use client"
 
-import type { LegacyFormKitProps } from "@features/form/migration-controls"
-import {
-  FormField,
-  FormKitFormIdProvider,
-  mapUnknownServerError,
-  useFormKitFormId,
-} from "@features/form/migration-controls"
+import type { FormKitProps, FormKitServerErrors } from "@features/form-kit"
+import { FormKit as CoreFormKit, useFormKitPending } from "@features/form-kit"
+import { FormBody, FormSection, FormShell } from "@features/form-kit/layout"
 import { cn } from "@packages/ui/lib/utils"
 import { useLocale, useTranslations } from "next-intl"
 import type { ComponentProps, ReactNode } from "react"
 import { Children, Fragment, isValidElement, useId } from "react"
 import type { FieldPath, FieldValues } from "react-hook-form"
-import { FormKit as CoreFormKit, useFormKitPending } from "./form-kit"
-import type { FormKitProps, FormKitServerErrors } from "./form-kit.types"
-import { FormBody, FormSection, FormShell } from "./form-layout"
+import { FormField } from "./capability/form.fields"
+import {
+  FormKitFormIdProvider,
+  useFormKitFormId,
+} from "./capability/form.form-id.context"
+import type { FormKitProps as LoftlancerLayoutProps } from "./types/form.form-kit.types"
+import { mapUnknownServerError } from "./utils/form.server-errors"
 
-/** Temporary Loftlancer-only view adapter. The released kit owns form state. */
-type MigrationFormProps<
+/** Loftlancer-specific layout composition. Feature Kit owns form state. */
+type ComposedFormProps<
   TInput extends FieldValues,
   TOutput extends FieldValues = TInput,
-> = LegacyFormKitProps<TInput, TOutput> &
+> = LoftlancerLayoutProps<TInput, TOutput> &
   Pick<
     FormKitProps<TInput, TOutput>,
     | "fallbackError"
@@ -64,7 +64,7 @@ function mapLegacyError<TInput extends FieldValues>(
   }
 }
 
-function MigrationRoot<
+function LoftlancerFormRoot<
   TInput extends FieldValues,
   TOutput extends FieldValues = TInput,
 >({
@@ -78,7 +78,7 @@ function MigrationRoot<
   mapServerError,
   fallbackError,
   ...options
-}: MigrationFormProps<TInput, TOutput>) {
+}: ComposedFormProps<TInput, TOutput>) {
   const generatedId = useId()
   const formId = formIdProp ?? generatedId
   const locale = useLocale()
@@ -226,11 +226,10 @@ function Reset({
 }
 
 /**
- * Migration only: use the real released Core Form Kit for validation, submit,
- * errors, focus and reset; the separately installed layout plugin for structure;
- * and retain app-owned controls while field migration is explicitly deferred.
+ * Loftlancer layout and field bindings compose the independent released Form Kit.
+ * Field implementations are imported registry components or Loftlancer plugins.
  */
-export const FormKit = Object.assign(MigrationRoot, {
+export const LoftlancerForm = Object.assign(LoftlancerFormRoot, {
   Field: FormField,
   Section,
   Group,

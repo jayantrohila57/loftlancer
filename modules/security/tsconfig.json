@@ -7,12 +7,8 @@
     "noEmit": true,
     "paths": {
       "@features/form-kit": ["../../features/form-kit/src/index.ts"],
-      "@features/form-kit/legacy": ["../../features/form-kit/src/legacy.tsx"],
       "@features/form-kit/layout": [
         "../../features/form-kit/src/form-layout.tsx"
-      ],
-      "@features/form/migration-controls": [
-        "../../features/form/src/migration-controls.ts"
       ],
       "@modules/security": ["./src/index.ts"],
       "@modules/security/*": ["./src/*"],
@@ -106,7 +102,8 @@
       "@packages/t3-env/server": ["../../packages/t3-env/src/server/env.ts"],
       "@packages/logger/server": [
         "../../packages/logger/src/integration/logger.integration.ts"
-      ]
+      ],
+      "@features/form/composition": ["../../features/form/src/composition.tsx"]
     }
   },
   "include": [

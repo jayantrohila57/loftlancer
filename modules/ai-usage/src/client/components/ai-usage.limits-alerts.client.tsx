@@ -1,6 +1,7 @@
 "use client"
 
-import { FieldKit } from "@features/form"
+import { NumberField } from "@features/field-kit/fields/number"
+import { SwitchField } from "@features/field-kit/fields/switch"
 import { FormKit } from "@features/form-kit"
 import {
   useOrgSessionActiveId,
@@ -14,9 +15,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@packages/ui/components/empty"
-import { Input } from "@packages/ui/components/input"
 import { Skeleton } from "@packages/ui/components/skeleton"
-import { Switch } from "@packages/ui/components/switch"
 import { toastManager } from "@packages/ui/components/toast"
 import { Bell, Sparkles } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -24,8 +23,6 @@ import { useCallback, useRef, useState } from "react"
 import { z } from "zod"
 
 import { useAiUsageApi } from "../hooks/ai-usage.api"
-
-const toggleSchema = z.object({ enabled: z.boolean() })
 
 function ThresholdRow({
   description,
@@ -52,24 +49,17 @@ function ThresholdRow({
       </div>
       <div className="w-auto shrink-0">
         {readOnly ? (
-          <Switch checked={enabled} disabled aria-label={label} />
+          <SwitchField label={label} hideLabel value={enabled} disabled />
         ) : (
-          <FieldKit
-            schema={toggleSchema}
-            values={{ enabled }}
-            onValuesChange={(next) => {
-              if (typeof next.enabled !== "boolean" || next.enabled === enabled)
-                return
-              onToggle?.(next.enabled)
+          <SwitchField
+            name="enabled"
+            label={label}
+            value={enabled}
+            disabled={disabled}
+            onValueChange={(next) => {
+              if (next !== enabled) onToggle?.(next)
             }}
-          >
-            <FieldKit.Field
-              type="switch"
-              name="enabled"
-              label={label}
-              disabled={disabled}
-            />
-          </FieldKit>
+          />
         )}
       </div>
     </div>
@@ -289,60 +279,43 @@ export function AiUsageLimitsAlertsScreen() {
           >
             {({ control, formState }) => (
               <>
-                <label className="text-sm font-medium" htmlFor="ai-monthly-cap">
-                  {t("aiUsageLimitsMonthlyCapCredits")}
-                </label>
                 <FormKit.Field
                   control={control}
                   name="cap"
                   render={({ field, fieldState }) => (
-                    <>
-                      <Input
-                        {...field}
-                        id="ai-monthly-cap"
-                        type="number"
-                        min={1}
-                        disabled={
-                          readOnly ||
-                          busy ||
-                          update.isPending ||
-                          formState.isSubmitting
-                        }
-                        aria-invalid={fieldState.invalid || undefined}
-                        aria-describedby={
-                          fieldState.error?.message
-                            ? "ai-monthly-cap-help ai-monthly-cap-error"
-                            : "ai-monthly-cap-help"
-                        }
-                        onChange={(event) => {
-                          const value = event.target.value
-                          setCapDraft(value)
-                          field.onChange(
-                            value ||
-                              (data.monthlySpendCapCredits !== null
-                                ? String(data.monthlySpendCapCredits)
-                                : "100")
-                          )
-                        }}
-                      />
-                      {fieldState.error?.message ? (
-                        <p
-                          id="ai-monthly-cap-error"
-                          className="text-sm text-destructive"
-                          role="alert"
-                        >
-                          {fieldState.error.message}
-                        </p>
-                      ) : null}
-                    </>
+                    <NumberField
+                      id="ai-monthly-cap"
+                      label={t("aiUsageLimitsMonthlyCapCredits")}
+                      description={t("aiUsageLimitsMonthlyCapCreditsHelp")}
+                      min={1}
+                      name={field.name}
+                      ref={field.ref}
+                      onBlur={field.onBlur}
+                      value={
+                        field.value && Number.isFinite(Number(field.value))
+                          ? Number(field.value)
+                          : null
+                      }
+                      disabled={
+                        readOnly ||
+                        busy ||
+                        update.isPending ||
+                        formState.isSubmitting
+                      }
+                      error={fieldState.error?.message}
+                      onValueChange={(next) => {
+                        const value = next === null ? "" : String(next)
+                        setCapDraft(value)
+                        field.onChange(
+                          value ||
+                            (data.monthlySpendCapCredits !== null
+                              ? String(data.monthlySpendCapCredits)
+                              : "100")
+                        )
+                      }}
+                    />
                   )}
                 />
-                <p
-                  id="ai-monthly-cap-help"
-                  className="text-sm text-muted-foreground"
-                >
-                  {t("aiUsageLimitsMonthlyCapCreditsHelp")}
-                </p>
                 {!readOnly ? (
                   <Button
                     type="button"

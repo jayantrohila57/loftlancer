@@ -1,6 +1,6 @@
 "use client"
 
-import { FieldKit } from "@features/form"
+import { AdvancedTextField } from "@features/field-kit/plugins/advanced-text"
 import {
   Accordion,
   AccordionItem,
@@ -19,11 +19,6 @@ import {
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useMemo, useState } from "react"
-import { z } from "zod"
-
-const faqSearchSchema = z.object({
-  query: z.string(),
-})
 
 /** Collapsed accordion trigger row height (matches ~text-base trigger). */
 const FAQ_COLLAPSED_ROW_REM = 3.5
@@ -102,20 +97,15 @@ export function WebSitePricingFaqClient() {
         </p>
       </header>
 
-      <FieldKit
-        onValuesChange={(next) => {
-          setSearchQuery(typeof next.query === "string" ? next.query : "")
-        }}
-        schema={faqSearchSchema}
-        values={{ query: searchQuery }}
-      >
-        <FieldKit.Field
-          label={t("faqSearchLabel")}
-          name="query"
-          placeholder={t("faqSearchPlaceholder")}
-          type="search"
-        />
-      </FieldKit>
+      <AdvancedTextField
+        label={t("faqSearchLabel")}
+        name="query"
+        placeholder={t("faqSearchPlaceholder")}
+        type="search"
+        value={searchQuery}
+        onValueChange={setSearchQuery}
+        messages={{ clearSearch: "Clear search" }}
+      />
 
       <div className="grid w-full gap-6 md:grid-cols-[3fr_5fr] md:gap-12">
         <nav

@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { withClientRetry } from "@modules/auth"
 import { securityRpc } from "@modules/security/client"
 import { authClient } from "@packages/better-auth/client"
@@ -214,7 +214,7 @@ export function OrgOrganizationSettings() {
   }
 
   return (
-    <FormKit
+    <LoftlancerForm
       variant="embedded"
       defaultValues={defaultValues}
       schema={orgBasicsFormSchema}
@@ -248,7 +248,7 @@ export function OrgOrganizationSettings() {
           {organization?.name ?? t("organizationNameUnavailable")}
         </span>
       </p>
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="radio-group"
         name="type"
         label={t("organizationType")}
@@ -256,22 +256,22 @@ export function OrgOrganizationSettings() {
         options={[...organizationTypeOptions]}
         required
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="text"
         name="tagline"
         label={t("organizationTaglineOptional")}
         description={t("organizationOptionalWizardFieldDescription")}
       />
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="textarea"
         name="description"
         label={t("organizationDescriptionOptional")}
         description={t("organizationDescriptionFieldDescription")}
       />
-      <FormKit.Actions>
-        <FormKit.Reset />
-        <FormKit.Submit />
-      </FormKit.Actions>
-    </FormKit>
+      <LoftlancerForm.Actions>
+        <LoftlancerForm.Reset />
+        <LoftlancerForm.Submit />
+      </LoftlancerForm.Actions>
+    </LoftlancerForm>
   )
 }

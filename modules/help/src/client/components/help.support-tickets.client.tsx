@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { useShellNavigation } from "@features/shell"
 import { serviceResponseFailureMessage } from "@modules/auth"
 import { securityRpc } from "@modules/security/client"
@@ -183,7 +183,7 @@ export function HelpSupportTicketsScreen() {
 
       <section className="space-y-3">
         <h3 className="text-sm font-medium">{t("createTitle")}</h3>
-        <FormKit
+        <LoftlancerForm
           defaultValues={{
             category: "account" as const,
             subject: "",
@@ -213,27 +213,27 @@ export function HelpSupportTicketsScreen() {
           variant="embedded"
         >
           <div className="space-y-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               label={t("categoryLabel")}
               name="category"
               options={categoryOptions}
               type="select"
             />
-            <FormKit.Field
+            <LoftlancerForm.Field
               label={t("subjectLabel")}
               name="subject"
               type="text"
             />
-            <FormKit.Field
+            <LoftlancerForm.Field
               label={t("messageLabel")}
               name="message"
               type="textarea"
             />
-            <FormKit.Actions>
-              <FormKit.Submit pendingChildren={t("creating")} />
-            </FormKit.Actions>
+            <LoftlancerForm.Actions>
+              <LoftlancerForm.Submit pendingChildren={t("creating")} />
+            </LoftlancerForm.Actions>
           </div>
-        </FormKit>
+        </LoftlancerForm>
       </section>
     </div>
   )

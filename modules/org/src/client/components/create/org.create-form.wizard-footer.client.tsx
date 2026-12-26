@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { Button } from "@packages/ui/components/button"
 import { useTranslations } from "next-intl"
 import { useFormState } from "react-hook-form"
@@ -32,7 +32,7 @@ export function OrgCreateFormWizardFooter({
   const { isFirstStep, isLastStep, goPrevious, goNext } = nav
 
   return (
-    <FormKit.Actions className="shrink-0 bg-transparent px-0 py-3">
+    <LoftlancerForm.Actions className="shrink-0 bg-transparent px-0 py-3">
       {onCancel ? (
         <Button type="button" variant="ghost" onClick={onCancel}>
           {t("cancel")}
@@ -50,6 +50,6 @@ export function OrgCreateFormWizardFooter({
       ) : (
         <OrgCreateWizardSubmit />
       )}
-    </FormKit.Actions>
+    </LoftlancerForm.Actions>
   )
 }

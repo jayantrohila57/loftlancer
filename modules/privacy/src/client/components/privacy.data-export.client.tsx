@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { serviceResponseFailureMessage } from "@modules/auth"
 import { securityRpc } from "@modules/security/client"
 import { authClient } from "@packages/better-auth/client"
@@ -64,7 +64,7 @@ export function PrivacyDataExportScreen() {
           ) : null}
         </div>
       ) : (
-        <FormKit
+        <LoftlancerForm
           variant="embedded"
           schema={schema}
           defaultValues={{ message: "" }}
@@ -99,17 +99,17 @@ export function PrivacyDataExportScreen() {
             <p className="text-sm text-muted-foreground">
               {t("selfServeDescription")}
             </p>
-            <FormKit.Field
+            <LoftlancerForm.Field
               name="message"
               type="textarea"
               label={t("messageLabel")}
               description={t("messageDescription")}
             />
-            <FormKit.Actions>
-              <FormKit.Submit pendingChildren={t("submitting")} />
-            </FormKit.Actions>
+            <LoftlancerForm.Actions>
+              <LoftlancerForm.Submit pendingChildren={t("submitting")} />
+            </LoftlancerForm.Actions>
           </div>
-        </FormKit>
+        </LoftlancerForm>
       )}
     </PrivacyAccountFrame>
   )

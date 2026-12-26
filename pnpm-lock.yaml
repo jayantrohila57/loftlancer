@@ -463,6 +463,9 @@ importers:
 
   apps/studio:
     dependencies:
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
       '@features/action':
         specifier: workspace:*
         version: link:../../features/action
@@ -602,6 +605,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
       '@features/action':
         specifier: workspace:*
         version: link:../../features/action
@@ -788,6 +794,12 @@ importers:
 
   features/field-kit:
     dependencies:
+      next-intl:
+        specifier: ^4.14.9
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      lucide-react:
+        specifier: ^1.67.0
+        version: 1.67.0(@types/react@19.3.0)(react@19.3.1)
       '@base-ui/react':
         specifier: 1.9.0
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -850,6 +862,12 @@ importers:
 
   features/form:
     dependencies:
+      '@features/form-kit':
+        specifier: workspace:*
+        version: link:../form-kit
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../field-kit
       '@hookform/resolvers':
         specifier: ^5.2.2
         version: 5.9.2(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.91.0(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
@@ -893,18 +911,12 @@ importers:
       '@base-ui/react':
         specifier: 1.9.0
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@features/form':
-        specifier: workspace:*
-        version: link:../form
       '@hookform/resolvers':
         specifier: 5.9.2
         version: 5.9.2(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.91.0(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
       '@packages/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      next-intl:
-        specifier: ^4.14.9
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1160,6 +1172,9 @@ importers:
 
   modules/admin:
     dependencies:
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
       '@features/form-kit':
         specifier: workspace:*
         version: link:../../features/form-kit
@@ -1212,6 +1227,9 @@ importers:
 
   modules/ai-usage:
     dependencies:
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
       '@features/form-kit':
         specifier: workspace:*
         version: link:../../features/form-kit
@@ -1292,6 +1310,9 @@ importers:
 
   modules/auth:
     dependencies:
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
       '@features/form-kit':
         specifier: workspace:*
         version: link:../../features/form-kit
@@ -1444,6 +1465,9 @@ importers:
 
   modules/help:
     dependencies:
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
       '@features/form':
         specifier: workspace:*
         version: link:../../features/form
@@ -1513,6 +1537,10 @@ importers:
         version: 7.0.2
 
   modules/location:
+    dependencies:
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
     devDependencies:
       '@packages/typescript-config':
         specifier: workspace:*
@@ -1523,6 +1551,9 @@ importers:
 
   modules/notifications:
     dependencies:
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
       '@features/form':
         specifier: workspace:*
         version: link:../../features/form
@@ -1593,6 +1624,9 @@ importers:
 
   modules/org:
     dependencies:
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
       '@features/form':
         specifier: workspace:*
         version: link:../../features/form
@@ -1681,6 +1715,9 @@ importers:
 
   modules/privacy:
     dependencies:
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
       '@features/form':
         specifier: workspace:*
         version: link:../../features/form
@@ -1779,6 +1816,9 @@ importers:
 
   modules/security:
     dependencies:
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
       '@features/form':
         specifier: workspace:*
         version: link:../../features/form
@@ -1955,6 +1995,9 @@ importers:
 
   modules/storage:
     dependencies:
+      '@features/field-kit':
+        specifier: workspace:*
+        version: link:../../features/field-kit
       '@features/form-kit':
         specifier: workspace:*
         version: link:../../features/form-kit
