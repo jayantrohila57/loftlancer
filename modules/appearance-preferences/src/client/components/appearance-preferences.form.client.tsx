@@ -1,8 +1,8 @@
 "use client"
 
 import { AppearanceThemedPreview } from "@features/form"
+import { LoftlancerForm } from "@features/form/composition"
 import { useFormKitPending } from "@features/form-kit"
-import { FormKit } from "@features/form-kit/legacy"
 import { useShellNavigation } from "@features/shell"
 import { isThemeMode, useTheme } from "@features/theme"
 import {
@@ -193,7 +193,7 @@ export function AuthAccountAppearanceForm({
     const fieldDescription = copy.sectionDescription
     if (section === "theme") {
       return (
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="theme"
           name="value"
           panel
@@ -205,7 +205,7 @@ export function AuthAccountAppearanceForm({
     }
     if (section === "zoom") {
       return (
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="appearance-scale"
           control="slider"
           name="value"
@@ -221,7 +221,7 @@ export function AuthAccountAppearanceForm({
     }
     if (section === "density") {
       return (
-        <FormKit.Field
+        <LoftlancerForm.Field
           type="visual-radio"
           name="value"
           label={fieldLabel}
@@ -262,7 +262,7 @@ export function AuthAccountAppearanceForm({
       )
     }
     return (
-      <FormKit.Field
+      <LoftlancerForm.Field
         type="visual-radio"
         name="value"
         label={fieldLabel}
@@ -309,7 +309,7 @@ export function AuthAccountAppearanceForm({
       title={copy.frameTitle}
     >
       <div className={appearanceFormBodyMinHeightClass}>
-        <FormKit
+        <LoftlancerForm
           key={`${section}:${JSON.stringify(prefs)}`}
           variant="embedded"
           schema={formSchema}
@@ -318,12 +318,12 @@ export function AuthAccountAppearanceForm({
           isPending={clearing}
           fallbackError={t("saveError")}
         >
-          <FormKit.Section>
+          <LoftlancerForm.Section>
             <div className="flex w-full min-w-0 flex-col items-start text-left">
               {renderField()}
             </div>
-          </FormKit.Section>
-          <FormKit.Actions>
+          </LoftlancerForm.Section>
+          <LoftlancerForm.Actions>
             {section === "sidebar" || section === "zoom" ? (
               <AppearanceUseDefaultButton
                 type="button"
@@ -344,10 +344,10 @@ export function AuthAccountAppearanceForm({
                 {t("useDefault")}
               </AppearanceUseDefaultButton>
             ) : null}
-            <FormKit.Reset />
-            <FormKit.Submit pendingChildren={t("saving")} />
-          </FormKit.Actions>
-        </FormKit>
+            <LoftlancerForm.Reset />
+            <LoftlancerForm.Submit pendingChildren={t("saving")} />
+          </LoftlancerForm.Actions>
+        </LoftlancerForm>
       </div>
     </AppearancePreferencesFrame>
   )

@@ -1,7 +1,8 @@
 "use client"
 
+import { SelectField } from "@features/field-kit/fields/select"
+import { TextField } from "@features/field-kit/fields/text"
 import { FormKit } from "@features/form-kit"
-
 import { isOrganizationOwnerRole } from "@modules/org"
 import { useQuery } from "@packages/react-query"
 import {
@@ -14,7 +15,6 @@ import {
   AlertDialogTitle,
 } from "@packages/ui/components/alert-dialog"
 import { Button } from "@packages/ui/components/button"
-import { Input } from "@packages/ui/components/input"
 import { Spinner } from "@packages/ui/components/spinner"
 import { toastManager } from "@packages/ui/components/toast"
 import { useLocale, useTranslations } from "next-intl"
@@ -135,15 +135,22 @@ export function StudioOwnershipTransfer({
           setSelectionRevision((revision) => revision + 1)
         }}
       >
-        {({ register }) => (
+        {({ control }) => (
           <>
-            <Input
-              {...register("search")}
-              className="min-w-0 flex-1"
-              aria-label={t("organizationMembersSearch")}
-              placeholder={t("organizationMembersSearch")}
-              type="search"
-              maxLength={200}
+            <FormKit.Field
+              name="search"
+              control={control}
+              render={({ field, fieldState }) => (
+                <TextField
+                  {...FormKit.bindField({ field, fieldState })}
+                  className="min-w-0 flex-1"
+                  hideLabel
+                  type="search"
+                  label={t("organizationMembersSearch")}
+                  placeholder={t("organizationMembersSearch")}
+                  maxLength={200}
+                />
+              )}
             />
             <FormKit.Submit
               variant="outline"
@@ -200,45 +207,34 @@ export function StudioOwnershipTransfer({
           setConfirming(true)
         }}
       >
-        {({ register, watch, resetField, formState }) => {
+        {({ control, watch, resetField, formState }) => {
           const picked = candidates.find((row) => row.id === watch("memberId"))
           return (
             <>
-              <label className="flex flex-col gap-2 text-sm">
-                <span>{t("selectNewOwner")}</span>
-                <select
-                  {...register("memberId")}
-                  className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-                  disabled={
-                    members.isPending ||
-                    members.isError ||
-                    busy ||
-                    candidates.length === 0
-                  }
-                  aria-invalid={Boolean(formState.errors.memberId) || undefined}
-                  aria-describedby={
-                    formState.errors.memberId
-                      ? "ownership-candidate-error"
-                      : undefined
-                  }
-                >
-                  <option value="">{t("select")}</option>
-                  {candidates.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.name || member.email}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {formState.errors.memberId?.message ? (
-                <p
-                  id="ownership-candidate-error"
-                  role="alert"
-                  className="text-sm text-destructive"
-                >
-                  {formState.errors.memberId.message}
-                </p>
-              ) : null}
+              <FormKit.Field
+                control={control}
+                name="memberId"
+                render={({ field, fieldState }) => (
+                  <SelectField
+                    {...FormKit.bindField(
+                      { field, fieldState },
+                      members.isPending ||
+                        members.isError ||
+                        formState.isSubmitting ||
+                        busy ||
+                        candidates.length === 0
+                    )}
+                    label={t("selectNewOwner")}
+                    placeholder={t("select")}
+                    value={field.value || null}
+                    onValueChange={(next) => field.onChange(next ?? "")}
+                    options={candidates.map((member) => ({
+                      value: member.id,
+                      label: member.name || member.email,
+                    }))}
+                  />
+                )}
+              />
               {totalPages > 1 && members.data ? (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm text-muted-foreground">

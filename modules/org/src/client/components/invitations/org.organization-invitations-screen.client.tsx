@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { authClient } from "@packages/better-auth/client"
 import {
   Alert,
@@ -238,7 +238,7 @@ function OrgOrganizationInvitationsBody({
             </FrameDescription>
           </FrameHeader>
           <FramePanel>
-            <FormKit
+            <LoftlancerForm
               variant="embedded"
               formId={formId}
               schema={inviteSchema}
@@ -246,12 +246,12 @@ function OrgOrganizationInvitationsBody({
               onSubmit={sendInvite}
             >
               <div className="space-y-3">
-                <FormKit.Field
+                <LoftlancerForm.Field
                   type="email"
                   name="email"
                   label={t("organizationInviteEmail")}
                 />
-                <FormKit.Field
+                <LoftlancerForm.Field
                   type="select"
                   name="role"
                   label={t("organizationInviteRole")}
@@ -264,12 +264,12 @@ function OrgOrganizationInvitationsBody({
                   ]}
                 />
                 {hideInviteSubmit ? null : (
-                  <FormKit.Actions>
-                    <FormKit.Submit />
-                  </FormKit.Actions>
+                  <LoftlancerForm.Actions>
+                    <LoftlancerForm.Submit />
+                  </LoftlancerForm.Actions>
                 )}
               </div>
-            </FormKit>
+            </LoftlancerForm>
           </FramePanel>
         </Frame>
       ) : null}

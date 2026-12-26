@@ -1,6 +1,6 @@
 "use client"
 
-import { FieldKit } from "@features/form"
+import { AdvancedTextField } from "@features/field-kit/plugins/advanced-text"
 import { securityRpc } from "@modules/security/client"
 import { useInfiniteQuery, useQueryClient } from "@packages/react-query"
 import { Badge } from "@packages/ui/components/badge"
@@ -21,13 +21,10 @@ import { ScrollArea } from "@packages/ui/components/scroll-area"
 import { toastManager } from "@packages/ui/components/toast"
 import { Search } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
-import { useEffect, useMemo, useState } from "react"
-import { z } from "zod"
+import { useEffect, useState } from "react"
 import { StudioOnboardingRequestHistory } from "./studio-onboarding-request-history.client"
 import { StudioOnboardingRequestResults } from "./studio-onboarding-request-results.client"
 import { InvitationLoadMore } from "./studio-onboarding-search-pagination.client"
-
-const organizationSearchSchema = z.object({ term: z.string() })
 
 type OrganizationJoinSearchResponse = Awaited<
   ReturnType<typeof securityRpc.security.org.joinRequests.search>
@@ -106,7 +103,6 @@ export function StudioOnboardingRequestAccess({
     },
     getNextPageParam: (page) => page.nextOffset ?? undefined,
   })
-  const searchFieldValues = useMemo(() => ({ term }), [term])
 
   async function requestAccess(organizationId: string) {
     setPendingOrganizationId(organizationId)
@@ -205,24 +201,19 @@ export function StudioOnboardingRequestAccess({
               </FrameDescription>
             </div>
             <div className="w-full sm:w-72">
-              <FieldKit
-                onValuesChange={(values) => {
-                  setTerm(typeof values.term === "string" ? values.term : "")
-                }}
-                schema={organizationSearchSchema}
-                values={searchFieldValues}
-              >
-                <FieldKit.Field
-                  label={
-                    <span className="sr-only">
-                      {t("onboardingRequestAccessSearchLabel")}
-                    </span>
-                  }
-                  name="term"
-                  placeholder={t("onboardingRequestAccessSearchPlaceholder")}
-                  type="search"
-                />
-              </FieldKit>
+              <AdvancedTextField
+                label={
+                  <span className="sr-only">
+                    {t("onboardingRequestAccessSearchLabel")}
+                  </span>
+                }
+                name="term"
+                placeholder={t("onboardingRequestAccessSearchPlaceholder")}
+                type="search"
+                value={term}
+                onValueChange={setTerm}
+                messages={{ clearSearch: "Clear search" }}
+              />
             </div>
           </FrameHeader>
           {deferredTerm.length < 2 ? (

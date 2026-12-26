@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { defaultSupportedLocales } from "@features/i18n/constants"
 import { buildPathnamePreservingBrowserQuery } from "@features/i18n/pathname"
 import { useShellNavigation } from "@features/shell"
@@ -267,9 +267,9 @@ export function AuthAccountRegionalForm({
   function renderFields() {
     if (section === "language") {
       return (
-        <FormKit.Section>
+        <LoftlancerForm.Section>
           <div className="space-y-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               type="combobox"
               name="value"
               showClear
@@ -286,14 +286,14 @@ export function AuthAccountRegionalForm({
             />
             <RegionalPreferencePreview section={section} />
           </div>
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       )
     }
     if (section === "region") {
       return (
-        <FormKit.Section>
+        <LoftlancerForm.Section>
           <div className="space-y-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               type="combobox"
               name="value"
               showClear
@@ -310,14 +310,14 @@ export function AuthAccountRegionalForm({
             />
             <RegionalPreferencePreview section={section} />
           </div>
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       )
     }
     if (section === "currency") {
       return (
-        <FormKit.Section>
+        <LoftlancerForm.Section>
           <div className="space-y-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               type="combobox"
               name="value"
               showClear
@@ -334,14 +334,14 @@ export function AuthAccountRegionalForm({
             />
             <RegionalPreferencePreview section={section} />
           </div>
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       )
     }
     if (section === "numbers") {
       return (
-        <FormKit.Section>
+        <LoftlancerForm.Section>
           <div className="space-y-4">
-            <FormKit.Field
+            <LoftlancerForm.Field
               type="segmented"
               name="value"
               label={
@@ -356,12 +356,12 @@ export function AuthAccountRegionalForm({
             />
             <RegionalPreferencePreview section={section} />
           </div>
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       )
     }
     if (section === "measurements") {
       return (
-        <FormKit.Section>
+        <LoftlancerForm.Section>
           <div className="space-y-4">
             <RegionalMeasurementField
               label={
@@ -376,12 +376,12 @@ export function AuthAccountRegionalForm({
             />
             <RegionalPreferencePreview section={section} />
           </div>
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       )
     }
     return (
       <>
-        <FormKit.Section>
+        <LoftlancerForm.Section>
           <RegionalTimezoneField
             label={
               <FieldLabelWithHint
@@ -394,9 +394,9 @@ export function AuthAccountRegionalForm({
             notSetLabel={automaticTimeZoneLabel}
             placeholder={t("searchTimeZone")}
           />
-        </FormKit.Section>
-        <FormKit.Section>
-          <FormKit.Field
+        </LoftlancerForm.Section>
+        <LoftlancerForm.Section>
+          <LoftlancerForm.Field
             type="segmented"
             name="extra"
             label={
@@ -408,9 +408,9 @@ export function AuthAccountRegionalForm({
             }
             options={extraOptions}
           />
-        </FormKit.Section>
-        <FormKit.Section>
-          <FormKit.Field
+        </LoftlancerForm.Section>
+        <LoftlancerForm.Section>
+          <LoftlancerForm.Field
             type="segmented"
             name="hourCycle"
             label={
@@ -422,10 +422,10 @@ export function AuthAccountRegionalForm({
             }
             options={hourCycleOptions}
           />
-        </FormKit.Section>
-        <FormKit.Section>
+        </LoftlancerForm.Section>
+        <LoftlancerForm.Section>
           <RegionalPreferencePreview section="date-time" />
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       </>
     )
   }
@@ -436,7 +436,7 @@ export function AuthAccountRegionalForm({
       title={config.title}
     >
       <div className={bodyMinClass}>
-        <FormKit
+        <LoftlancerForm
           key={`${section}:${JSON.stringify(prefs)}`}
           variant="embedded"
           schema={formSchema}
@@ -445,11 +445,11 @@ export function AuthAccountRegionalForm({
           fallbackError={t("saveError")}
         >
           {renderFields()}
-          <FormKit.Actions>
-            <FormKit.Reset />
-            <FormKit.Submit pendingChildren={t("saving")} />
-          </FormKit.Actions>
-        </FormKit>
+          <LoftlancerForm.Actions>
+            <LoftlancerForm.Reset />
+            <LoftlancerForm.Submit pendingChildren={t("saving")} />
+          </LoftlancerForm.Actions>
+        </LoftlancerForm>
       </div>
     </RegionalPreferencesFrame>
   )

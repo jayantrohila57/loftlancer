@@ -1,5 +1,6 @@
 "use client"
 
+import { TextField } from "@features/field-kit/fields/text"
 import { FormKit } from "@features/form-kit"
 import { authClient } from "@packages/better-auth/client"
 import {
@@ -12,7 +13,6 @@ import {
   AlertDialogTitle,
 } from "@packages/ui/components/alert-dialog"
 import { Button } from "@packages/ui/components/button"
-import { Input } from "@packages/ui/components/input"
 import { toastManager } from "@packages/ui/components/toast"
 import { useLocale, useTranslations } from "next-intl"
 import { useRef, useState } from "react"
@@ -183,19 +183,28 @@ export function StudioDangerZone({
               }}
               onSubmit={destroy}
             >
-              {({ register, watch, formState }) => (
+              {({ control, watch, formState }) => (
                 <>
                   <div className="flex flex-col gap-2">
                     <p className="text-sm text-muted-foreground">
                       {t("typeSlugToConfirm", { slug: organizationSlug })}
                     </p>
-                    <Input
-                      {...register("slugConfirm")}
-                      aria-label={t("typeSlugToConfirm", {
-                        slug: organizationSlug,
-                      })}
-                      disabled={busy || formState.isSubmitting}
-                      autoComplete="off"
+                    <FormKit.Field
+                      control={control}
+                      name="slugConfirm"
+                      render={({ field, fieldState }) => (
+                        <TextField
+                          {...FormKit.bindField(
+                            { field, fieldState },
+                            busy || formState.isSubmitting
+                          )}
+                          label={t("typeSlugToConfirm", {
+                            slug: organizationSlug,
+                          })}
+                          hideLabel
+                          autoComplete="off"
+                        />
+                      )}
                     />
                   </div>
                   <AlertDialogFooter>

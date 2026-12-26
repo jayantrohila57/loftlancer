@@ -6,7 +6,7 @@ This policy applies throughout the application: apps, modules, and reusable feat
 
 - Build new managed forms with the installed Feature Kit `FormKit` from `@features/form-kit`; it owns validation, submission, pending state, error focus and reset. Use its controller/render APIs to compose field controls. The application owns domain schema, API calls, authorization and persistence.
 - Use the published layout plugin (`@features/form-kit/layout`) for reusable `FormShell` and `FormSection` composition. Keep Loftlancer's existing shared `@packages/ui` primitives and visual styling; do not install another Button or Input implementation.
-- Existing migrations that still need Loftlancer's app-owned field control API may use the private `@features/form-kit/legacy` transitional view adapter. It delegates to the released Form Kit lifecycle and layout. Do not introduce new roots from the old `@features/form` `FormKit`, or publish the migration adapter as a new kit.
+- Existing migrations that still need Loftlancer's app-owned field control API may use the private `@features/form/composition` application-specific layout composition. It delegates to the released Form Kit lifecycle and layout. Do not introduce new roots from the old `@features/form` `FormKit`, or publish the migration adapter as a new kit.
 - Keep existing explicit confirmation semantics for consequential actions. A conversion to a native form must not turn incidental Enter input into an account, organization, authorization or spend-setting mutation. No-data navigation forms can retain native browser/server-action semantics.
 
 ## Field Kit (separate migration phase)

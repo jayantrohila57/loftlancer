@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import type { OrganizationSetupV2 } from "@modules/org"
 import { organizationSetupSchemaV2 } from "@modules/org"
 import { toastManager } from "@packages/ui/components/toast"
@@ -138,7 +138,7 @@ export function StudioOrganizationProfile({
   )
   const languageOptions = buildStudioOnboardingLanguageOptions()
   return (
-    <FormKit
+    <LoftlancerForm
       key={revision}
       variant="embedded"
       schema={schema}
@@ -163,11 +163,11 @@ export function StudioOrganizationProfile({
         }
       }}
     >
-      <FormKit.Section
+      <LoftlancerForm.Section
         title={t("organizationCreateSectionAbout")}
         description={t("organizationCreateSectionAboutDescription")}
       >
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="basics.type"
           type="select"
           label={t("organizationType")}
@@ -179,206 +179,206 @@ export function StudioOrganizationProfile({
           ]}
           required
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="basics.tagline"
           type="text"
           label={t("organizationTaglineOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="basics.description"
           type="textarea"
           label={t("organizationDescriptionOptional")}
           maxLength={500}
         />
-      </FormKit.Section>
-      <FormKit.Section
+      </LoftlancerForm.Section>
+      <LoftlancerForm.Section
         title={t("organizationCreateSectionBusiness")}
         description={t("organizationCreateSectionBusinessDescription")}
       >
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="business.industry"
           type="text"
           label={t("organizationIndustryOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="business.category"
           type="text"
           label={t("organizationCategoryOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="business.businessSize"
           type="text"
           label={t("organizationBusinessSize")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="business.website"
           type="url"
           label={t("organizationWebsiteOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="business.portfolioUrl"
           type="url"
           label={t("organizationPortfolioOptional")}
         />
-      </FormKit.Section>
-      <FormKit.Section
+      </LoftlancerForm.Section>
+      <LoftlancerForm.Section
         title={t("organizationCreateSectionContact")}
         description={t("organizationCreateSectionContactDescription")}
       >
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="contact.primaryEmail"
           type="email"
           label={t("organizationPrimaryEmail")}
           description={t("organizationPrimaryEmailDescription")}
           required
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="contact.contactPerson"
           type="text"
           label={t("organizationContactPerson")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="contact.alternativeEmail"
           type="email"
           label={t("organizationAlternativeEmailOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="contact.supportEmail"
           type="email"
           label={t("organizationSupportEmailOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="contact.businessPhone"
           type="tel"
           label={t("organizationBusinessPhoneOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="contact.preferredLanguage"
           type="select"
           label={t("language")}
           options={languageOptions}
         />
-      </FormKit.Section>
-      <FormKit.Section
+      </LoftlancerForm.Section>
+      <LoftlancerForm.Section
         title={t("organizationCreateSectionLocation")}
         description={t("organizationCreateSectionLocationDescription")}
       >
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="location.countryCode"
           type="combobox"
           options={countryOptions}
           label={t("organizationCountryCode")}
           required
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="location.stateProvince"
           type="text"
           label={t("organizationStateProvince")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="location.city"
           type="text"
           label={t("organizationCityOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="location.addressLine1"
           type="text"
           label={t("organizationAddressLine1Optional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="location.addressLine2"
           type="text"
           label={t("organizationAddressLine2Optional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="location.postalCode"
           type="text"
           label={t("organizationPostalCodeOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="location.timezone"
           type="select-timezone"
           label={t("organizationTimezone")}
           required
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="location.currencyCode"
           type="combobox"
           options={currencyOptions}
           label={t("organizationCurrencyCode")}
           required
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="location.defaultLanguage"
           type="select"
           label={t("language")}
           options={languageOptions}
         />
-      </FormKit.Section>
-      <FormKit.Section
+      </LoftlancerForm.Section>
+      <LoftlancerForm.Section
         title={t("organizationCreateSectionLegal")}
         description={t("organizationCreateSectionLegalDescription")}
       >
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="legal.skipped"
           type="checkbox"
           label={t("organizationLegalSkipNotApplicable")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="legal.legalBusinessName"
           type="text"
           label={t("organizationLegalBusinessNameOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="legal.legalEntityType"
           type="text"
           label={t("organizationLegalEntityType")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="legal.registrationNumber"
           type="text"
           label={t("organizationRegistrationNumberOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="legal.taxIdType"
           type="text"
           label={t("organizationTaxIdType")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="legal.taxIdNumber"
           type="text"
           label={t("organizationTaxIdOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="legal.invoiceLegalName"
           type="text"
           label={t("organizationInvoiceLegalName")}
         />
-      </FormKit.Section>
-      <FormKit.Section
+      </LoftlancerForm.Section>
+      <LoftlancerForm.Section
         title={t("organizationCreateSectionBranding")}
         description={t("organizationBrandingProfileDescription")}
       >
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="branding.displayName"
           type="text"
           label={t("organizationDisplayNameOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="branding.brandColor"
           type="text"
           label={t("organizationBrandColorOptional")}
         />
-        <FormKit.Field
+        <LoftlancerForm.Field
           name="branding.documentFooter"
           type="textarea"
           label={t("organizationDocumentFooter")}
         />
-      </FormKit.Section>
-      <FormKit.Actions>
-        <FormKit.Reset />
-        <FormKit.Submit />
-      </FormKit.Actions>
-    </FormKit>
+      </LoftlancerForm.Section>
+      <LoftlancerForm.Actions>
+        <LoftlancerForm.Reset />
+        <LoftlancerForm.Submit />
+      </LoftlancerForm.Actions>
+    </LoftlancerForm>
   )
 }

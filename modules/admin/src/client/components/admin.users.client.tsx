@@ -1,5 +1,7 @@
 "use client"
 
+import { DateTimeField } from "@features/field-kit/fields/date-time"
+import { TextareaField } from "@features/field-kit/fields/textarea"
 import { FormKit } from "@features/form-kit"
 import { throwOnServiceResponseFailure } from "@modules/auth"
 import { securityRpc } from "@modules/security/client"
@@ -13,9 +15,6 @@ import {
   AlertDialogTitle,
 } from "@packages/ui/components/alert-dialog"
 import { Button } from "@packages/ui/components/button"
-import { Field, FieldLabel } from "@packages/ui/components/field"
-import { Input } from "@packages/ui/components/input"
-import { Textarea } from "@packages/ui/components/textarea"
 import { toastManager } from "@packages/ui/components/toast"
 import { useRef, useState } from "react"
 import { z } from "zod"
@@ -210,42 +209,38 @@ export function AdminUsersManagementClient(props: {
                   <FormKit.Field
                     control={control}
                     name="banReason"
-                    render={({ field }) => (
-                      <Field>
-                        <FieldLabel htmlFor="admin-ban-reason">
-                          {props.labels.banReason}
-                        </FieldLabel>
-                        <Textarea
-                          {...field}
-                          id="admin-ban-reason"
-                          disabled={banUser.isPending || formState.isSubmitting}
-                          onChange={(event) => {
-                            field.onChange(event)
-                            setBanReason(event.target.value)
-                          }}
-                        />
-                      </Field>
+                    render={({ field, fieldState }) => (
+                      <TextareaField
+                        {...FormKit.bindField(
+                          { field, fieldState },
+                          banUser.isPending || formState.isSubmitting
+                        )}
+                        id="admin-ban-reason"
+                        label={props.labels.banReason}
+                        onValueChange={(next) => {
+                          field.onChange(next ?? "")
+                          setBanReason(next ?? "")
+                        }}
+                      />
                     )}
                   />
                   <FormKit.Field
                     control={control}
                     name="banExpiresAt"
-                    render={({ field }) => (
-                      <Field>
-                        <FieldLabel htmlFor="admin-ban-expires">
-                          {props.labels.banExpires}
-                        </FieldLabel>
-                        <Input
-                          {...field}
-                          id="admin-ban-expires"
-                          type="datetime-local"
-                          disabled={banUser.isPending || formState.isSubmitting}
-                          onChange={(event) => {
-                            field.onChange(event)
-                            setBanExpiresAt(event.target.value)
-                          }}
-                        />
-                      </Field>
+                    render={({ field, fieldState }) => (
+                      <DateTimeField
+                        {...FormKit.bindField(
+                          { field, fieldState },
+                          banUser.isPending || formState.isSubmitting
+                        )}
+                        id="admin-ban-expires"
+                        label={props.labels.banExpires}
+                        type="datetime-local"
+                        onValueChange={(next) => {
+                          field.onChange(next ?? "")
+                          setBanExpiresAt(next ?? "")
+                        }}
+                      />
                     )}
                   />
                 </div>

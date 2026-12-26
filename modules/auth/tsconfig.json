@@ -7,12 +7,8 @@
     "noEmit": true,
     "paths": {
       "@features/form-kit": ["../../features/form-kit/src/index.ts"],
-      "@features/form-kit/legacy": ["../../features/form-kit/src/legacy.tsx"],
       "@features/form-kit/layout": [
         "../../features/form-kit/src/form-layout.tsx"
-      ],
-      "@features/form/migration-controls": [
-        "../../features/form/src/migration-controls.ts"
       ],
       "@features/action": ["../../features/action/src/index.ts"],
       "@modules/account-onboarding": ["../account-onboarding/src/index.ts"],
@@ -114,7 +110,8 @@
       "react": ["../../apps/auth/node_modules/@types/react"],
       "react/jsx-runtime": [
         "../../apps/auth/node_modules/@types/react/jsx-runtime"
-      ]
+      ],
+      "@features/form/composition": ["../../features/form/src/composition.tsx"]
     }
   },
   "include": [

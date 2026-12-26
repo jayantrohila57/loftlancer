@@ -1,4 +1,5 @@
 "use client"
+import { RadioField } from "@features/field-kit/fields/radio"
 import { FormKit } from "@features/form-kit"
 import { useLocale, useTranslations } from "next-intl"
 import { z } from "zod"
@@ -39,7 +40,7 @@ export function StudioOnboardingJoinFinish({
         )
       }}
     >
-      {({ register, watch, formState }) => (
+      {({ register, control, watch, formState }) => (
         <>
           <div className="space-y-2">
             <h2 className="text-base font-semibold">
@@ -59,38 +60,35 @@ export function StudioOnboardingJoinFinish({
               {organizations[0]?.name}
             </div>
           ) : (
-            <fieldset className="mt-5 space-y-2">
-              <legend className="sr-only">{t("joinFinishTitle")}</legend>
-              {organizations.map((org) => (
-                <label
-                  key={org.id}
-                  className="flex items-center gap-3 rounded-lg border p-4"
-                >
-                  <input
-                    type="radio"
-                    {...register("organization")}
-                    value={org.id}
-                    disabled={formState.isSubmitting}
-                    aria-invalid={
-                      Boolean(formState.errors.organization) || undefined
-                    }
-                    aria-describedby={
-                      formState.errors.organization
-                        ? "join-organization-error"
-                        : undefined
-                    }
-                  />
-                  <span>{org.name}</span>
-                </label>
-              ))}
-            </fieldset>
+            <FormKit.Field
+              name="organization"
+              control={control}
+              render={({ field, fieldState }) => (
+                <RadioField
+                  {...FormKit.bindField(
+                    { field, fieldState },
+                    formState.isSubmitting
+                  )}
+                  onValueChange={(next) => field.onChange(next ?? "")}
+                  label={t("joinFinishTitle")}
+                  hideLabel
+                  appearance="card"
+                  className="mt-5"
+                  options={organizations.map((org) => ({
+                    value: org.id,
+                    label: org.name,
+                  }))}
+                />
+              )}
+            />
           )}
           <input
             type="hidden"
             name="selectedOrganization"
             value={watch("organization")}
           />
-          {formState.errors.organization?.message ? (
+          {organizations.length === 1 &&
+          formState.errors.organization?.message ? (
             <p
               id="join-organization-error"
               role="alert"

@@ -1,9 +1,9 @@
 "use client"
 
+import { TextField } from "@features/field-kit/fields/text"
+import { slugPlugin } from "@features/field-kit/plugins/slug"
 import { FormKit } from "@features/form-kit"
 import { authClient } from "@packages/better-auth/client"
-import { Input } from "@packages/ui/components/input"
-import { Label } from "@packages/ui/components/label"
 import { toastManager } from "@packages/ui/components/toast"
 import { useLocale, useTranslations } from "next-intl"
 import { z } from "zod"
@@ -90,100 +90,65 @@ export function StudioGeneralSettings({
         })}
         onSubmit={saveIdentity}
       >
-        {({ register, watch, setValue, formState }) => {
-          const { errors, isSubmitting } = formState
+        {({ control, watch, setValue, formState }) => {
+          const { isSubmitting } = formState
           const [name, slug, logo] = watch(["name", "slug", "logo"])
           return (
             <>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="org-name">{t("organizationName")}</Label>
-                <Input
-                  {...register("name")}
-                  id="org-name"
-                  maxLength={100}
-                  disabled={!canEdit || isSubmitting}
-                  aria-invalid={Boolean(errors.name) || undefined}
-                  aria-describedby={errors.name ? "org-name-error" : undefined}
-                />
-                {errors.name?.message ? (
-                  <p
-                    id="org-name-error"
-                    role="alert"
-                    className="text-sm text-destructive"
-                  >
-                    {errors.name.message}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="org-slug">{t("organizationSlug")}</Label>
-                <p
-                  id="org-slug-description"
-                  className="text-sm text-muted-foreground"
-                >
-                  {t("organizationSlugFieldDescription")}
-                </p>
-                <Input
-                  {...register("slug")}
-                  id="org-slug"
-                  maxLength={STUDIO_ORG_SLUG_MAX_LENGTH}
-                  value={slug}
-                  onChange={(event) => {
-                    setValue("slug", event.target.value.toLowerCase(), {
-                      shouldDirty: true,
-                      shouldValidate: formState.isSubmitted,
-                    })
-                  }}
-                  disabled={!canEdit || isSubmitting}
-                  aria-invalid={Boolean(errors.slug) || undefined}
-                  aria-describedby={
-                    errors.slug
-                      ? "org-slug-description org-slug-error"
-                      : "org-slug-description"
-                  }
-                />
-                {errors.slug?.message ? (
-                  <p
-                    id="org-slug-error"
-                    role="alert"
-                    className="text-sm text-destructive"
-                  >
-                    {errors.slug.message}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="org-logo">
-                  {t("organizationLogoUrlFallback")}
-                </Label>
-                <p
-                  id="org-logo-description"
-                  className="text-sm text-muted-foreground"
-                >
-                  {t("organizationLogoFieldDescription")}
-                </p>
-                <Input
-                  {...register("logo")}
-                  id="org-logo"
-                  type="url"
-                  disabled={!canEdit || isSubmitting}
-                  aria-invalid={Boolean(errors.logo) || undefined}
-                  aria-describedby={
-                    errors.logo
-                      ? "org-logo-description org-logo-error"
-                      : "org-logo-description"
-                  }
-                />
-                {errors.logo?.message ? (
-                  <p
-                    id="org-logo-error"
-                    role="alert"
-                    className="text-sm text-destructive"
-                  >
-                    {errors.logo.message}
-                  </p>
-                ) : null}
-              </div>
+              <FormKit.Field
+                control={control}
+                name="name"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    {...FormKit.bindField(
+                      { field, fieldState },
+                      !canEdit || isSubmitting
+                    )}
+                    id="org-name"
+                    label={t("organizationName")}
+                    maxLength={100}
+                  />
+                )}
+              />
+              <FormKit.Field
+                control={control}
+                name="slug"
+                render={({ field, fieldState }) => (
+                  <slugPlugin.Component
+                    {...FormKit.bindField(
+                      { field, fieldState },
+                      !canEdit || isSubmitting
+                    )}
+                    id="org-slug"
+                    label={t("organizationSlug")}
+                    description={t("organizationSlugFieldDescription")}
+                    maxLength={STUDIO_ORG_SLUG_MAX_LENGTH}
+                    normalizeOnBlur={false}
+                    onValueChange={(next) =>
+                      setValue("slug", next.toLowerCase(), {
+                        shouldDirty: true,
+                        shouldValidate: formState.isSubmitted,
+                      })
+                    }
+                  />
+                )}
+              />
+              <FormKit.Field
+                control={control}
+                name="logo"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    {...FormKit.bindField(
+                      { field, fieldState },
+                      !canEdit || isSubmitting
+                    )}
+                    id="org-logo"
+                    label={t("organizationLogoUrlFallback")}
+                    description={t("organizationLogoFieldDescription")}
+                    type="url"
+                  />
+                )}
+              />
               {canEdit ? (
                 <div>
                   <FormKit.Submit

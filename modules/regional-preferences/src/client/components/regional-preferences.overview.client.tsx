@@ -1,6 +1,6 @@
 "use client"
 
-import { FormKit } from "@features/form-kit/legacy"
+import { LoftlancerForm } from "@features/form/composition"
 import { AuthSessionEndedNotice } from "@modules/auth"
 import type { RegionalPreferences } from "@modules/regional-preferences/utils"
 import { securityRpc } from "@modules/security/client"
@@ -267,7 +267,7 @@ export function AuthAccountRegionalOverview() {
           <Globe className="size-4 shrink-0" aria-hidden="true" />
           {t("overviewStatus")}
         </p>
-        <FormKit.Section
+        <LoftlancerForm.Section
           description={t("overviewLocaleSectionDetail")}
           title={t("overviewGroupLocale")}
         >
@@ -282,8 +282,8 @@ export function AuthAccountRegionalOverview() {
             tUi={tUi}
             unsetBadgeLabel={unsetBadgeLabel}
           />
-        </FormKit.Section>
-        <FormKit.Section
+        </LoftlancerForm.Section>
+        <LoftlancerForm.Section
           description={t("overviewFormatsSectionDetail")}
           title={t("overviewGroupFormats")}
         >
@@ -298,7 +298,7 @@ export function AuthAccountRegionalOverview() {
             tUi={tUi}
             unsetBadgeLabel={unsetBadgeLabel}
           />
-        </FormKit.Section>
+        </LoftlancerForm.Section>
       </>
     )
   }

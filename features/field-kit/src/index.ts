@@ -7,3 +7,5 @@ export type {
 export { FieldKit, useFieldKit } from "./field-kit"
 export { FieldShell } from "./field-shell"
 export { TextField, type TextFieldProps } from "./fields/field-text"
+
+export * from "./plugins/contract"

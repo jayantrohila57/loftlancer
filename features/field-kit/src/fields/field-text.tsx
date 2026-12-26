@@ -9,6 +9,7 @@ import { FieldShell } from "../field-shell"
 export type TextFieldProps = FieldBaseProps &
   FieldValueProps<string> & {
     type?: "text" | "email" | "password" | "search" | "tel" | "url"
+    size?: "sm" | "default" | "lg"
     placeholder?: string
     autoComplete?: string
     maxLength?: number
@@ -21,6 +22,7 @@ export function TextField({
   value,
   defaultValue,
   onValueChange,
+  size,
   placeholder,
   autoComplete,
   maxLength,
@@ -37,6 +39,7 @@ export function TextField({
           ref={ref}
           name={field.name}
           type={type}
+          size={size}
           value={value}
           defaultValue={defaultValue}
           onChange={(event) => onValueChange?.(event.currentTarget.value)}

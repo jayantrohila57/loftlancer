@@ -1,25 +1,12 @@
 "use client"
 
-import {
-  Combobox,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxPopup,
-} from "@packages/ui/components/combobox"
-import { useTranslations } from "next-intl"
-import { useId } from "react"
+import { FieldKitProvider } from "@features/field-kit"
+import { SearchableSelectField } from "@features/field-kit/fields/searchable-select"
+import { useLocale, useTranslations } from "next-intl"
 import type { FieldValues, Path } from "react-hook-form"
 import { Controller, useFormContext } from "react-hook-form"
-import type {
-  ComboboxFieldProps,
-  ComboboxOption,
-} from "../../../types/form.field.types"
-import { getFieldDescribedBy } from "../../../utils/form.field"
-import { FieldShell } from "../../form.field-shell"
+import type { ComboboxFieldProps } from "../../../types/form.field.types"
 
-/** Coss p-combobox-1 and p-combobox-7, integrated with form state. */
 export function FieldCombobox<
   TValues extends FieldValues,
   TName extends Path<TValues>,
@@ -29,90 +16,64 @@ export function FieldCombobox<
   description,
   optionsError,
   options,
-  placeholder: placeholderProp,
+  placeholder,
   showClear = false,
-  size = "default",
-  required = false,
-  disabled = false,
-  hidden = false,
-  readOnly = false,
-  loading = false,
+  size,
+  required,
+  disabled,
+  hidden,
+  readOnly,
+  loading,
 }: ComboboxFieldProps<TValues, TName>) {
   const t = useTranslations("ui")
-  const placeholder = placeholderProp ?? t("selectItem")
-
+  const locale = useLocale()
   const {
     control,
     formState: { isSubmitting },
   } = useFormContext<TValues>()
-  const id = useId()
   if (hidden) return null
-  const inactive = disabled || isSubmitting
   return (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field, fieldState }) => (
-        <FieldShell
-          id={id}
-          label={label}
-          description={description}
-          required={required}
-          disabled={inactive}
-          loading={loading}
-          error={fieldState.error?.message || optionsError}
-        >
-          <Combobox<ComboboxOption>
-            items={options}
+    <FieldKitProvider
+      locale={locale}
+      translate={(key, fallback) =>
+        key === "field.searchable.clear" ? t("clearSelection") : fallback
+      }
+    >
+      <Controller
+        name={name}
+        control={control}
+        render={({ field, fieldState }) => (
+          <SearchableSelectField
+            name={field.name}
+            ref={field.ref}
+            label={label ?? name}
+            description={description}
+            options={options}
+            optionsError={optionsError}
+            clearable={showClear}
+            size={size}
+            locale={locale}
+            placeholder={placeholder ?? t("selectItem")}
+            emptyMessage={t("noItems")}
+            noResultsMessage={t("noItems")}
             value={
-              options.find((item) => item.value === field.value) ??
-              (typeof field.value === "string" && field.value
-                ? { value: field.value, label: field.value }
-                : null)
+              typeof field.value === "string" && field.value
+                ? field.value
+                : null
             }
-            itemToStringValue={(item) => item.value}
-            itemToStringLabel={(item) => item.label}
-            disabled={inactive}
-            readOnly={readOnly}
-            onValueChange={(item) => {
-              field.onChange(item?.value ?? "")
+            onValueChange={(next) => {
+              field.onChange(next ?? "")
               field.onBlur()
             }}
-          >
-            <ComboboxInput
-              id={id}
-              ref={field.ref}
-              onBlur={field.onBlur}
-              aria-required={required}
-              aria-invalid={fieldState.invalid || Boolean(optionsError)}
-              aria-describedby={getFieldDescribedBy(
-                id,
-                description,
-                fieldState.error?.message || optionsError
-              )}
-              placeholder={placeholder}
-              showClear={showClear}
-              clearProps={{ "aria-label": t("clearSelection") }}
-              size={size}
-              className="w-full"
-            />
-            <ComboboxPopup>
-              <ComboboxEmpty>{optionsError || t("noItems")}</ComboboxEmpty>
-              <ComboboxList>
-                {(item: ComboboxOption) => (
-                  <ComboboxItem
-                    key={item.value}
-                    value={item}
-                    disabled={item.disabled}
-                  >
-                    {item.label}
-                  </ComboboxItem>
-                )}
-              </ComboboxList>
-            </ComboboxPopup>
-          </Combobox>
-        </FieldShell>
-      )}
-    />
+            onBlur={field.onBlur}
+            required={required}
+            disabled={disabled || isSubmitting}
+            readOnly={readOnly}
+            loading={loading}
+            error={fieldState.error?.message}
+          />
+        )}
+      />
+    </FieldKitProvider>
   )
 }

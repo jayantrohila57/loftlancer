@@ -1,7 +1,7 @@
 "use client"
 
+import { TextField } from "@features/field-kit/fields/text"
 import { Button } from "@packages/ui/components/button"
-import { Input } from "@packages/ui/components/input"
 import { useRouter } from "@/shared/i18n/web.i18n"
 
 export interface WebHelpSearchFormProps {
@@ -32,17 +32,14 @@ export function WebHelpSearchForm({
       className="flex flex-col gap-2 sm:flex-row sm:items-end"
       onSubmit={onSubmit}
     >
-      <div className="flex flex-1 flex-col gap-1.5">
-        <label className="text-sm font-medium" htmlFor="help-search">
-          {label}
-        </label>
-        <Input
-          id="help-search"
-          name="q"
-          placeholder={placeholder}
-          type="search"
-        />
-      </div>
+      <TextField
+        id="help-search"
+        name="q"
+        label={label}
+        placeholder={placeholder}
+        type="search"
+        className="flex-1"
+      />
       <Button type="submit" variant="secondary">
         {label}
       </Button>

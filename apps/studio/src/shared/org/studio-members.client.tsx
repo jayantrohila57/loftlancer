@@ -1,7 +1,8 @@
 "use client"
 
+import { SelectField } from "@features/field-kit/fields/select"
+import { TextField } from "@features/field-kit/fields/text"
 import { FormKit } from "@features/form-kit"
-
 import type { OrgProductRoleId } from "@modules/org"
 import { resolveOrgProductRole } from "@modules/org"
 import { authClient } from "@packages/better-auth/client"
@@ -22,14 +23,6 @@ import {
 } from "@packages/ui/components/avatar"
 import { Badge } from "@packages/ui/components/badge"
 import { Button } from "@packages/ui/components/button"
-import { Input } from "@packages/ui/components/input"
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "@packages/ui/components/select"
 import { Skeleton } from "@packages/ui/components/skeleton"
 import { toastManager } from "@packages/ui/components/toast"
 import { useLocale, useTranslations } from "next-intl"
@@ -145,15 +138,22 @@ export function StudioMembers({
           setPage(1)
         }}
       >
-        {({ register }) => (
+        {({ control }) => (
           <>
-            <Input
-              {...register("search")}
-              className="min-w-0 flex-1"
-              type="search"
-              aria-label={t("organizationMembersSearch")}
-              placeholder={t("organizationMembersSearch")}
-              maxLength={200}
+            <FormKit.Field
+              name="search"
+              control={control}
+              render={({ field, fieldState }) => (
+                <TextField
+                  {...FormKit.bindField({ field, fieldState })}
+                  className="min-w-0 flex-1"
+                  hideLabel
+                  type="search"
+                  label={t("organizationMembersSearch")}
+                  placeholder={t("organizationMembersSearch")}
+                  maxLength={200}
+                />
+              )}
             />
             <FormKit.Submit
               variant="outline"
@@ -235,28 +235,25 @@ export function StudioMembers({
                   </div>
                   {mayEdit ? (
                     <div className="flex max-w-full flex-wrap items-center gap-2">
-                      <Select
+                      <SelectField
+                        className="w-auto min-w-28"
                         value={memberRole}
                         disabled={busy}
+                        size="sm"
+                        hideLabel
+                        label={`${t("organizationMembersRoleColumn")}: ${displayName}`}
+                        options={roleOptions.map((option) => ({
+                          value: option,
+                          label: label(option),
+                        }))}
                         onValueChange={(next) => {
-                          if (next && next !== memberRole)
-                            setChange({ member: row, role: next })
+                          const allowed = roleOptions.find(
+                            (option) => option === next
+                          )
+                          if (allowed && allowed !== memberRole)
+                            setChange({ member: row, role: allowed })
                         }}
-                      >
-                        <SelectTrigger
-                          size="sm"
-                          aria-label={`${t("organizationMembersRoleColumn")}: ${displayName}`}
-                        >
-                          <SelectValue>{label(memberRole)}</SelectValue>
-                        </SelectTrigger>
-                        <SelectPopup>
-                          {roleOptions.map((option) => (
-                            <SelectItem key={option} value={option}>
-                              {label(option)}
-                            </SelectItem>
-                          ))}
-                        </SelectPopup>
-                      </Select>
+                      />
                       <Button
                         variant="outline"
                         size="sm"
