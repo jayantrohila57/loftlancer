@@ -8,7 +8,7 @@ import type { WebContactActionState } from "@/shared/contact/web-contact.action"
 import { submitWebContactForm } from "@/shared/contact/web-contact.action"
 import type { WebContactFormValues } from "@/shared/contact/web-contact.schema"
 import {
-  webContactFormSchema,
+  createWebContactFormSchema,
   webContactTopicValues,
 } from "@/shared/contact/web-contact.schema"
 import type { WebContactFormLabels } from "@/shared/contact/web-contact-form-labels"
@@ -103,7 +103,7 @@ export function WebContactForm({ labels }: WebContactFormProps) {
             ? error.message
             : labels.error.sendFailed,
       })}
-      schema={webContactFormSchema}
+      schema={createWebContactFormSchema(labels.fieldErrors)}
       variant="embedded"
     >
       {state.status === "success" ? (

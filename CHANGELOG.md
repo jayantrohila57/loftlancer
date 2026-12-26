@@ -22,6 +22,12 @@ to write entries.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-27
+
+### Changed
+
+- Radio and checkbox groups have individually associated labels, and contact form validation uses clear localised messages.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
@@ -95,6 +101,7 @@ to write entries.
 
 - Initial release.
 
-[Unreleased]: https://github.com/jayantrohila57/loftlancer/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/white-ai/loftlancer-template/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/white-ai/loftlancer-template/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/jayantrohila57/loftlancer/compare/v0.0.1...v0.1.0
 [0.0.1]: https://github.com/jayantrohila57/loftlancer/releases/tag/v0.0.1

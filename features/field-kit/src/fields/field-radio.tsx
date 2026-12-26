@@ -1,6 +1,6 @@
 "use client"
 
-import { FieldLabel } from "@packages/ui/components/field"
+import { FieldItem, FieldLabel } from "@packages/ui/components/field"
 import { RadioGroup, RadioGroupItem } from "@packages/ui/components/radio-group"
 import type { ReactNode, Ref } from "react"
 import { useFieldKitLocalization } from "../field.localization"
@@ -54,7 +54,7 @@ export function RadioField({
           required={field.required}
         >
           {options.map((option, index) => (
-            <div
+            <FieldItem
               className={
                 appearance === "card"
                   ? "flex items-start gap-3 rounded-md border p-3 has-[[data-checked]]:border-primary has-[[data-checked]]:bg-primary/5"
@@ -88,7 +88,7 @@ export function RadioField({
                   </span>
                 ) : null}
               </FieldLabel>
-            </div>
+            </FieldItem>
           ))}
         </RadioGroup>
       )}
