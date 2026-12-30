@@ -4,6 +4,10 @@ import { buildReturnToQuery, pickReturnTo } from "@/shared/auth/auth.return-to"
 import { redirectAuthenticatedUser } from "@/shared/auth/auth.session"
 import type { LangPageProps } from "@/shared/types/auth.app.types"
 import { authBasePath } from "../../../../../auth.config"
+import {
+  readAppApi,
+  usesUnifiedAppApi,
+} from "../../../../shared/api/app-read.server"
 
 type SignInPageProps = LangPageProps & {
   searchParams: Promise<{ returnTo?: string | string[] }>
@@ -20,7 +24,13 @@ export default async function SignInPage({
   return (
     <AuthSignInScreen
       enterpriseSsoHref={`${authBasePath}/${lang}/sign-in/sso${returnToQuery}`}
-      socialProviders={readSocialProviderAvailability()}
+      socialProviders={
+        usesUnifiedAppApi()
+          ? await readAppApi<ReturnType<typeof readSocialProviderAvailability>>(
+              "social-providers"
+            )
+          : readSocialProviderAvailability()
+      }
     />
   )
 }

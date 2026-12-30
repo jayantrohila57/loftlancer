@@ -6,9 +6,12 @@ import {
   resolveOAuthConsentGrantScopes,
   verifyOAuthConsentSearchParams,
 } from "@packages/better-auth"
-
 import { requireAccountSession } from "@/shared/auth/auth.session"
 import type { LangPageProps } from "@/shared/types/auth.app.types"
+import {
+  postAppApi,
+  usesUnifiedAppApi,
+} from "../../../../shared/api/app-read.server"
 
 type ConsentPageProps = LangPageProps & {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -27,7 +30,11 @@ export default async function ConsentPage({
     }
   }
 
-  const verified = await verifyOAuthConsentSearchParams(urlSearchParams)
+  const verified = usesUnifiedAppApi()
+    ? await postAppApi<
+        Awaited<ReturnType<typeof verifyOAuthConsentSearchParams>>
+      >("verify-consent", { query: urlSearchParams.toString() })
+    : await verifyOAuthConsentSearchParams(urlSearchParams)
   if (!verified) {
     return <McpAuthorizationConsentInvalidScreen />
   }

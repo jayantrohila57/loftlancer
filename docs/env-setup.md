@@ -4,6 +4,10 @@ Normative validation lives in `@packages/t3-env` (`packages/t3-env/src/server/en
 
 **Ports:** [infra/ports.md](../infra/ports.md)
 
+## Consolidation checkpoint
+
+The isolated API service is at `apps/api` (port 3010). Use a separate ignored `apps/api/.env` containing **development-only** server values drawn from the Auth template. Never reuse production data for local QA. Existing per-app configuration stays intact until the unified frontend and API cutover. See [project overview](project-overview.md) for the target architecture and integration inventory.
+
 ## Quick start
 
 ```bash

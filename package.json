@@ -28,7 +28,10 @@
     "release:prepare": "node scripts/release/prepare.mjs",
     "release:check": "node scripts/release/check.mjs origin/loftlancer-production",
     "release:notes": "node scripts/release/notes.mjs",
-    "release:publish": "bash scripts/release/publish.sh"
+    "release:publish": "bash scripts/release/publish.sh",
+    "dev:unified": "turbo dev --filter=frontend --filter=api",
+    "build:unified": "turbo build --filter=frontend --filter=api --concurrency=1",
+    "start:unified": "bash scripts/apps/start-unified.sh"
   },
   "lint-staged": {
     "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [

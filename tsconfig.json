@@ -4,6 +4,9 @@
   "include": [],
   "references": [
     {
+      "path": "./apps/api"
+    },
+    {
       "path": "./apps/auth"
     },
     {
@@ -83,6 +86,9 @@
     },
     {
       "path": "./modules/whats-new"
+    },
+    {
+      "path": "./apps/frontend"
     }
   ]
 }

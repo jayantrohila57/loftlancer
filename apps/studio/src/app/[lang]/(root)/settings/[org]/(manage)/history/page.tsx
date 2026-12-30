@@ -1,3 +1,4 @@
+import { readAppApi, usesUnifiedAppApi } from "../../../../../../../../../auth/src/shared/api/app-read.server"
 import { listManagementHistory } from "@modules/org/server"
 import { ShellAccountFrame, ShellAccountFrameSection } from "@modules/shell"
 import type { OrganizationManagementAction } from "@packages/drizzle/schema"
@@ -38,11 +39,9 @@ export default async function StudioOrganizationHistoryPage({
   const requested =
     Number.isSafeInteger(raw) && raw > 0 ? Math.min(raw, 10000) : 1
   const t = await getServerTranslations(params, "ui")
-  const { events, total, page, pageSize } = await listManagementHistory({
-    organizationId: organization.id,
-    actorUserId: session.user.id,
-    page: requested,
-  })
+  const history = usesUnifiedAppApi() ? await readAppApi<Awaited<ReturnType<typeof listManagementHistory>>>("management-history", { organizationId: organization.id, page: String(requested) }) : await listManagementHistory({ organizationId: organization.id, actorUserId: session.user.id, page: requested })
+  const { total, page, pageSize } = history
+  const events = history.events.map((event) => ({ ...event, occurredAt: new Date(event.occurredAt) }))
   const pages = Math.max(1, Math.ceil(total / pageSize))
   const href = (value: number) =>
     `${studioSettingsPath(org, "/history")}?page=${value}`

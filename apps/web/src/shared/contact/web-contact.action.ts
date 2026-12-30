@@ -28,6 +28,11 @@ export async function submitWebContactForm(
   _prev: WebContactActionState,
   formData: FormData
 ): Promise<WebContactActionState> {
+  // The unified frontend must never send mail or access the ingress limiter
+  // directly. Its client submits to the dedicated same-origin backend route.
+  if (process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true") {
+    return { status: "error", code: "sendFailed" }
+  }
   const parsed = webContactFormSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),

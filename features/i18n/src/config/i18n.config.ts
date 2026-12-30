@@ -14,6 +14,10 @@ export const i18nRoutingConfigSchema = z.object({
   locales: z.array(localeSchema).min(1),
   defaultLocale: localeSchema,
   localePrefix: z.enum(localePrefixOptions).default(defaultLocalePrefix),
+  localePathPrefix: z
+    .string()
+    .regex(/^\/[a-zA-Z0-9_-]+$/)
+    .optional(),
   localeSegment: z.enum(["locale", "lang"]).default(defaultLocaleSegment),
 })
 
@@ -40,6 +44,7 @@ export function createAppI18nRoutingConfig(
     locales: overrides.locales ?? [...defaultSupportedLocales],
     defaultLocale: overrides.defaultLocale ?? defaultAppLocale,
     localePrefix: overrides.localePrefix ?? defaultLocalePrefix,
+    localePathPrefix: overrides.localePathPrefix,
     localeSegment: overrides.localeSegment ?? defaultLocaleSegment,
   })
 }

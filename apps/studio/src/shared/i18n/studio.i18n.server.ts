@@ -9,6 +9,7 @@ const segmentI18n = createSegmentI18nTools({
   getCachedMessages: getStudioCachedMessages,
   localeSegment: appI18n.localeSegment,
   routing: appI18n.routing,
+  requestSurface: "studio",
 })
 
 export const getServerTranslations = segmentI18n.getServerTranslations

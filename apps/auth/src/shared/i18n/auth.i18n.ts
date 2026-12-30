@@ -5,7 +5,12 @@ import { defineAppI18n } from "@features/i18n/setup"
 import type enUsMessages from "@/shared/i18n/messages/auth.en-us.json"
 
 export const appI18n = defineAppI18n({
-  config: { locales: [...defaultSupportedLocales] },
+  config: {
+    locales: [...defaultSupportedLocales],
+    ...(process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true"
+      ? { localePathPrefix: "/auth" }
+      : {}),
+  },
   messageImports: {
     "en-us": () => import("@/shared/i18n/messages/auth.en-us.json"),
     "en-in": () => import("@/shared/i18n/messages/auth.en-in.json"),

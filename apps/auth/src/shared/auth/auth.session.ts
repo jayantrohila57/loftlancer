@@ -1,5 +1,7 @@
 import "server-only"
 
+import { readAppApi, usesUnifiedAppApi } from "../api/app-read.server"
+
 import "@/shared/auth/auth.bootstrap"
 
 import { redirectToExternalDestination } from "@features/i18n/redirect-external"
@@ -20,12 +22,22 @@ import { appI18n, redirect } from "@/shared/i18n/auth.i18n"
 import type { LangRouteParams } from "@/shared/types/auth.app.types"
 
 /** Verify the session with Better Auth; do not treat a cookie as proof of identity. */
+async function getLegacyRequestSession(requestHeaders: Headers) {
+  if (!getSessionCookie(requestHeaders)) return null
+  return getAuth().api.getSession({ headers: requestHeaders })
+}
+
 const getRequestSession = cache(async () => {
   // Session expiry uses `new Date()` inside Better Auth. Opt out of prerender first.
   await connection()
   const requestHeaders = await headers()
-  if (!getSessionCookie(requestHeaders)) return null
-  return getAuth().api.getSession({ headers: requestHeaders })
+  if (usesUnifiedAppApi()) {
+    if (!requestHeaders.get("cookie")) return null
+    return readAppApi<Awaited<ReturnType<typeof getLegacyRequestSession>>>(
+      "session"
+    )
+  }
+  return getLegacyRequestSession(requestHeaders)
 })
 
 type RequestSession = Awaited<ReturnType<typeof getRequestSession>>

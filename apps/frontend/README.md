@@ -1,0 +1,7 @@
+# Unified frontend (local compatibility checkpoint)
+
+One Next.js App Router mounts the existing marketing, authentication, and Studio route implementations while the original route trees remain the canonical source. Console is deliberately not mounted. This package is not deployed, and it is not yet a production replacement.
+
+Public route structure: `/<locale>`, `/auth/<locale>`, `/studio/<locale>`. Each surface retains its original root layout and message bundle; the frontend proxy sets the surface from the URL, and the unified locale navigation flag provides per-surface locale prefixes. Backend paths `/api/*`, `/auth/api/*`, and `/studio/api/*` proxy to the API service without a public domain change.
+
+Run only in local QA: start the API at port 3010, then `pnpm --filter frontend dev` (port 3011). Use a disposable local database and synthetic credentials for signed-in checks. Set `APP_PUBLIC_URL`, `WEB_APP_URL`, `BETTER_AUTH_URL`, `STUDIO_APP_URL`, `NEXT_PUBLIC_AUTH_APP_URL`, and `NEXT_PUBLIC_STUDIO_APP_URL` to the corresponding local **frontend** URLs; set `LOFTLANCER_API_ORIGIN=http://127.0.0.1:3010` to route HTTP handlers to the backend. Existing frontend server actions and direct server-side DB reads are retained until their equivalent secured API contracts are migrated and verified. Production cutover remains blocked on end-to-end authentication, org management, deployment and security checks.

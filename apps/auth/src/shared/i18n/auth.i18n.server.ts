@@ -9,6 +9,7 @@ const segmentI18n = createSegmentI18nTools({
   getCachedMessages: getAuthCachedMessages,
   localeSegment: appI18n.localeSegment,
   routing: appI18n.routing,
+  requestSurface: "auth",
 })
 
 export const getServerTranslations = segmentI18n.getServerTranslations

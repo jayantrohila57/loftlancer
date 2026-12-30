@@ -6,6 +6,10 @@ import { member, organization } from "@packages/drizzle/schema"
 import { and, eq } from "drizzle-orm"
 import { cookies, headers } from "next/headers"
 import { STUDIO_LAST_ORG_COOKIE } from "@/shared/org/studio-org.constants"
+import {
+  readAppApi,
+  usesUnifiedAppApi,
+} from "../../../../auth/src/shared/api/app-read.server"
 
 export type StudioUserOrganization = {
   readonly id: string
@@ -26,6 +30,8 @@ async function requireDb() {
 export async function listStudioUserOrganizations(
   userId: string
 ): Promise<StudioUserOrganization[]> {
+  if (usesUnifiedAppApi())
+    return readAppApi<StudioUserOrganization[]>("organizations")
   const db = await requireDb()
   return db
     .select({
@@ -44,6 +50,8 @@ export async function resolveStudioOrganizationMembership(
   userId: string,
   slug: string
 ): Promise<StudioUserOrganization | null> {
+  if (usesUnifiedAppApi())
+    return readAppApi<StudioUserOrganization | null>("organization", { slug })
   const db = await requireDb()
   const [row] = await db
     .select({
@@ -63,6 +71,10 @@ export async function resolveStudioOrganizationMembership(
 export async function setStudioActiveOrganization(organizationId: string) {
   const requestHeaders = await headers()
   try {
+    if (usesUnifiedAppApi()) {
+      await postAppApi("set-active", { organizationId })
+      return
+    }
     await getAuth().api.setActiveOrganization({
       headers: requestHeaders,
       body: { organizationId },

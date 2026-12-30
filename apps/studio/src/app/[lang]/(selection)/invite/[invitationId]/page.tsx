@@ -1,3 +1,4 @@
+import { readAppApi, usesUnifiedAppApi } from "../../../../../../../auth/src/shared/api/app-read.server"
 import { readOrgInvitationPreview } from "@modules/org/server"
 import { requireStudioAccess } from "@/shared/auth/studio.session"
 import { getServerTranslations } from "@/shared/i18n/studio.i18n.server"
@@ -14,7 +15,7 @@ export default async function StudioInvitePage({
   await requireStudioAccess(lang, {
     returnPath: `/${lang}/invite/${invitationId}`,
   })
-  const preview = await readOrgInvitationPreview(invitationId)
+  const preview = usesUnifiedAppApi() ? await readAppApi<Awaited<ReturnType<typeof readOrgInvitationPreview>>>("invitation-preview", { invitationId }) : await readOrgInvitationPreview(invitationId)
   const t = await getServerTranslations(params, "ui")
   return (
     <StudioPageSection

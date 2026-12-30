@@ -4,6 +4,10 @@ pnpm monorepo — **`AGENTS.md`** for agents, **`docs/layers.md`** for layer rol
 
 `pnpm install` · `pnpm check` · `pnpm dev --filter web`
 
+## Project reference
+
+[Project overview, integrations, environment and migration checklist](docs/project-overview.md) · [Complete environment reference](docs/env-setup.md)
+
 ## Project completion
 
 **MVP: 50% (2/4)** · **Overall: 20% (2/10)** — milestone-based estimate, 2026-12-28.

@@ -12,12 +12,29 @@ import { requireStudioAccess } from "@/shared/auth/studio.session"
 import { StudioOnboardingMinimalOrganization } from "@/shared/onboarding/studio-onboarding-minimal-organization.client"
 import { StudioOnboardingOrganizationCreated } from "@/shared/onboarding/studio-onboarding-organization-created.client"
 import type { LangPageProps } from "@/shared/types/studio.app.types"
+import {
+  readAppApi,
+  usesUnifiedAppApi,
+} from "../../../../../../../../auth/src/shared/api/app-read.server"
 
 async function OrganizationPageContent({ params }: LangPageProps) {
   const { lang } = await params
   const session = await requireStudioAccess(lang, {
     returnPath: `/${lang}/onboarding/organization`,
   })
+  if (usesUnifiedAppApi()) {
+    const created = await readAppApi<
+      | React.ComponentProps<
+          typeof StudioOnboardingOrganizationCreated
+        >["organization"]
+      | null
+    >("created-organization")
+    return created ? (
+      <StudioOnboardingOrganizationCreated organization={created} />
+    ) : (
+      <StudioOnboardingMinimalOrganization />
+    )
+  }
   const db = getDb()
   if (!db) throw new Error("Database unavailable")
   const [progress] = await db

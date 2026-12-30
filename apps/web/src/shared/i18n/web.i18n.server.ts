@@ -9,6 +9,7 @@ const segmentI18n = createSegmentI18nTools({
   getCachedMessages: getWebCachedMessages,
   localeSegment: appI18n.localeSegment,
   routing: appI18n.routing,
+  requestSurface: "web",
 })
 
 export const getServerTranslations = segmentI18n.getServerTranslations

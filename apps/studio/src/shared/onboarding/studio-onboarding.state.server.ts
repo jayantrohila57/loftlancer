@@ -16,6 +16,10 @@ import {
   studioOnboardingStepPath,
 } from "@/shared/onboarding/studio-onboarding.config"
 import type { StudioUserOrganization } from "@/shared/org/studio-org.server"
+import {
+  readAppApi,
+  usesUnifiedAppApi,
+} from "../../../../auth/src/shared/api/app-read.server"
 
 export type StudioOnboardingPlanTier = "free" | "paid"
 
@@ -100,10 +104,19 @@ export function buildStudioOnboardingView(
   }
 }
 
+type OnboardingRead = {
+  row: Awaited<ReturnType<typeof readStudioOnboardingProgressRow>>
+  join: { organizationId: string | null; finishedAt: Date | null } | null
+}
+
 export async function loadStudioOnboardingView(
   userId: string,
   organizations: readonly StudioUserOrganization[]
 ) {
+  if (usesUnifiedAppApi()) {
+    const { row, join } = await readAppApi<OnboardingRead>("onboarding")
+    return buildStudioOnboardingView(organizations, row, join)
+  }
   const db = await requireDb()
   const [row, [join]] = await Promise.all([
     readStudioOnboardingProgressRow(userId),

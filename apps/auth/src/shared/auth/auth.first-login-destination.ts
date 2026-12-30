@@ -5,6 +5,7 @@ import { member } from "@packages/drizzle/schema"
 import { eq } from "drizzle-orm"
 import { getPostSignInDestination } from "@/shared/auth/auth.destination"
 import { buildStudioLocalePath } from "@/shared/auth/auth-studio-app-url"
+import { readAppApi, usesUnifiedAppApi } from "../api/app-read.server"
 
 function isInviteReturnTo(value: string | undefined): boolean {
   if (!value?.trim()) return false
@@ -27,6 +28,7 @@ function isInviteReturnTo(value: string | undefined): boolean {
 }
 
 async function userHasOrganizationMembership(userId: string): Promise<boolean> {
+  if (usesUnifiedAppApi()) return readAppApi<boolean>("membership")
   const db = getDb()
   if (!db) return false
   const rows = await db

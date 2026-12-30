@@ -1,3 +1,4 @@
+import { readAppApi, usesUnifiedAppApi } from "../../../../../../../../../auth/src/shared/api/app-read.server"
 import { readOrganizationSetupDraft } from "@modules/org/server"
 import { ShellAccountFrame, ShellAccountFrameSection } from "@modules/shell"
 import Shell from "@packages/ui/components/shell"
@@ -20,7 +21,7 @@ export default async function StudioOrgGeneralSettingsPage({
   const t = await getServerTranslations(params, "ui")
   const canEdit = studioOrgRoleAccess(organization.role).canEditGeneral
   const setup = canEdit
-    ? await readOrganizationSetupDraft(organization.id)
+    ? (usesUnifiedAppApi() ? await readAppApi<Awaited<ReturnType<typeof readOrganizationSetupDraft>>>("setup-draft", { organizationId: organization.id }) : await readOrganizationSetupDraft(organization.id))
     : null
   return (
     <Shell.Section variant="dashboard">

@@ -35,6 +35,37 @@ function errorMessage(
 
 const webContactActionInitialState: WebContactActionState = { status: "idle" }
 
+async function submitContactViaApi(
+  values: WebContactFormValues
+): Promise<WebContactActionState> {
+  try {
+    const response = await fetch("/api/contact", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...values,
+        companyWebsite: values.companyWebsite ?? "",
+      }),
+    })
+    const result: unknown = await response.json()
+    if (typeof result !== "object" || !result || !("status" in result)) {
+      return { status: "error", code: "sendFailed" }
+    }
+    if (response.ok && result.status === "success") return { status: "success" }
+    if (
+      result.status === "error" &&
+      "code" in result &&
+      typeof result.code === "string"
+    ) {
+      return { status: "error", code: result.code }
+    }
+    return { status: "error", code: "sendFailed" }
+  } catch {
+    return { status: "error", code: "sendFailed" }
+  }
+}
+
 class ContactSubmissionError extends Error {}
 
 function ContactHoneypot() {
@@ -91,7 +122,10 @@ export function WebContactForm({ labels }: WebContactFormProps) {
         }
         formData.set("companyWebsite", values.companyWebsite ?? "")
         setState(webContactActionInitialState)
-        const result = await submitWebContactForm(state, formData)
+        const result =
+          process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true"
+            ? await submitContactViaApi(values)
+            : await submitWebContactForm(state, formData)
         setState(result)
         const message = errorMessage(result, labels)
         if (message) throw new ContactSubmissionError(message)

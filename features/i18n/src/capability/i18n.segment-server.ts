@@ -7,6 +7,7 @@ import { setRequestLocale } from "next-intl/server"
 
 import type { AppRouting, MessagesLoader } from "../types/i18n.types"
 import { getLocaleDirection } from "../utils/i18n.utils"
+import { setRequestI18nSurface } from "./i18n.request-surface"
 
 type SegmentParams = Readonly<Record<string, string>>
 
@@ -26,6 +27,7 @@ export function createSegmentI18nTools(input: {
   getCachedMessages: MessagesLoader
   routing: AppRouting
   localeSegment: "locale" | "lang"
+  requestSurface?: string
 }): SegmentI18nTools {
   async function resolveLocale(params: Promise<SegmentParams>) {
     const segmentParams = await params
@@ -45,6 +47,7 @@ export function createSegmentI18nTools(input: {
       notFound()
     }
 
+    if (input.requestSurface) setRequestI18nSurface(input.requestSurface)
     setRequestLocale(locale)
     const messages = await input.getCachedMessages(locale)
 
@@ -65,6 +68,7 @@ export function createSegmentI18nTools(input: {
       notFound()
     }
 
+    if (input.requestSurface) setRequestI18nSurface(input.requestSurface)
     setRequestLocale(locale)
     const messages = await input.getCachedMessages(locale)
 

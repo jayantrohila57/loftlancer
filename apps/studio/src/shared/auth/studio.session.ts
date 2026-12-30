@@ -13,6 +13,10 @@ import {
   resolveStudioOrganizationMembership,
   setStudioActiveOrganization,
 } from "@/shared/org/studio-org.server"
+import {
+  readAppApi,
+  usesUnifiedAppApi,
+} from "../../../../auth/src/shared/api/app-read.server"
 
 export type StudioSession = NonNullable<
   Awaited<ReturnType<typeof requireStudioAccess>>
@@ -25,9 +29,15 @@ export async function requireStudioAccess(
   // Better Auth reads `crypto.getRandomValues()` while resolving the session.
   await connection()
   const requestHeaders = await headers()
-  const session = getSessionCookie(requestHeaders)
-    ? await getAuth().api.getSession({ headers: requestHeaders })
-    : null
+  const session = usesUnifiedAppApi()
+    ? requestHeaders.get("cookie")
+      ? await readAppApi<
+          Awaited<ReturnType<ReturnType<typeof getAuth>["api"]["getSession"]>>
+        >("session")
+      : null
+    : getSessionCookie(requestHeaders)
+      ? await getAuth().api.getSession({ headers: requestHeaders })
+      : null
   if (!session?.user || !session.session) {
     const login = new URL(
       `${serverEnv.BETTER_AUTH_URL.replace(/\/$/, "")}/${lang}/sign-in`

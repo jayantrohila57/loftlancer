@@ -8,6 +8,10 @@ import { getServerTranslations } from "@/shared/i18n/studio.i18n.server"
 import { studioOrgRoleAccess } from "@/shared/org/studio-org-access"
 import { StudioUnauthorized } from "@/shared/shell/studio-unauthorized"
 import type { OrgPageProps } from "@/shared/types/studio.app.types"
+import {
+  readAppApi,
+  usesUnifiedAppApi,
+} from "../../../../../../../../../auth/src/shared/api/app-read.server"
 
 export default async function StudioOrganizationSecurityPage({
   params,
@@ -17,18 +21,12 @@ export default async function StudioOrganizationSecurityPage({
   if (!studioOrgRoleAccess(organization.role).canEditGeneral)
     return <StudioUnauthorized params={params} />
   const t = await getServerTranslations(params, "ui")
-  const db = getDb()
-  if (!db) throw new Error("Database unavailable.")
-  const connections = await db
-    .select({
-      id: ssoProvider.id,
-      domain: ssoProvider.domain,
-      issuer: ssoProvider.issuer,
-      protocol: sql<string>`case when ${ssoProvider.oidcConfig} is not null then 'OIDC' when ${ssoProvider.samlConfig} is not null then 'SAML' else '' end`,
-    })
-    .from(ssoProvider)
-    .where(eq(ssoProvider.organizationId, organization.id))
-    .orderBy(asc(ssoProvider.domain))
+  const connections = usesUnifiedAppApi()
+    ? await readAppApi<Awaited<ReturnType<typeof readLegacyConnections>>>(
+        "sso-connections",
+        { organizationId: organization.id }
+      )
+    : await readLegacyConnections(organization.id)
   return (
     <ShellAccountFrame>
       <ShellAccountFrameSection
@@ -72,4 +70,19 @@ export default async function StudioOrganizationSecurityPage({
       </ShellAccountFrameSection>
     </ShellAccountFrame>
   )
+}
+
+async function readLegacyConnections(organizationId: string) {
+  const db = getDb()
+  if (!db) throw new Error("Database unavailable.")
+  return db
+    .select({
+      id: ssoProvider.id,
+      domain: ssoProvider.domain,
+      issuer: ssoProvider.issuer,
+      protocol: sql<string>`case when ${ssoProvider.oidcConfig} is not null then 'OIDC' when ${ssoProvider.samlConfig} is not null then 'SAML' else '' end`,
+    })
+    .from(ssoProvider)
+    .where(eq(ssoProvider.organizationId, organizationId))
+    .orderBy(asc(ssoProvider.domain))
 }
