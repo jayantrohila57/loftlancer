@@ -31,24 +31,26 @@ export function createUpstashSecondaryStorage():
   const redis = redisClient()
   if (!redis) return undefined
 
+  const scopedKey = (key: string) =>
+    `${serverEnv.UPSTASH_REDIS_KEY_PREFIX}:auth:${key}`
   return {
-    get: (key) => redis.get(key),
+    get: (key) => redis.get(scopedKey(key)),
     getAndDelete: async (key) => {
-      const value = await redis.get(key)
-      if (value != null) await redis.del(key)
+      const value = await redis.get(scopedKey(key))
+      if (value != null) await redis.del(scopedKey(key))
       return value
     },
     increment: async (key, ttl) => {
-      const count = await redis.incr(key)
-      if (count === 1) await redis.expire(key, ttl)
+      const count = await redis.incr(scopedKey(key))
+      if (count === 1) await redis.expire(scopedKey(key), ttl)
       return count
     },
     set: async (key, value, ttl) => {
-      if (ttl) await redis.set(key, value, { ex: ttl })
-      else await redis.set(key, value)
+      if (ttl) await redis.set(scopedKey(key), value, { ex: ttl })
+      else await redis.set(scopedKey(key), value)
     },
     delete: async (key) => {
-      await redis.del(key)
+      await redis.del(scopedKey(key))
     },
   }
 }

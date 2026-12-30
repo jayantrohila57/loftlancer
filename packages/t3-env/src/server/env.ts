@@ -73,6 +73,10 @@ export const serverEnv = createEnv({
     UPSTASH_REDIS_REST_URL: z.string().url().optional(),
     /** Upstash Redis REST token for per-plan rate limits. */
     UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+    UPSTASH_REDIS_KEY_PREFIX: z
+      .string()
+      .regex(/^[a-zA-Z0-9_-]{1,80}$/)
+      .default("loftlancer-v2"),
     /**
      * Tracing backend. `otel` exports via `@packages/observability`; `sentry`
      * keeps performance traces on Sentry only (OTel SDK stays off).
@@ -151,8 +155,11 @@ export const serverEnv = createEnv({
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
     BLOB_PRIVATE_STORE_ID: process.env.BLOB_PRIVATE_STORE_ID,
     BLOB_PRIVATE_READ_WRITE_TOKEN: process.env.BLOB_PRIVATE_READ_WRITE_TOKEN,
-    UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
-    UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+    UPSTASH_REDIS_REST_URL:
+      process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL,
+    UPSTASH_REDIS_REST_TOKEN:
+      process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN,
+    UPSTASH_REDIS_KEY_PREFIX: process.env.UPSTASH_REDIS_KEY_PREFIX,
     OBSERVABILITY_TRACING_PROVIDER: process.env.OBSERVABILITY_TRACING_PROVIDER,
     OBSERVABILITY_TRACING_ENABLED: process.env.OBSERVABILITY_TRACING_ENABLED,
     OTEL_EXPORTER_OTLP_ENDPOINT: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,

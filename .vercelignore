@@ -1,0 +1,16 @@
+# Never upload local credential backups or generated files.
+.env*
+**/.env*
+!**/.env.example
+!**/.env.local.example
+.git
+node_modules
+**/node_modules
+.next
+**/.next
+.turbo
+**/.turbo
+coverage
+**/coverage
+*.pem
+*.key

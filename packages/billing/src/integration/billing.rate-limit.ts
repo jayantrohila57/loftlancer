@@ -31,7 +31,7 @@ export async function enforceBillingRateLimit(input: {
 
   const limit = billingRateLimitForTier(input.planTier)
   const window = Math.floor(Date.now() / 60_000)
-  const key = `billing:rl:${input.organizationId}:${window}`
+  const key = `${serverEnv.UPSTASH_REDIS_KEY_PREFIX}:billing:rl:${input.organizationId}:${window}`
   const response = await fetch(`${redis.url}/pipeline`, {
     method: "POST",
     headers: {

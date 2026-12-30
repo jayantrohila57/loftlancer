@@ -55,6 +55,34 @@ const config: NextConfig = {
       ["permissions", "/security/permissions"],
     ] as const
     return [
+      // The two original application subdomains now resolve to the canonical
+      // frontend. Keep deep links and query strings, including old API URLs,
+      // without accepting arbitrary redirect hosts.
+      ...(
+        [
+          ["auth.loftlancer.com", "/auth"],
+          ["studio.loftlancer.com", "/studio"],
+        ] as const
+      ).flatMap(([host, prefix]) => [
+        {
+          source: `${prefix}/:path*`,
+          has: [{ type: "host" as const, value: host }],
+          destination: `https://loftlancer.com${prefix}/:path*`,
+          permanent: true,
+        },
+        {
+          source: "/:path*",
+          has: [{ type: "host" as const, value: host }],
+          destination: `https://loftlancer.com${prefix}/:path*`,
+          permanent: true,
+        },
+      ]),
+      ...["www.loftlancer.com", "web.loftlancer.com"].map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host }],
+        destination: "https://loftlancer.com/:path*",
+        permanent: true,
+      })),
       ...buildAuthMigratedStudioRedirects("/studio").map((rule) => ({
         ...rule,
         source: `/auth${rule.source}`,
