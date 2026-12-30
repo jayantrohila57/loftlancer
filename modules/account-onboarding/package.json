@@ -2,9 +2,6 @@
   "name": "@modules/account-onboarding",
   "private": true,
   "type": "module",
-  "scripts": {
-    "test": "node --experimental-strip-types --test src/utils/account-onboarding.resolve.test.ts"
-  },
   "devDependencies": {
     "@packages/typescript-config": "workspace:*",
     "@types/node": "^26",

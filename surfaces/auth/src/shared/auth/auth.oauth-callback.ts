@@ -1,5 +1,5 @@
+import { defaultAppLocale } from "@features/i18n/constants"
 import { serverEnv } from "@packages/t3-env/server"
-import { appI18n } from "@/shared/i18n/auth.i18n"
 
 const stateErrors = new Set([
   "state_expired",
@@ -48,7 +48,7 @@ export function oauthStateErrorResponse(
     return response
   }
   const target = new URL(
-    `${appBase}/${appI18n.routing.defaultLocale}/sign-in`,
+    `${appBase}/${defaultAppLocale}/sign-in`,
     authApp.origin
   )
   target.searchParams.set("error", error)

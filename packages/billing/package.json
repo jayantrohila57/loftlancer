@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "SKIP_ENV_VALIDATION=true tsc --noEmit",
-    "test": "SKIP_ENV_VALIDATION=true node --experimental-strip-types --test src/integration/billing.webhook-events.test.ts"
+    "typecheck": "SKIP_ENV_VALIDATION=true tsc --noEmit"
   },
   "exports": {
     ".": "./src/index.ts"

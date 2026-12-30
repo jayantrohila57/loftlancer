@@ -271,9 +271,5 @@
     "../../packages/ui/src/types/maplibre-css.d.ts",
     "../../packages/ui/src/types/css-modules.d.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "../../modules/auth/src/screens",
-    "../../modules/account-onboarding/src/**/*.test.ts"
-  ]
+  "exclude": ["node_modules", "../../modules/auth/src/screens"]
 }

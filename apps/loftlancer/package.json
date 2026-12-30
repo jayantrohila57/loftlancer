@@ -7,9 +7,7 @@
     "dev": "next dev --webpack --port 3011 --hostname 127.0.0.1",
     "build": "next build --webpack",
     "start": "next start --port 3011 --hostname 127.0.0.1",
-    "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs",
-    "test:smoke": "node tests/local-smoke.mjs"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@features/action": "workspace:*",

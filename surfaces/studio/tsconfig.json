@@ -118,6 +118,8 @@
         "../../modules/notifications/src/server/index.ts"
       ],
       "@modules/privacy/server": ["../../modules/privacy/src/server/index.ts"],
+      "@modules/profile/server": ["../../modules/profile/src/server/index.ts"],
+      "@packages/blob": ["../../packages/blob/src/index.ts"],
       "@modules/storage/server": ["../../modules/storage/src/server/index.ts"],
       "@modules/ai-usage": ["../../modules/ai-usage/src/index.ts"],
       "@modules/ai-usage/*": ["../../modules/ai-usage/src/*"],
