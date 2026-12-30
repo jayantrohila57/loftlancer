@@ -4,9 +4,6 @@
   "include": [],
   "references": [
     {
-      "path": "./apps/api"
-    },
-    {
       "path": "./surfaces/auth"
     },
     {
@@ -85,7 +82,7 @@
       "path": "./modules/whats-new"
     },
     {
-      "path": "./apps/frontend"
+      "path": "./apps/loftlancer"
     }
   ]
 }

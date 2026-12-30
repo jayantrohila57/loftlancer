@@ -7,7 +7,7 @@ const databaseUrl = serverEnv.DATABASE_URL
 
 if (!databaseUrl && process.env.SKIP_ENV_VALIDATION !== "true") {
   throw new Error(
-    "DATABASE_URL is required. Set it in apps/api/.env and start Postgres (infra/db/postgres)."
+    "DATABASE_URL is required. Set it in apps/loftlancer/.env and start Postgres (infra/db/postgres)."
   )
 }
 

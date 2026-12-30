@@ -133,7 +133,7 @@ await writeFile(siteManifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
 
 const frontendFaviconDir = path.join(
   root,
-  "apps/frontend/public/studio/favicon"
+  "apps/loftlancer/public/studio/favicon"
 )
 await mkdir(frontendFaviconDir, { recursive: true })
 for (const file of await readdir(faviconDir)) {

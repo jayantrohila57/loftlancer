@@ -25,7 +25,7 @@ function getContactRateLimit(): Ratelimit | null {
   contactRateLimit = new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(5, "1 h"),
-    prefix: "web:contact",
+    prefix: `${serverEnv.UPSTASH_REDIS_KEY_PREFIX}:web:contact`,
   })
 
   return contactRateLimit

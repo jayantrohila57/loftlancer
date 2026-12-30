@@ -1,10 +1,19 @@
 import "server-only"
 
 import { headers } from "next/headers"
+import { shouldUseSeparateAppApi } from "./app-api-mode"
 
-/** Only the unified frontend delegates server reads to the dedicated API. */
+/**
+ * UI consolidation is independent of backend extraction. The default monolith
+ * resolves server reads in-process; only explicit separate-service deployments
+ * may use the HTTP transport.
+ */
 export function usesUnifiedAppApi() {
-  return process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true"
+  return shouldUseSeparateAppApi({
+    unifiedRouting: process.env.NEXT_PUBLIC_UNIFIED_FRONTEND,
+    apiMode: process.env.LOFTLANCER_APP_API_MODE,
+    apiOrigin: process.env.LOFTLANCER_API_ORIGIN,
+  })
 }
 
 export async function readAppApi<T>(

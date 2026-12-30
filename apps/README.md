@@ -1,5 +1,3 @@
-# Apps
+# Application
 
-Deployable Next.js apps live here (`web/`, `auth/`, …).
-
-**Coding agents:** [AGENTS.md](./AGENTS.md) → [../docs/apps/](../docs/apps/) (index [../docs/README.md](../docs/README.md)).
+apps/loftlancer is the only deployable Next.js application (Marketing, Auth, Studio and API handlers). Source-only routes and components live in surfaces; shared capabilities remain in modules, features and packages. See [Loftlancer](loftlancer/README.md).

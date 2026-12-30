@@ -1,10 +1,7 @@
 import "server-only"
 
 import { redirectToExternalDestination } from "@features/i18n/redirect-external"
-import { getAuth, getSessionCookie } from "@packages/better-auth"
-import { headers } from "next/headers"
 import { notFound } from "next/navigation"
-import { connection } from "next/server"
 import { serverEnv } from "@/shared/config/studio.server-env"
 import { isReservedStudioOrgSlug } from "@/shared/org/studio-org.paths"
 import type { StudioUserOrganization } from "@/shared/org/studio-org.server"
@@ -13,10 +10,7 @@ import {
   resolveStudioOrganizationMembership,
   setStudioActiveOrganization,
 } from "@/shared/org/studio-org.server"
-import {
-  readAppApi,
-  usesUnifiedAppApi,
-} from "../../../../auth/src/shared/api/app-read.server"
+import { readSurfaceSession } from "../../../../auth/src/shared/auth/surface-session.server"
 
 export type StudioSession = NonNullable<
   Awaited<ReturnType<typeof requireStudioAccess>>
@@ -26,23 +20,17 @@ export async function requireStudioAccess(
   lang: string,
   options?: { readonly returnPath?: string }
 ) {
-  // Better Auth reads `crypto.getRandomValues()` while resolving the session.
-  await connection()
-  const requestHeaders = await headers()
-  const session = usesUnifiedAppApi()
-    ? requestHeaders.get("cookie")
-      ? await readAppApi<
-          Awaited<ReturnType<ReturnType<typeof getAuth>["api"]["getSession"]>>
-        >("session")
-      : null
-    : getSessionCookie(requestHeaders)
-      ? await getAuth().api.getSession({ headers: requestHeaders })
-      : null
+  const session = await readSurfaceSession()
   if (!session?.user || !session.session) {
     const login = new URL(
       `${serverEnv.BETTER_AUTH_URL.replace(/\/$/, "")}/${lang}/sign-in`
     )
-    const appUrl = new URL(serverEnv.APP_PUBLIC_URL)
+    const appUrl = new URL(
+      serverEnv.STUDIO_APP_URL ??
+        (process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true"
+          ? new URL("/studio", serverEnv.APP_PUBLIC_URL).toString()
+          : serverEnv.APP_PUBLIC_URL)
+    )
     const appRoot = appUrl.pathname.replace(/\/$/, "")
     const returnPath = options?.returnPath
     login.searchParams.set(

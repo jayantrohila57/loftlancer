@@ -18,8 +18,8 @@
       "!**/pnpm-lock.yaml",
       "!surfaces/auth/public/maplibre-gl-worker.mjs",
       "!surfaces/auth/public/maplibre-gl-shared.mjs",
-      "!apps/frontend/public/auth/maplibre-gl-worker.mjs",
-      "!apps/frontend/public/auth/maplibre-gl-shared.mjs"
+      "!apps/loftlancer/public/auth/maplibre-gl-worker.mjs",
+      "!apps/loftlancer/public/auth/maplibre-gl-shared.mjs"
     ]
   },
   "formatter": {

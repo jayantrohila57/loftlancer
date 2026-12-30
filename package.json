@@ -3,10 +3,10 @@
   "version": "0.1.1",
   "private": true,
   "scripts": {
-    "build": "turbo build --filter=frontend --filter=api --concurrency=1",
+    "build": "turbo build --filter=loftlancer --concurrency=1",
     "start": "bash scripts/apps/start-unified.sh",
-    "dev": "turbo dev --filter=frontend --filter=api",
-    "dev:apps": "turbo dev --filter=frontend --filter=api",
+    "dev": "turbo dev --filter=loftlancer",
+    "dev:apps": "turbo dev --filter=loftlancer",
     "infra-up": "bash scripts/infra/up.sh",
     "infra-up:build": "LOFTLANCER_INFRA_BUILD=1 bash scripts/infra/up.sh",
     "infra-down": "bash scripts/infra/down.sh",
@@ -29,8 +29,8 @@
     "release:check": "node scripts/release/check.mjs origin/loftlancer-production",
     "release:notes": "node scripts/release/notes.mjs",
     "release:publish": "bash scripts/release/publish.sh",
-    "dev:unified": "turbo dev --filter=frontend --filter=api",
-    "build:unified": "turbo build --filter=frontend --filter=api --concurrency=1",
+    "dev:unified": "turbo dev --filter=loftlancer",
+    "build:unified": "turbo build --filter=loftlancer --concurrency=1",
     "start:unified": "bash scripts/apps/start-unified.sh"
   },
   "lint-staged": {

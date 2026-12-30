@@ -14,4 +14,4 @@ done
 while [ -n "$(ss -H -ltn 'sport = :3002')" ]; do
   sleep 5
 done
-exec "${LOFTLANCER_PNPM:?LOFTLANCER_PNPM must identify the pnpm executable}" --filter api dev
+exec "${LOFTLANCER_PNPM:?LOFTLANCER_PNPM must identify the pnpm executable}" --filter loftlancer dev

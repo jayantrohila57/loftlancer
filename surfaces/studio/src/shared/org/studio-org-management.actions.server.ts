@@ -1,54 +1,48 @@
 "use server"
 
-import { requestStudioAction } from "@/shared/actions/studio-action-client.server"
-import type * as Legacy from "./studio-org-management.action-service.server"
+import {
+  studioActionScope,
+  studioListMembersSchema,
+  studioRespondJoinRequestSchema,
+  studioSaveProfileSchema,
+  studioTransferOwnershipSchema,
+} from "@/shared/actions/studio-action-schema"
+import * as Service from "./studio-org-management.action-service.server"
 
 export async function transferStudioOwnership(
-  input: Parameters<typeof Legacy.transferStudioOwnership>[0]
-): Promise<Awaited<ReturnType<typeof Legacy.transferStudioOwnership>>> {
-  if (process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true")
-    return requestStudioAction("transfer-ownership", input)
-  return (
-    await import("./studio-org-management.action-service.server")
-  ).transferStudioOwnership(input)
+  input: Parameters<typeof Service.transferStudioOwnership>[0]
+): Promise<Awaited<ReturnType<typeof Service.transferStudioOwnership>>> {
+  return Service.transferStudioOwnership(
+    studioTransferOwnershipSchema.parse(input)
+  )
 }
 
 export async function saveStudioOrganizationProfile(
-  input: Parameters<typeof Legacy.saveStudioOrganizationProfile>[0]
-): Promise<Awaited<ReturnType<typeof Legacy.saveStudioOrganizationProfile>>> {
-  if (process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true")
-    return requestStudioAction("save-profile", input)
-  return (
-    await import("./studio-org-management.action-service.server")
-  ).saveStudioOrganizationProfile(input)
+  input: Parameters<typeof Service.saveStudioOrganizationProfile>[0]
+): Promise<Awaited<ReturnType<typeof Service.saveStudioOrganizationProfile>>> {
+  return Service.saveStudioOrganizationProfile(
+    studioSaveProfileSchema.parse(input)
+  )
 }
 
 export async function listStudioManagementMembers(
-  input: Parameters<typeof Legacy.listStudioManagementMembers>[0]
-): Promise<Awaited<ReturnType<typeof Legacy.listStudioManagementMembers>>> {
-  if (process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true")
-    return requestStudioAction("list-members", input)
-  return (
-    await import("./studio-org-management.action-service.server")
-  ).listStudioManagementMembers(input)
+  input: Parameters<typeof Service.listStudioManagementMembers>[0]
+): Promise<Awaited<ReturnType<typeof Service.listStudioManagementMembers>>> {
+  return Service.listStudioManagementMembers(
+    studioListMembersSchema.parse(input)
+  )
 }
 
 export async function listStudioJoinRequests(
-  input: Parameters<typeof Legacy.listStudioJoinRequests>[0]
-): Promise<Awaited<ReturnType<typeof Legacy.listStudioJoinRequests>>> {
-  if (process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true")
-    return requestStudioAction("list-join-requests", input)
-  return (
-    await import("./studio-org-management.action-service.server")
-  ).listStudioJoinRequests(input)
+  input: Parameters<typeof Service.listStudioJoinRequests>[0]
+): Promise<Awaited<ReturnType<typeof Service.listStudioJoinRequests>>> {
+  return Service.listStudioJoinRequests(studioActionScope.parse(input))
 }
 
 export async function respondStudioJoinRequest(
-  input: Parameters<typeof Legacy.respondStudioJoinRequest>[0]
-): Promise<Awaited<ReturnType<typeof Legacy.respondStudioJoinRequest>>> {
-  if (process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true")
-    return requestStudioAction("respond-join-request", input)
-  return (
-    await import("./studio-org-management.action-service.server")
-  ).respondStudioJoinRequest(input)
+  input: Parameters<typeof Service.respondStudioJoinRequest>[0]
+): Promise<Awaited<ReturnType<typeof Service.respondStudioJoinRequest>>> {
+  return Service.respondStudioJoinRequest(
+    studioRespondJoinRequestSchema.parse(input)
+  )
 }

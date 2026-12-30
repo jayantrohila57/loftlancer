@@ -1,24 +1,19 @@
-# Unified frontend / API: planned release cutover
+# Modular monolith release and cutover
 
-**Not deployed.** The consolidated local branch has one Next.js Node frontend and one dedicated Next.js Node API. Web, Auth and Studio routes are mounted in the frontend; business HTTP handlers live behind the API. The original Web/Auth/Studio implementations have moved to non-deployable `surfaces/` packages; unified mounts import them, and exactly two app directories remain. Console source has been removed from this branch, with Git history recoverable.
+**Target: one application and one Vercel project.** The user clarified that `apps/` must contain only one full-stack app (`apps/loftlancer`), with frontend and backend in a single Next.js runtime. The earlier split deployment is superseded and preserved as a rollback checkpoint. The new API project already holds fresh dedicated cloud configuration and its default Vercel hostname passed isolated API checks. The separate new frontend build was canceled before alias assignment. Jayant then explicitly confirmed permanent removal of all seven Loftlancer Vercel projects; verified zero remain, with four Blob stores, Free Redis, Neon databases, domain registration and Hostinger DNS intact. The old project domain assignments/deployments and remaining Vercel-only secrets no longer exist.
 
-## Planned deployment shape
+## Boundaries
 
-- New free Vercel project `loftlancer-frontend`; frontend project root: `apps/frontend`. Canonical public apex: `https://loftlancer.com`; paths `/<locale>`, `/auth/<locale>`, `/studio/<locale>`.
-- New free Vercel project `loftlancer-api`; API project root: `apps/api`. Independently hosted backend origin, not registered yet; frontend uses server-only `LOFTLANCER_API_ORIGIN`. Keep trusted origins tightly scoped and preserve the public OAuth callback URLs under `/auth/api/auth/callback/…` through the frontend proxy.
-- Frontend deployment should receive routing/public configuration only after no-server-secrets acceptance. API receives database, Better Auth, OAuth, Redis, Blob, email and other backend credentials, separately per environment.
-- Console retirement requires no deletion of old data. A new dedicated free Neon database has been provisioned and initialized with all 30 migrations; old data remains untouched.
-- Default local commands now run only frontend and API. Git history retains the legacy runtime configuration as a rollback reference.
+- App mounts existing Web/Auth/Studio UI and 46 HTTP route handlers under canonical same-origin paths. Shared packages and domain modules remain independently maintainable, not deployable apps. Console source is retired from the branch; schema/permissions/history stay.
+- UI and routes call validated server-only domain services. API route adapters and framework Server Actions share input schemas/permission contracts. No intra-monolith network calls or duplicated business logic. Keep browser-facing API contracts and scoped DTOs separate from repositories/credentials; if a domain is extracted later, swap the adapter and add explicit remote transport tests.
+- Server-only production credentials belong solely to the combined runtime. `NEXT_PUBLIC_*` must never contain secrets; client build output and session DTOs must not include DB/OAuth/provider/session token values. Use independent ignored dev/prod configuration. The production-only key backups stay local (0600) and excluded from uploads.
+- Canonical host `https://loftlancer.com`, OAuth callback `/auth/api/auth/callback/...`; retain deep links from `auth.loftlancer.com` and `studio.loftlancer.com` via explicit host-to-path redirects.
 
-## Release sequence
+## Release gate
 
-1. Run repository CI and local production bundle tests sequentially using a disposable development database and synthetic credentials; confirm the frontend can function without database/secret/provider keys.
-2. Verify signed-in account and Studio actions, owner/member cross-tenant denial, unauthenticated/CSRF rejection, magic-link replay denial, public locale redirects, PWA manifest, raw file uploads, all existing API paths, and API health.
-3. Confirm the chosen free-tier provider configuration; scope server secrets solely to the dedicated backend. Build one frontend and one backend artifact, avoiding repeated Vercel builds.
-4. Stage protected production-target deployments without assigning live domains; verify callback, cron, webhook and API rewrite paths. Register OAuth callback changes only if necessary and after approval; retain existing callbacks until verified.
-5. After health, routing, integration and rollback checks pass, move the public domain routing to the unified frontend and backend. Monitor CPU/request/errors and check rollback.
-6. Only after successful cutover, review obsolete live Web/Auth/Studio/Console Vercel projects and domains. The user specifically authorized deleting the five obsolete Loftlancer Vercel projects after the fresh pair is live; verify no required scheduled jobs, traffic dependencies, integrations or data are still attached first. Do not delete Loftlancer.org, shared Neon/Upstash/Blob resources or other products.
+1. Full local tests, typecheck, lint, i18n and production build with disposable local database/synthetic credentials. Confirm exactly one deployable app, all 46 routes mounted, auth/client data no secret exposure, account/session and organization functionality/cross-tenant permissions, locale redirects, PWA assets, cron rejection, storage contracts.
+2. Create **one** new free Vercel project `loftlancer`, root `apps/loftlancer`, after the local gate is green. Attach only the preserved dedicated Loftlancer resources; restore owner-only recoverable secrets using protected input and reissue lost write-only credentials without revoking old provider keys. Verify environment names, server-only targets, explicit build/install and no automatic domain assignment.
+3. One protected production-target monolith deployment with custom aliases skipped. Test health, public routes, same-origin API, auth/cookie/owner-denial, and canonical/legacy routing. After verified acceptance, promote new project, move apex and compatible legacy domains; verify DNS/SSL and sign-in. Keep original DNS mail records unmodified.
+4. After healthy cutover verify the team contains exactly one Loftlancer project, all preserved resources remain available and unrelated projects untouched. All seven old projects were deleted on explicit user approval; no live rollback is available, so retain local Git checkpoints, deployment logs, and a secure configuration inventory. Do not delete provider resources, domains, old keys, or enable billing.
 
-Historical Console links in audit data remain as metadata but do not navigate to a retired UI. The deprecated Console URL configuration and trusted origin have been removed from the branch. Shared platform-admin authorization remains.
-
-See [services and existing production project register](../services.md). New projects are authorized; old projects remain live until replacements are verified. Do not delete non-Vercel resources, rotate by revoking old credentials, or enable billing without explicit approval.
+See [service register](../services.md) for verified plan, resource, credential and provider details. Google test-only consent remains restricted until hosted acceptance/public readiness. Optional monitoring/billing/AI credentials remain unconfigured in the fresh service; no paid plan enabled.

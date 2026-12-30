@@ -15,15 +15,20 @@ export default async function StudioInvitePage({
   params: Promise<{ lang: string; invitationId: string }>
 }) {
   const { lang, invitationId } = await params
-  await requireStudioAccess(lang, {
+  const session = await requireStudioAccess(lang, {
     returnPath: `/${lang}/invite/${invitationId}`,
   })
-  const preview = usesUnifiedAppApi()
+  const storedPreview = usesUnifiedAppApi()
     ? await readAppApi<Awaited<ReturnType<typeof readOrgInvitationPreview>>>(
         "invitation-preview",
         { invitationId }
       )
     : await readOrgInvitationPreview(invitationId)
+  // A guessed invitation ID must never expose another recipient’s address.
+  const preview =
+    storedPreview?.email.toLowerCase() === session.user.email.toLowerCase()
+      ? storedPreview
+      : null
   const t = await getServerTranslations(params, "ui")
   return (
     <StudioPageSection

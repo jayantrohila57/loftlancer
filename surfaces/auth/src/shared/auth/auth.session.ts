@@ -1,16 +1,9 @@
 import "server-only"
 
-import { readAppApi, usesUnifiedAppApi } from "../api/app-read.server"
-
-import "@/shared/auth/auth.bootstrap"
-
 import { redirectToExternalDestination } from "@features/i18n/redirect-external"
-import { getAuth, getSessionCookie } from "@packages/better-auth"
 import { headers } from "next/headers"
 import { notFound } from "next/navigation"
-import { connection } from "next/server"
 import { hasLocale } from "next-intl"
-import { cache } from "react"
 import { getPostSignInDestination } from "@/shared/auth/auth.destination"
 import {
   AUTH_RETURN_TO_HEADER,
@@ -21,26 +14,9 @@ import type { I18nLocale } from "@/shared/i18n/auth.i18n"
 import { appI18n, redirect } from "@/shared/i18n/auth.i18n"
 import type { LangRouteParams } from "@/shared/types/auth.app.types"
 
-/** Verify the session with Better Auth; do not treat a cookie as proof of identity. */
-async function getLegacyRequestSession(requestHeaders: Headers) {
-  if (!getSessionCookie(requestHeaders)) return null
-  return getAuth().api.getSession({ headers: requestHeaders })
-}
+import { readSurfaceSession } from "./surface-session.server"
 
-const getRequestSession = cache(async () => {
-  // Session expiry uses `new Date()` inside Better Auth. Opt out of prerender first.
-  await connection()
-  const requestHeaders = await headers()
-  if (usesUnifiedAppApi()) {
-    if (!requestHeaders.get("cookie")) return null
-    return readAppApi<Awaited<ReturnType<typeof getLegacyRequestSession>>>(
-      "session"
-    )
-  }
-  return getLegacyRequestSession(requestHeaders)
-})
-
-type RequestSession = Awaited<ReturnType<typeof getRequestSession>>
+type RequestSession = Awaited<ReturnType<typeof readSurfaceSession>>
 type AccountSession = NonNullable<RequestSession>
 
 export async function readSafeReturnToForSignIn(
@@ -76,7 +52,7 @@ async function toAccountSession(
 export async function requireAccountSession(
   params: Promise<LangRouteParams>
 ): Promise<AccountSession> {
-  const [{ lang }, session] = await Promise.all([params, getRequestSession()])
+  const [{ lang }, session] = await Promise.all([params, readSurfaceSession()])
   if (!hasLocale(appI18n.routing.locales, lang)) notFound()
   return toAccountSession(session, lang)
 }
@@ -86,7 +62,7 @@ export async function redirectAuthenticatedUser(
   params: Promise<LangRouteParams>,
   returnTo?: string
 ) {
-  const [{ lang }, session] = await Promise.all([params, getRequestSession()])
+  const [{ lang }, session] = await Promise.all([params, readSurfaceSession()])
   if (session?.user && session.session)
     redirectToExternalDestination(getPostSignInDestination(lang, returnTo))
 }

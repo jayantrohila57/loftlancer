@@ -1,6 +1,6 @@
 /**
  * Sync Free/Paid plan features and the Paid placeholder price to Autumn sandbox.
- * Loads apps/api/.env; never prints secret values.
+ * Loads apps/loftlancer/.env; never prints secret values.
  */
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -30,7 +30,7 @@ function loadEnv(pathname) {
   return env
 }
 
-const env = loadEnv(resolve(root, "apps/api/.env"))
+const env = loadEnv(resolve(root, "apps/loftlancer/.env"))
 const secretKey = env.AUTUMN_SECRET_KEY
 const serverURL = env.AUTUMN_API_BASE_URL
 if (!secretKey || !serverURL) {

@@ -73,8 +73,7 @@
     "MCP_RATE_LIMIT_MAX_REVEAL",
     "VERCEL_SERVICES",
     "NEXT_BASE_PATH",
-    "RELEASE_REPO_URL",
-    "LOFTLANCER_API_ORIGIN"
+    "RELEASE_REPO_URL"
   ],
   "tasks": {
     "build": {

@@ -6,18 +6,21 @@ Loftlancer is the freelancer-support product at `loftlancer.com`. Its intended s
 
 ## Architecture and deployment
 
-| Current surface                                  | Responsibilities                                                    | Target                                                                                                               |
-| ------------------------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Web (`surfaces/web`)                             | Marketing, pricing, legal, help, contact                            | Single frontend                                                                                                      |
-| Auth (`surfaces/auth`)                           | Sign-in, account preferences/security, HTTP API, auth hooks, cron   | Frontend + dedicated API                                                                                             |
-| Studio (`surfaces/studio`)                       | Organization selection/onboarding, workspace, settings and usage    | Single frontend                                                                                                      |
-| Former Console                                   | Administrative views                                                | Retired from this branch; shared permission logic, schemas, migration history and historical audit metadata retained |
-| Frontend (`apps/frontend`, migration checkpoint) | Existing Web/Auth/Studio routes in one runtime, dedicated API proxy | One frontend                                                                                                         |
-| API (`apps/api`, migration checkpoint)           | Dedicated HTTP service exposing existing handlers                   | One API backend                                                                                                      |
+**Modular monolith:** one deployable Next.js App Router application at `apps/loftlancer`, containing all public UI, authenticated UI, server actions, HTTP route handlers and scheduled routes. Web, Auth and Studio are logical route surfaces, not separate applications or Vercel projects. Console source is retired; shared permissions and migration history remain.
 
-Next.js App Router + React + TypeScript, Tailwind/UI, pnpm and Turbo. `packages/` owns shared SDK integrations; `features/` reusable organisms; `modules/` business capabilities; `apps/` presentation/runtime composition. Keep business behavior in modules and do not reinvent Feature Kit components.
+| Source area | Responsibility |
+| --- | --- |
+| `apps/loftlancer` | Composition root, scoped layouts/routes, thin HTTP and server-action adapters, middleware, deployment configuration |
+| `surfaces/web` | Marketing, pricing, legal, help and contact UI; server-only contact service |
+| `surfaces/auth` | Identity and account UI, auth bootstrap, scoped integrations and HTTP adapters |
+| `surfaces/studio` | Organization/workspace UI, server-only onboarding and management services, typed action schemas |
+| `modules/` | Domain-owned business logic, repositories, query/mutation contracts, permission checks |
+| `features/` | Reusable UI and framework capabilities; no deployment runtime |
+| `packages/` | Shared infrastructure/SDKs, DB/auth/storage/email/billing integrations |
 
-Current live configuration is unchanged. Existing Vercel projects/subdomains may be historical or standalone; inspect live configuration before a cutover. The target is one frontend and one backend project, same-origin API gateway or carefully scoped cookies/CORS, with public route compatibility.
+Use one canonical public origin (`https://loftlancer.com`) and existing paths `/<locale>`, `/auth/<locale>`, `/studio/<locale>`, `/auth/api/*`, `/studio/api/*`, `/api/*`. Server-rendered data and Server Actions should call typed server-only domain services directly; browser requests use same-origin thin validated HTTP adapters. Never import DB/provider credentials into client components or expose a token through a session DTO. Keep API contracts, validation, ownership checks and narrow module boundaries so a domain can later be extracted without changing its callers. Do not use HTTP loopback inside the monolith.
+
+The earlier two-build checkpoint is historical: the new backend project passed hosted database and authorization tests; its unaliased separate frontend build was canceled after the user's explicit monolith requirement. The user subsequently authorized and verified deletion of all seven former Loftlancer Vercel projects. The domain registration and external DNS, all four Blob stores, dedicated Redis and Neon databases remain. Create exactly one fresh free `loftlancer` Vercel project only after the monolith passes local checks; restore recoverable configuration and reissue essential lost write-only credentials. No live domain reassignment until acceptance.
 
 ## Third-party services
 
@@ -48,45 +51,29 @@ This is a source-backed integration inventory, not confirmation that each third-
 - Services: Resend, Autumn, Blob, Upstash, Sentry, Better Stack, OTLP, MCP limits, support address and cron secret; exact names and usage in the full reference.
 - Public variables are only non-secret configuration: public auth/studio origins, version, optional consent-gated analytics identifiers and Sentry DSN.
 
-No production credentials were downloaded or created for this migration.
+Production credentials have been provisioned in the new Vercel project; recoverable values only are backed up in owner-only ignored files, never committed. See the service register for exact verified scope and remaining write-only backup limitations.
 
-## Migration order and acceptance gates
+## Migration and acceptance
 
-1. Preserve development and production git history; stage changes on a local isolated branch. **Done.**
-2. Mount existing HTTP endpoints under one API service, preserving methods, handlers and legacy paths (including `/auth/api/auth/callback/…`). **Checkpoint implemented; all 31 legacy HTTP route files mounted. Production build and local route/authorization checks passed.**
-3. Consolidate frontend route trees. Preserve public `/<locale>`, `/auth/<locale>`, and `/studio/<locale>` paths; carefully handle Next basePath removal, three root layouts, locale namespace collisions, asset scope and deep links. Migrate each independently tested route family; avoid merging locale messages without resolving duplicate keys. **Source-backed unified frontend route mounts and scoped locale navigation implemented; local verification and build gate ongoing.**
-4. Remove frontend-owned API dispatch and server-action transport only after moving equivalent functionality to the authoritative backend. Existing Studio onboarding and organization-management mutations, Web contact, server-side session and database reads are now routed through dedicated typed API transport in unified mode. The final integrated no-secrets frontend gate remains.
-5. Verify browser sign-in/out, Google/GitHub and magic link, account pages, workspace creation/join/invitations/members/ownership/billing, organization permissions, notification read state, uploads/private storage, usage, MCP, UI responsiveness, cron auth and webhook signatures with a disposable database and synthetic inputs.
-6. Verify CI, production build artifact and secret scans before a consolidated release. Change domains, OAuth callback registrations and legacy routing only once explicitly approved. Keep previous deployments available for rollback, and avoid extra Vercel builds while team CPU is constrained.
+1. Preserve history and the previous working split checkpoint (`345a297`, `b946573`). Keep legacy cloud projects/resources until validated replacement.
+2. Mount all 46 HTTP route files and UI route mounts in the single app; keep same request validation, owner/organization authorization, auth callbacks, cron/webhook and storage semantics. Remove physical separate app directories and external rewrites.
+3. Use direct server-only typed domain services inside the monolith and keep thin HTTP adapters as extraction boundaries. Explicitly separate the route/UI namespace from transport decisions. Test that secrets and session bearer tokens do not leak into client output.
+4. Run frozen install, full lint/i18n/typecheck, route and service checks, local production bundle and synthetic end-to-end auth/account/Studio actions with a disposable database. No real mail, payment or production data in local tests.
+5. Perform one protected production-target Vercel monolith build against the fresh free resources, smoke health/authorization/public UI, verify user sign-in and legacy redirects, then migrate domains after acceptance. Retain rollback until live healthy.
 
 ## Local commands
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm check:ci
-pnpm --filter api typecheck
-pnpm --filter api test
-pnpm --filter frontend typecheck
-# Dedicated API in terminal 1 (see its environment template):
-pnpm --filter api dev
-# Unified frontend in terminal 2:
-pnpm --filter frontend dev
-# Or start the two unified development runtimes together:
-pnpm dev:unified
+pnpm --filter loftlancer typecheck
+pnpm --filter loftlancer test
+pnpm dev
 ```
 
-Use port 3010 for the isolated API and 3011 for the unified frontend. Old Web/Auth/Studio implementations are source-only packages under `surfaces/`; there are exactly two deployable directories under `apps/`. Console is retired locally. Do not use the production DB for migration testing. API-only health can be tested without a DB; anonymous auth checks need a valid development DB URL at initialization. Signed-in browser QA requires a disposable local DB and configured dev authentication.
+Use the single app's local port and ignored development-only `.env` template. Do not use a production DB in local tests. `apps/` should contain only `loftlancer`; `surfaces/` are source-only packages. See [cutover procedure](apps/unified-cutover.md) for hosted readiness and pending retirement.
 
-## Open decisions
+## Evidence and open checks
 
-- Final API runtime: the current dedicated API checkpoint uses Next route handlers to preserve their request context. If Fastify parity with Timestate is desired, migrate the transport separately from the auth/route consolidation with explicit parity tests.
-- Preserve current paths and bookmarks; prefer a same-origin proxy over CORS complexity. Do not change OAuth provider callbacks until routing is verified.
-- Console source/runtime removed from this branch; Git history remains recoverable, no paid tier changes, no deployment yet.
-
-## Local checkpoint evidence
-
-- All 30 existing Drizzle migrations applied to a temporary in-memory PostgreSQL-compatible database using installed PGlite and its loopback-only socket adapter. Real production or personal data was not accessed.
-- Dedicated API compiled; six live production-bundle smoke checks passed, plus expected database-unavailable behavior. Later, the disposable DB returned healthy through the unified frontend.
-- Synthetic magic-link initiation and verification through the unified frontend's API path created a real Better Auth session; the one-time link was rejected on replay. No external email was sent. Account-provider, activity (valid query), appearance, location, sessions, OpenAPI/reference and Studio invitation reads passed. Billing correctly returned organization-required for a synthetic user without an organization.
-- Public Web/Auth/Studio health paths return 200 with an isolated healthy database; all guarded Sentry diagnostic aliases return 404 with no diagnostic token.
-- Actual Google/GitHub callbacks, paid billing flows, remote Blob/Redis, production domain routing, and every signed-in mutation remain unverified; production deployment is not authorized by this checkpoint.
+- Historical split checkpoint: 30 repository migrations applied to a disposable PGlite database; synthetic magic-link and organization/action tests passed, production bundles passed. The new hosted API's fresh Neon check returned healthy, social provider availability true, anonymous session null, membership and cron requests rejected (401).
+- The current monolith must independently pass the full local build, synthetic auth/organization and public/legacy routing smoke, and protected hosted smoke before promotion. Real Google/GitHub callback, uploads with remote stores, billing, and full responsiveness remain unverified on the monolith until their actual tests pass.
