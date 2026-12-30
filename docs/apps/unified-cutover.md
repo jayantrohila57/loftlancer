@@ -17,3 +17,9 @@
 4. After healthy cutover verify the team contains exactly one Loftlancer project, all preserved resources remain available and unrelated projects untouched. All seven old projects were deleted on explicit user approval; no live rollback is available, so retain local Git checkpoints, deployment logs, and a secure configuration inventory. Do not delete provider resources, domains, old keys, or enable billing.
 
 See [service register](../services.md) for verified plan, resource, credential and provider details. Google test-only consent remains restricted until hosted acceptance/public readiness. Optional monitoring/billing/AI credentials remain unconfigured in the fresh service; no paid plan enabled.
+
+## Completed release (2026-12-30)
+
+The only deployable app is `apps/loftlancer`. Local automated test files were retired at user direction after passing 49 unit/Node and seven isolated PostgreSQL assertions; earlier Git checkpoint `3470db4` retains the suite. Frozen install, lint, i18n, serial typechecks, 605 static entries, 24 local public/authorization/legacy checks, ten synthetic authenticated smoke checks and browser bundle secret-sentinel checks passed. Keep the lint/typecheck/build and manual smoke gates for future releases.
+
+One new Hobby project `loftlancer` was provisioned (ID `prj_8vI0ceyZnhbJkINBBZpvQuNfxciE`) and one production-target build from `7ef8a9b` completed in 398.5 seconds. Deployment `dpl_8atid1YLYdkA16msP7YpvjEcdFnA` was promoted successfully. All five authorized existing domain aliases and certificates verified; public smoke passed 12/12. No DNS changes, paid upgrade, new console, provider deletion or production user writes occurred. Public Google OAuth remains Testing; real social login and mail delivery were not exercised. See service register for configured and deferred providers.
