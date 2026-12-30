@@ -6,11 +6,11 @@
       "@features/form-kit/layout": [
         "../../features/form-kit/src/form-layout.tsx"
       ],
-      "@/*": ["../auth/src/*"],
+      "@/*": ["../../surfaces/auth/src/*"],
       "@/shared/*": [
-        "../auth/src/shared/*",
-        "../studio/src/shared/*",
-        "../web/src/shared/*"
+        "../../surfaces/auth/src/shared/*",
+        "../../surfaces/studio/src/shared/*",
+        "../../surfaces/web/src/shared/*"
       ],
       "@features/action": ["../../features/action/src/index.ts"],
       "@features/command": ["../../features/command/src/index.ts"],
@@ -219,11 +219,11 @@
       "@features/field-kit": ["../../features/field-kit/src/index.ts"],
       "@features/form-kit": ["../../features/form-kit/src/index.ts"],
       "@features/form/composition": ["../../features/form/src/composition.tsx"],
-      "@/shared/contact/*": ["../web/src/shared/contact/*"],
+      "@/shared/contact/*": ["../../surfaces/web/src/shared/contact/*"],
       "@/shared/config/web.server-env": [
-        "../web/src/shared/config/web.server-env.ts"
+        "../../surfaces/web/src/shared/config/web.server-env.ts"
       ],
-      "@studio/*": ["../studio/src/*"]
+      "@studio/*": ["../../surfaces/studio/src/*"]
     },
     "plugins": [
       {

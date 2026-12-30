@@ -1,1 +1,1 @@
-export { GET } from "../../../../../../../auth/src/app/api/cron/storage-purge/route"
+export { GET } from "../../../../../../../../surfaces/auth/src/app/api/cron/storage-purge/route"

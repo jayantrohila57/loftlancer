@@ -1,7 +1,7 @@
 ---
 description: Auth app — MUST use Shell compound layout from @packages/ui/components/shell
 globs:
-  - apps/auth/**/*
+  - surfaces/auth/**/*
   - modules/auth/**/*
   - modules/shell/**/*
   - modules/{activity,profile,sessions,location,connected-accounts,security}/**/*

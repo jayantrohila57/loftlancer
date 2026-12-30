@@ -6,14 +6,14 @@ Loftlancer is the freelancer-support product at `loftlancer.com`. Its intended s
 
 ## Architecture and deployment
 
-| Current surface | Responsibilities | Target |
-| --- | --- | --- |
-| Web (`apps/web`) | Marketing, pricing, legal, help, contact | Single frontend |
-| Auth (`apps/auth`) | Sign-in, account preferences/security, HTTP API, auth hooks, cron | Frontend + dedicated API |
-| Studio (`apps/studio`) | Organization selection/onboarding, workspace, settings and usage | Single frontend |
-| Former Console | Administrative views | Retired from this branch; shared permission logic, schemas, migration history and historical audit metadata retained |
-| Frontend (`apps/frontend`, migration checkpoint) | Existing Web/Auth/Studio routes in one runtime, dedicated API proxy | One frontend |
-| API (`apps/api`, migration checkpoint) | Dedicated HTTP service exposing existing handlers | One API backend |
+| Current surface                                  | Responsibilities                                                    | Target                                                                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Web (`surfaces/web`)                             | Marketing, pricing, legal, help, contact                            | Single frontend                                                                                                      |
+| Auth (`surfaces/auth`)                           | Sign-in, account preferences/security, HTTP API, auth hooks, cron   | Frontend + dedicated API                                                                                             |
+| Studio (`surfaces/studio`)                       | Organization selection/onboarding, workspace, settings and usage    | Single frontend                                                                                                      |
+| Former Console                                   | Administrative views                                                | Retired from this branch; shared permission logic, schemas, migration history and historical audit metadata retained |
+| Frontend (`apps/frontend`, migration checkpoint) | Existing Web/Auth/Studio routes in one runtime, dedicated API proxy | One frontend                                                                                                         |
+| API (`apps/api`, migration checkpoint)           | Dedicated HTTP service exposing existing handlers                   | One API backend                                                                                                      |
 
 Next.js App Router + React + TypeScript, Tailwind/UI, pnpm and Turbo. `packages/` owns shared SDK integrations; `features/` reusable organisms; `modules/` business capabilities; `apps/` presentation/runtime composition. Keep business behavior in modules and do not reinvent Feature Kit components.
 
@@ -21,19 +21,21 @@ Current live configuration is unchanged. Existing Vercel projects/subdomains may
 
 ## Third-party services
 
-| Service | Role | Configuration/source |
-| --- | --- | --- |
-| Vercel | Current hosting, deployments, private/public Blob and optional cron | Root `vercel.json`, `packages/blob` |
-| Neon/PostgreSQL | Relational data, Drizzle schemas and migrations | `packages/drizzle` |
-| Better Auth | Sessions, OAuth, organization/roles, device and MCP authentication | `packages/better-auth`, existing Auth bootstrap |
-| Google OAuth / GitHub OAuth | Social sign-in | Separate OAuth client IDs, secrets and callback URLs per environment |
-| Resend | Transactional email, magic links | `packages/resend` |
-| Upstash Redis | Shared rate limits | `packages`/modules using Redis; preserve existing Loftlancer resource |
-| Autumn / Stripe | Billing, subscriptions and payment provider (sandbox during QA) | `packages/billing`, `modules/billing` |
-| Vercel AI SDK / AI integration | AI provider access and metering | `packages/ai`, `modules/ai-usage` |
-| Sentry, Better Stack, OpenTelemetry | Errors, logs, traces and health reporting | `packages/sentry`, `packages/observability`, `docs/betterstack.md` |
-| PostHog / GA4 | Consent-gated analytics | `packages/posthog`, `packages/analytics` |
-| Hostinger DNS | Existing domain management | External; do not change before release |
+See the [verified service register](services.md) for current cloud project/plan/resource/variable-name evidence and safe retirement constraints.
+
+| Service                             | Role                                                                | Configuration/source                                                  |
+| ----------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Vercel                              | Current hosting, deployments, private/public Blob and optional cron | Root `vercel.json`, `packages/blob`                                   |
+| Neon/PostgreSQL                     | Relational data, Drizzle schemas and migrations                     | `packages/drizzle`                                                    |
+| Better Auth                         | Sessions, OAuth, organization/roles, device and MCP authentication  | `packages/better-auth`, existing Auth bootstrap                       |
+| Google OAuth / GitHub OAuth         | Social sign-in                                                      | Separate OAuth client IDs, secrets and callback URLs per environment  |
+| Resend                              | Transactional email, magic links                                    | `packages/resend`                                                     |
+| Upstash Redis                       | Shared rate limits                                                  | `packages`/modules using Redis; preserve existing Loftlancer resource |
+| Autumn / Stripe                     | Billing, subscriptions and payment provider (sandbox during QA)     | `packages/billing`, `modules/billing`                                 |
+| Vercel AI SDK / AI integration      | AI provider access and metering                                     | `packages/ai`, `modules/ai-usage`                                     |
+| Sentry, Better Stack, OpenTelemetry | Errors, logs, traces and health reporting                           | `packages/sentry`, `packages/observability`, `docs/betterstack.md`    |
+| PostHog / GA4                       | Consent-gated analytics                                             | `packages/posthog`, `packages/analytics`                              |
+| Hostinger DNS                       | Existing domain management                                          | External; do not change before release                                |
 
 This is a source-backed integration inventory, not confirmation that each third-party credential or live resource is active.
 
@@ -73,7 +75,7 @@ pnpm --filter frontend dev
 pnpm dev:unified
 ```
 
-Use port 3010 for the isolated API and 3011 for the unified frontend. The old frontend services still use ports 3001 (Web), 3002 (Auth), and 3003 (Studio) until consolidated. Console is retired locally. Do not use the production DB for migration testing. API-only health can be tested without a DB; anonymous auth checks need a valid development DB URL at initialization. Signed-in browser QA requires a disposable local DB and configured dev authentication.
+Use port 3010 for the isolated API and 3011 for the unified frontend. Old Web/Auth/Studio implementations are source-only packages under `surfaces/`; there are exactly two deployable directories under `apps/`. Console is retired locally. Do not use the production DB for migration testing. API-only health can be tested without a DB; anonymous auth checks need a valid development DB URL at initialization. Signed-in browser QA requires a disposable local DB and configured dev authentication.
 
 ## Open decisions
 

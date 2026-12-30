@@ -1,1 +1,1 @@
-export { GET } from "../../../../../../auth/src/app/api/billing/subscription-status/route"
+export { GET } from "../../../../../../../surfaces/auth/src/app/api/billing/subscription-status/route"

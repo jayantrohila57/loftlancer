@@ -1,3 +1,3 @@
 "use client"
 
-export { default } from "../../../../../../../../auth/src/app/[lang]/(account)/account/(home)/error"
+export { default } from "../../../../../../../../../surfaces/auth/src/app/[lang]/(account)/account/(home)/error"

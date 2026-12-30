@@ -27,7 +27,7 @@ async function* sources(directory) {
 }
 
 let count = 0
-for (const layer of ["apps", "modules", "features", "packages"]) {
+for (const layer of ["apps", "surfaces", "modules", "features", "packages"]) {
   for await (const path of sources(join(root, layer))) {
     const diagnostics = validatePresentation(
       relative(root, path),

@@ -89,15 +89,17 @@
       ],
       "@packages/ui/lib/utils": ["../../packages/ui/src/utils/ui.utils.ts"],
       "drizzle-orm": ["../../packages/drizzle/node_modules/drizzle-orm"],
-      "lucide-react": ["../../apps/auth/node_modules/lucide-react"],
-      "next-intl": ["../../apps/auth/node_modules/next-intl"],
-      "next/navigation": ["../../apps/auth/node_modules/next/navigation.d.ts"],
-      "react-hook-form": ["../../apps/auth/node_modules/react-hook-form"],
-      "react": ["../../apps/auth/node_modules/@types/react"],
-      "react/jsx-runtime": [
-        "../../apps/auth/node_modules/@types/react/jsx-runtime"
+      "lucide-react": ["../../surfaces/auth/node_modules/lucide-react"],
+      "next-intl": ["../../surfaces/auth/node_modules/next-intl"],
+      "next/navigation": [
+        "../../surfaces/auth/node_modules/next/navigation.d.ts"
       ],
-      "zod": ["../../apps/auth/node_modules/zod"],
+      "react-hook-form": ["../../surfaces/auth/node_modules/react-hook-form"],
+      "react": ["../../surfaces/auth/node_modules/@types/react"],
+      "react/jsx-runtime": [
+        "../../surfaces/auth/node_modules/@types/react/jsx-runtime"
+      ],
+      "zod": ["../../surfaces/auth/node_modules/zod"],
       "@features/form/composition": ["../../features/form/src/composition.tsx"]
     }
   },

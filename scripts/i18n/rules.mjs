@@ -28,7 +28,9 @@ const technicalAttributes = new Set([
 export function isPresentationFile(filename) {
   const path = filename.replaceAll("\\", "/")
   if (!sourceExtension.test(path) || excludedSource.test(path)) return false
-  if (!/^(?:apps|modules|features|packages)\/[^/]+\/src\//.test(path)) {
+  if (
+    !/^(?:apps|surfaces|modules|features|packages)\/[^/]+\/src\//.test(path)
+  ) {
     return false
   }
   return (
@@ -37,8 +39,10 @@ export function isPresentationFile(filename) {
       path
     ) ||
     /\.(?:client|format|formatter|display)\.[cm]?[jt]s$/.test(path) ||
-    /^apps\/[^/]+\/src\/app\//.test(path) ||
-    /^apps\/[^/]+\/src\/shared\/(?:shell|formatters|presentation)\//.test(path)
+    /^(?:apps|surfaces)\/[^/]+\/src\/app\//.test(path) ||
+    /^(?:apps|surfaces)\/[^/]+\/src\/shared\/(?:shell|formatters|presentation)\//.test(
+      path
+    )
   )
 }
 

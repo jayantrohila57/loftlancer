@@ -79,7 +79,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/surfaces/**"],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
     "typecheck": {

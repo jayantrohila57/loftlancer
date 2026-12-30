@@ -1,4 +1,4 @@
 export {
   default,
   generateMetadata,
-} from "../../../../../../../web/src/app/[lang]/(root)/legal/disclaimer/page"
+} from "../../../../../../../../surfaces/web/src/app/[lang]/(root)/legal/disclaimer/page"

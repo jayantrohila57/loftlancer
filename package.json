@@ -31,10 +31,7 @@
     "release:publish": "bash scripts/release/publish.sh",
     "dev:unified": "turbo dev --filter=frontend --filter=api",
     "build:unified": "turbo build --filter=frontend --filter=api --concurrency=1",
-    "start:unified": "bash scripts/apps/start-unified.sh",
-    "dev:legacy": "turbo dev --filter=web --filter=auth --filter=studio",
-    "build:legacy": "turbo build --filter=web --filter=auth --filter=studio --concurrency=1",
-    "start:legacy": "bash scripts/apps/start-all.sh"
+    "start:unified": "bash scripts/apps/start-unified.sh"
   },
   "lint-staged": {
     "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [

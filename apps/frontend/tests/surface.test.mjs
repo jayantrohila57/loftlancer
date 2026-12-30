@@ -67,7 +67,7 @@ async function listRoutes(directory) {
 test("every existing Web, Auth and Studio route is mounted by import, with Console omitted", async () => {
   let count = 0
   for (const name of ["web", "auth", "studio"]) {
-    const source = join(appRoot, name, "src/app/[lang]")
+    const source = join(appRoot, "..", "surfaces", name, "src/app/[lang]")
     const target = join(
       frontend,
       "src/app",

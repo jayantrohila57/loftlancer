@@ -4,11 +4,11 @@ Host ports are fixed so **Next apps** (3001–3004) never compete with **infra**
 
 ## Web apps (Next.js)
 
-| Port | App     | URL (dev)                        |
-| ---- | ------- | -------------------------------- |
-| 3001 | web     | http://localhost:3001/en-us      |
-| 3002 | auth    | http://localhost:3002/auth/en-us |
-| 3003 | studio  | http://localhost:3003/en-us      |
+| Port | App    | URL (dev)                        |
+| ---- | ------ | -------------------------------- |
+| 3001 | web    | http://localhost:3001/en-us      |
+| 3002 | auth   | http://localhost:3002/auth/en-us |
+| 3003 | studio | http://localhost:3003/en-us      |
 
 ## Infra (Docker on host)
 

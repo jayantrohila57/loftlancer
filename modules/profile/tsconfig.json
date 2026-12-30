@@ -18,14 +18,14 @@
         "../../packages/drizzle/src/schema/index.ts"
       ],
       "@packages/logger/server": ["../../packages/logger/src/server/index.ts"],
-      "lucide-react": ["../../apps/auth/node_modules/lucide-react"],
-      "react": ["../../apps/auth/node_modules/@types/react"],
+      "lucide-react": ["../../surfaces/auth/node_modules/lucide-react"],
+      "react": ["../../surfaces/auth/node_modules/@types/react"],
       "react/jsx-runtime": [
-        "../../apps/auth/node_modules/@types/react/jsx-runtime"
+        "../../surfaces/auth/node_modules/@types/react/jsx-runtime"
       ],
-      "react-hook-form": ["../../apps/auth/node_modules/react-hook-form"],
-      "next/dynamic": ["../../apps/auth/node_modules/next/dynamic.d.ts"],
-      "zod": ["../../apps/auth/node_modules/zod"],
+      "react-hook-form": ["../../surfaces/auth/node_modules/react-hook-form"],
+      "next/dynamic": ["../../surfaces/auth/node_modules/next/dynamic.d.ts"],
+      "zod": ["../../surfaces/auth/node_modules/zod"],
       "@modules/auth": ["../../modules/auth/src/index.ts"],
       "@features/shell": ["../../features/shell/src/index.ts"],
       "@packages/better-auth/client": [
@@ -36,8 +36,10 @@
         "../../packages/ui/src/integration/components/*.tsx"
       ],
       "@packages/ui/lib/utils": ["../../packages/ui/src/utils/ui.utils.ts"],
-      "next-intl": ["../../apps/auth/node_modules/next-intl"],
-      "next/navigation": ["../../apps/auth/node_modules/next/navigation.d.ts"],
+      "next-intl": ["../../surfaces/auth/node_modules/next-intl"],
+      "next/navigation": [
+        "../../surfaces/auth/node_modules/next/navigation.d.ts"
+      ],
       "@features/form": ["../../features/form/src/index.ts"],
       "@packages/blob": ["../../packages/blob/src/index.ts"],
       "@packages/react-query": ["../../packages/react-query/src/index.ts"],

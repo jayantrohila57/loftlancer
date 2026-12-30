@@ -1,4 +1,4 @@
 export {
   OPTIONS,
   POST,
-} from "../../../../../../../auth/src/app/api/rpc/[[...path]]/route"
+} from "../../../../../../../../surfaces/auth/src/app/api/rpc/[[...path]]/route"

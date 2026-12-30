@@ -8,7 +8,7 @@ registerHooks({
     if (specifier.startsWith("@/"))
       return nextResolve(
         new URL(
-          `../../../apps/studio/src/${specifier.slice(2)}.ts`,
+          `../../../surfaces/studio/src/${specifier.slice(2)}.ts`,
           import.meta.url
         ).href,
         context
@@ -214,10 +214,10 @@ test("editing visible profile fields keeps existing unrendered data", () => {
 })
 
 const { studioSettingsNavigationItems } = await import(
-  "../../../apps/studio/src/shared/shell/studio-settings-nav.ts"
+  "../../../surfaces/studio/src/shared/shell/studio-settings-nav.ts"
 )
 const { studioOrgRoleAccess } = await import(
-  "../../../apps/studio/src/shared/org/studio-org-access.ts"
+  "../../../surfaces/studio/src/shared/org/studio-org-access.ts"
 )
 
 test("Studio navigation exposes only the permitted settings destinations for each product role", () => {
@@ -252,7 +252,7 @@ test("Studio navigation exposes only the permitted settings destinations for eac
       assert.ok(
         existsSync(
           new URL(
-            `../../../apps/studio/src/app/[lang]/(root)/settings/[org]/${path}/page.tsx`,
+            `../../../surfaces/studio/src/app/[lang]/(root)/settings/[org]/${path}/page.tsx`,
             import.meta.url
           )
         ),
@@ -263,7 +263,7 @@ test("Studio navigation exposes only the permitted settings destinations for eac
 })
 
 const { resolveStudioOnboardingMembership } = await import(
-  "../../../apps/studio/src/shared/onboarding/studio-onboarding.config.ts"
+  "../../../surfaces/studio/src/shared/onboarding/studio-onboarding.config.ts"
 )
 
 test("invitees resume join onboarding, never creator payment", () => {

@@ -1,1 +1,1 @@
-export { POST } from "../../../../../../../auth/src/app/api/profile/avatar/route"
+export { POST } from "../../../../../../../../surfaces/auth/src/app/api/profile/avatar/route"

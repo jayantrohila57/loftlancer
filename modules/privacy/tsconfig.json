@@ -81,14 +81,16 @@
       ],
       "better-auth": ["../../packages/better-auth/node_modules/better-auth"],
       "drizzle-orm": ["../../packages/drizzle/node_modules/drizzle-orm"],
-      "zod": ["../../apps/auth/node_modules/zod"],
-      "next-intl": ["../../apps/auth/node_modules/next-intl"],
-      "lucide-react": ["../../apps/auth/node_modules/lucide-react"],
-      "react": ["../../apps/auth/node_modules/@types/react"],
+      "zod": ["../../surfaces/auth/node_modules/zod"],
+      "next-intl": ["../../surfaces/auth/node_modules/next-intl"],
+      "lucide-react": ["../../surfaces/auth/node_modules/lucide-react"],
+      "react": ["../../surfaces/auth/node_modules/@types/react"],
       "react/jsx-runtime": [
-        "../../apps/auth/node_modules/@types/react/jsx-runtime"
+        "../../surfaces/auth/node_modules/@types/react/jsx-runtime"
       ],
-      "next/navigation": ["../../apps/auth/node_modules/next/navigation.d.ts"],
+      "next/navigation": [
+        "../../surfaces/auth/node_modules/next/navigation.d.ts"
+      ],
       "@features/form/composition": ["../../features/form/src/composition.tsx"]
     }
   },

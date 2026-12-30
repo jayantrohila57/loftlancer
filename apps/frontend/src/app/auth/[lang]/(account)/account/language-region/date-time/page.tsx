@@ -1,1 +1,1 @@
-export { default } from "../../../../../../../../../auth/src/app/[lang]/(account)/account/language-region/date-time/page"
+export { default } from "../../../../../../../../../../surfaces/auth/src/app/[lang]/(account)/account/language-region/date-time/page"

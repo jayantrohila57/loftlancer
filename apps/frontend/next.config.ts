@@ -4,7 +4,7 @@ import {
 } from "@packages/sentry/next-config"
 import type { NextConfig } from "next"
 import createNextIntlPlugin from "next-intl/plugin"
-import { buildAuthMigratedStudioRedirects } from "../auth/src/shared/auth/auth-studio-redirects"
+import { buildAuthMigratedStudioRedirects } from "../../surfaces/auth/src/shared/auth/auth-studio-redirects"
 import pkg from "./package.json"
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts")

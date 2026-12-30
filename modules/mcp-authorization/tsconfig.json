@@ -25,8 +25,8 @@
       "@packages/ui/components/toast": [
         "../../packages/ui/src/integration/components/toast.tsx"
       ],
-      "next-intl": ["../../apps/auth/node_modules/next-intl"],
-      "react": ["../../apps/auth/node_modules/@types/react"]
+      "next-intl": ["../../surfaces/auth/node_modules/next-intl"],
+      "react": ["../../surfaces/auth/node_modules/@types/react"]
     }
   },
   "include": ["src"]

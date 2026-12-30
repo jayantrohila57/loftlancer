@@ -28,11 +28,11 @@ cp scripts/infra/runtime.env.example scripts/infra/runtime.env
 
 Shared secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `ENCRYPTION_KEY`, OAuth, Resend, Autumn, etc.) must match across apps that share auth and the database.
 
-| App     | Port | Server `.env`       | Client `.env.local`       |
-| ------- | ---- | ------------------- | ------------------------- |
-| web     | 3001 | `apps/web/.env`     | `apps/web/.env.local`     |
-| auth    | 3002 | `apps/auth/.env`    | `apps/auth/.env.local`    |
-| studio  | 3003 | `apps/studio/.env`  | `apps/studio/.env.local`  |
+| App    | Port | Server `.env`      | Client `.env.local`      |
+| ------ | ---- | ------------------ | ------------------------ |
+| web    | 3001 | `apps/web/.env`    | `apps/web/.env.local`    |
+| auth   | 3002 | `apps/auth/.env`   | `apps/auth/.env.local`   |
+| studio | 3003 | `apps/studio/.env` | `apps/studio/.env.local` |
 
 ---
 
@@ -60,7 +60,7 @@ Shared secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `ENCRYPTION_KEY`, OAuth, R
 | `BETTER_AUTH_SECRET`                                                 | auth                                 | Min 32 chars — `openssl rand -base64 32`                              |
 | `BETTER_AUTH_URL`                                                    | default `http://localhost:3002/auth` | Better Auth server base                                               |
 | `APP_PUBLIC_URL`                                                     | default `http://localhost:3001`      | This app’s public URL                                                 |
-| `WEB_APP_URL` / `STUDIO_APP_URL`                 | optional                             | Post–sign-in destinations (auth app)                                  |
+| `WEB_APP_URL` / `STUDIO_APP_URL`                                     | optional                             | Post–sign-in destinations (auth app)                                  |
 | `CONSOLE_ADMIN_EMAILS`                                               | platform admin bootstrap             | Comma-separated platform admin emails                                 |
 | `ENCRYPTION_KEY`                                                     | optional dev                         | 64 hex chars — `openssl rand -hex 32`                                 |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`                          | optional                             | OAuth                                                                 |
@@ -190,8 +190,6 @@ Client: `NEXT_PUBLIC_AUTH_APP_URL`, optional PostHog / GA — [apps/web/.env.loc
 ### `apps/studio/.env` / `.env.local`
 
 Same auth secret/URL as auth; `APP_PUBLIC_URL=http://localhost:3003` — [apps/studio/.env.example](../apps/studio/.env.example).
-
-
 
 ---
 

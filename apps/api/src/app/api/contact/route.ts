@@ -1,5 +1,5 @@
 import { serverEnv } from "@packages/t3-env/server"
-import { submitWebContactForm } from "../../../../../web/src/shared/contact/web-contact.action"
+import { submitWebContactForm } from "../../../../../../surfaces/web/src/shared/contact/web-contact.action"
 
 const maxBodyBytes = 24 * 1024
 

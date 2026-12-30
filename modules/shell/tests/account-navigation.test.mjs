@@ -45,7 +45,7 @@ const { isShellSidebarSubItemActive } = await import(
   "../../../features/shell/src/utils/shell-nav.utils.ts"
 )
 const { collectAuthAppLocaleFreePagePaths } = await import(
-  "../../../apps/auth/src/shared/shell/auth-app-page-routes.ts"
+  "../../../surfaces/auth/src/shared/shell/auth-app-page-routes.ts"
 )
 
 const t = (key) => key
@@ -224,7 +224,7 @@ test("single-purpose account sections do not repeat the current page heading or 
 
 test("navigation-only actions enrich aliases instead of duplicating page entries", async () => {
   const { mergeAuthNavigationAliases } = await import(
-    "../../../apps/auth/src/shared/shell/auth-command-aliases.ts"
+    "../../../surfaces/auth/src/shared/shell/auth-command-aliases.ts"
   )
   const href = "/account/privacy-data/account-deletion"
   const items = [{ href, label: "Account deletion", keywords: ["privacy"] }]

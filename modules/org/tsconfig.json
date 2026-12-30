@@ -29,14 +29,14 @@
         "../../packages/ui/src/components/reui/*.tsx"
       ],
       "@packages/ui/lib/utils": ["../../packages/ui/src/utils/ui.utils.ts"],
-      "lucide-react": ["../../apps/auth/node_modules/lucide-react"],
-      "next-intl": ["../../apps/auth/node_modules/next-intl"],
-      "react": ["../../apps/auth/node_modules/@types/react"],
+      "lucide-react": ["../../surfaces/auth/node_modules/lucide-react"],
+      "next-intl": ["../../surfaces/auth/node_modules/next-intl"],
+      "react": ["../../surfaces/auth/node_modules/@types/react"],
       "react/jsx-runtime": [
-        "../../apps/auth/node_modules/@types/react/jsx-runtime"
+        "../../surfaces/auth/node_modules/@types/react/jsx-runtime"
       ],
-      "react-hook-form": ["../../apps/auth/node_modules/react-hook-form"],
-      "zod": ["../../apps/auth/node_modules/zod"],
+      "react-hook-form": ["../../surfaces/auth/node_modules/react-hook-form"],
+      "zod": ["../../surfaces/auth/node_modules/zod"],
       "@modules/org": ["./src/index.ts"],
       "@modules/org/*": ["./src/*"],
       "@modules/org/server": ["./src/server/index.ts"],
@@ -73,7 +73,9 @@
       "@packages/react-query": ["../../packages/react-query/src/index.ts"],
       "@packages/t3-env/client": ["../../packages/t3-env/src/client/env.ts"],
       "@packages/t3-env/server": ["../../packages/t3-env/src/server/env.ts"],
-      "next/navigation": ["../../apps/auth/node_modules/next/navigation.d.ts"],
+      "next/navigation": [
+        "../../surfaces/auth/node_modules/next/navigation.d.ts"
+      ],
       "@packages/orpc": ["../../packages/orpc/src/index.ts"],
       "@packages/orpc/server": [
         "../../packages/orpc/src/integration/orpc.server.ts"

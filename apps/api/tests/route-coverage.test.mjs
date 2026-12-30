@@ -5,7 +5,7 @@ import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 
 const api = resolve(dirname(fileURLToPath(import.meta.url)), "..")
-const apps = resolve(api, "..")
+const surfaces = resolve(api, "../../surfaces")
 const verbs = /\b(?:GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\b/g
 
 async function routeFiles(dir) {
@@ -35,7 +35,7 @@ function exportMethods(source) {
 }
 
 test("the dedicated service mounts every Auth HTTP route with identical methods", async () => {
-  const legacy = join(apps, "auth/src/app/api")
+  const legacy = join(surfaces, "auth/src/app/api")
   const mounted = join(api, "src/app/auth/api")
   assert.deepEqual(
     await routeFiles(mounted),

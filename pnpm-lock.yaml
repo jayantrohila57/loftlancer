@@ -206,6 +206,15 @@ importers:
 
   apps/api:
     dependencies:
+      '@loftlancer/surface-auth':
+        specifier: workspace:*
+        version: link:../../surfaces/auth
+      '@loftlancer/surface-studio':
+        specifier: workspace:*
+        version: link:../../surfaces/studio
+      '@loftlancer/surface-web':
+        specifier: workspace:*
+        version: link:../../surfaces/web
       '@features/action':
         specifier: workspace:*
         version: link:../../features/action
@@ -364,7 +373,7 @@ importers:
         specifier: ^7
         version: 7.0.2
 
-  apps/auth:
+  surfaces/auth:
     dependencies:
       '@features/action':
         specifier: workspace:*
@@ -524,6 +533,15 @@ importers:
 
   apps/frontend:
     dependencies:
+      '@loftlancer/surface-auth':
+        specifier: workspace:*
+        version: link:../../surfaces/auth
+      '@loftlancer/surface-studio':
+        specifier: workspace:*
+        version: link:../../surfaces/studio
+      '@loftlancer/surface-web':
+        specifier: workspace:*
+        version: link:../../surfaces/web
       '@features/action':
         specifier: workspace:*
         version: link:../../features/action
@@ -706,8 +724,11 @@ importers:
         specifier: ^7
         version: 7.0.2
 
-  apps/studio:
+  surfaces/studio:
     dependencies:
+      '@loftlancer/surface-auth':
+        specifier: workspace:*
+        version: link:../auth
       '@features/action':
         specifier: workspace:*
         version: link:../../features/action
@@ -848,7 +869,7 @@ importers:
         specifier: ^7
         version: 7.0.2
 
-  apps/web:
+  surfaces/web:
     dependencies:
       '@features/action':
         specifier: workspace:*

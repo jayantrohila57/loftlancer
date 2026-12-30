@@ -1,1 +1,1 @@
-export { default } from "../../../../../../../../../../studio/src/app/[lang]/(root)/[org]/usage/ai/limits-alerts/page"
+export { default } from "../../../../../../../../../../../surfaces/studio/src/app/[lang]/(root)/[org]/usage/ai/limits-alerts/page"

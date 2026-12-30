@@ -21,7 +21,7 @@ function devOnlyProviderHint(
   provider: "github" | "google" | undefined
 ): string {
   if (process.env.NODE_ENV === "production" || !provider) return ""
-  return ` Configure ${provider === "github" ? "GitHub" : "Google"} OAuth in apps/auth/.env.`
+  return ` Configure ${provider === "github" ? "GitHub" : "Google"} OAuth in surfaces/auth/.env.`
 }
 
 export function resolveAuthClientErrorMessageKey(

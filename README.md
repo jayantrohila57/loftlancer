@@ -6,7 +6,7 @@ pnpm monorepo — **`AGENTS.md`** for agents, **`docs/layers.md`** for layer rol
 
 ## Project reference
 
-[Project overview, integrations, environment and migration checklist](docs/project-overview.md) · [Complete environment reference](docs/env-setup.md)
+[Project overview, integrations, environment and migration checklist](docs/project-overview.md) · [Verified service register](docs/services.md) · [Complete environment reference](docs/env-setup.md)
 
 ## Project completion
 

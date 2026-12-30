@@ -5,7 +5,7 @@ export function requireAuthDatabase() {
   const db = getDb()
   if (!db) {
     throw new Error(
-      "DATABASE_URL is not configured — set it in apps/auth/.env and start Postgres"
+      "DATABASE_URL is not configured — set it in apps/api/.env and start Postgres"
     )
   }
   return db

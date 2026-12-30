@@ -1,1 +1,1 @@
-export { default } from "../../../../../../../studio/src/app/[lang]/(selection)/organizations/layout"
+export { default } from "../../../../../../../../surfaces/studio/src/app/[lang]/(selection)/organizations/layout"

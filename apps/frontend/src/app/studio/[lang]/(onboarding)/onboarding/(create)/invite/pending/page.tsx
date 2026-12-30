@@ -1,1 +1,1 @@
-export { default } from "../../../../../../../../../../studio/src/app/[lang]/(onboarding)/onboarding/(create)/invite/pending/page"
+export { default } from "../../../../../../../../../../../surfaces/studio/src/app/[lang]/(onboarding)/onboarding/(create)/invite/pending/page"

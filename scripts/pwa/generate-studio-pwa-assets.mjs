@@ -2,15 +2,15 @@
 /**
  * Generate Studio PWA icons, placeholder screenshots, and sync site.webmanifest.
  *
- *   pnpm --filter studio generate:pwa-assets
+ *   pnpm --filter @loftlancer/surface-studio generate:pwa-assets
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
-const studioRoot = path.join(root, "apps/studio")
+const studioRoot = path.join(root, "surfaces/studio")
 const faviconDir = path.join(studioRoot, "public/favicon")
 const manifestJsonPath = path.join(
   studioRoot,
@@ -131,4 +131,32 @@ await writePngFromSvg(
 const manifest = JSON.parse(await readFile(manifestJsonPath, "utf8"))
 await writeFile(siteManifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
 
-console.log("Wrote Studio PWA assets to apps/studio/public/favicon/")
+const frontendFaviconDir = path.join(
+  root,
+  "apps/frontend/public/studio/favicon"
+)
+await mkdir(frontendFaviconDir, { recursive: true })
+for (const file of await readdir(faviconDir)) {
+  if (file.endsWith(".png")) {
+    await copyFile(
+      path.join(faviconDir, file),
+      path.join(frontendFaviconDir, file)
+    )
+  }
+}
+const scoped = {
+  ...manifest,
+  id: "/studio/loftlancer-studio-pwa",
+  scope: `/studio${manifest.scope}`,
+  start_url: `/studio${manifest.start_url}`,
+  icons: manifest.icons.map((item) => ({ ...item, src: `/studio${item.src}` })),
+  screenshots: (manifest.screenshots ?? []).map((item) => ({
+    ...item,
+    src: `/studio${item.src}`,
+  })),
+}
+await writeFile(
+  path.join(frontendFaviconDir, "site.webmanifest"),
+  `${JSON.stringify(scoped, null, 2)}\n`
+)
+console.log("Wrote Studio PWA assets to the source and unified frontend")

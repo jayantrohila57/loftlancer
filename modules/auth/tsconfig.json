@@ -103,13 +103,15 @@
         "../../packages/better-auth/node_modules/better-auth/dist/plugins/organization"
       ],
       "drizzle-orm": ["../../packages/drizzle/node_modules/drizzle-orm"],
-      "zod": ["../../apps/auth/node_modules/zod"],
-      "lucide-react": ["../../apps/auth/node_modules/lucide-react"],
-      "next-intl": ["../../apps/auth/node_modules/next-intl"],
-      "next/navigation": ["../../apps/auth/node_modules/next/navigation.d.ts"],
-      "react": ["../../apps/auth/node_modules/@types/react"],
+      "zod": ["../../surfaces/auth/node_modules/zod"],
+      "lucide-react": ["../../surfaces/auth/node_modules/lucide-react"],
+      "next-intl": ["../../surfaces/auth/node_modules/next-intl"],
+      "next/navigation": [
+        "../../surfaces/auth/node_modules/next/navigation.d.ts"
+      ],
+      "react": ["../../surfaces/auth/node_modules/@types/react"],
       "react/jsx-runtime": [
-        "../../apps/auth/node_modules/@types/react/jsx-runtime"
+        "../../surfaces/auth/node_modules/@types/react/jsx-runtime"
       ],
       "@features/form/composition": ["../../features/form/src/composition.tsx"]
     }

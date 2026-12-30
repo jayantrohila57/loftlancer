@@ -1,1 +1,1 @@
-export { POST } from "../../../../../../../auth/src/app/api/openapi/[[...path]]/route"
+export { POST } from "../../../../../../../../surfaces/auth/src/app/api/openapi/[[...path]]/route"

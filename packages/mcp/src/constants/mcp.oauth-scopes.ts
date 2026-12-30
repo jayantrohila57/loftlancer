@@ -10,7 +10,7 @@ export const mcpOAuthScopes = [
 
 export type McpOAuthScope = (typeof mcpOAuthScopes)[number]
 
-/** Human-readable consent copy keyed by scope (i18n message keys in apps/auth). */
+/** Human-readable consent copy keyed by scope (i18n message keys in surfaces/auth). */
 export const mcpOAuthScopeConsentKeys = {
   openid: "mcpScopeOpenId",
   profile: "mcpScopeProfile",

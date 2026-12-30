@@ -2,4 +2,4 @@ export {
   DELETE,
   GET,
   POST,
-} from "../../../../../../../auth/src/app/api/account/location/route"
+} from "../../../../../../../../surfaces/auth/src/app/api/account/location/route"

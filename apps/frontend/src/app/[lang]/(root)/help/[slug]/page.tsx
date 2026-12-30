@@ -2,4 +2,4 @@ export {
   default,
   generateMetadata,
   generateStaticParams,
-} from "../../../../../../../web/src/app/[lang]/(root)/help/[slug]/page"
+} from "../../../../../../../../surfaces/web/src/app/[lang]/(root)/help/[slug]/page"

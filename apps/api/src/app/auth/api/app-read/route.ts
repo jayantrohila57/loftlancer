@@ -40,7 +40,12 @@ export async function GET(request: Request) {
   const session = getSessionCookie(request.headers)
     ? await getAuth().api.getSession({ headers: request.headers })
     : null
-  if (operation === "session") return privateJson(session)
+  if (operation === "session") {
+    if (!session) return privateJson(null)
+    // The UI needs session metadata, never the bearer token stored in the session row.
+    const { token: _sessionToken, ...publicSession } = session.session
+    return privateJson({ user: session.user, session: publicSession })
+  }
   if (!session?.user || !session.session)
     return privateJson({ error: "Unauthorized" }, 401)
   const userId = session.user.id
@@ -217,7 +222,13 @@ export async function POST(request: Request) {
   const origin = request.headers.get("origin")
   if (!origin || !getTrustedAuthOrigins().includes(origin))
     return privateJson({ error: "Forbidden" }, 403)
-  if (!request.headers.get("content-type")?.startsWith("application/json"))
+  if (
+    request.headers
+      .get("content-type")
+      ?.split(";", 1)[0]
+      ?.trim()
+      .toLowerCase() !== "application/json"
+  )
     return privateJson({ error: "Invalid content type" }, 415)
   const session = getSessionCookie(request.headers)
     ? await getAuth().api.getSession({ headers: request.headers })
@@ -226,9 +237,29 @@ export async function POST(request: Request) {
     return privateJson({ error: "Unauthorized" }, 401)
   let input: Record<string, unknown>
   try {
-    const raw = await request.text()
-    if (raw.length > 16000)
+    const maxBytes = 16_000
+    const length = Number(request.headers.get("content-length") ?? 0)
+    if (!Number.isFinite(length) || length > maxBytes)
       return privateJson({ error: "Payload too large" }, 413)
+    const reader = request.body?.getReader()
+    if (!reader) return privateJson({ error: "Invalid input" }, 400)
+    const decoder = new TextDecoder("utf-8", { fatal: true })
+    let raw = ""
+    let bytes = 0
+    try {
+      for (;;) {
+        const chunk = await reader.read()
+        if (chunk.done) break
+        bytes += chunk.value.byteLength
+        if (bytes > maxBytes)
+          return privateJson({ error: "Payload too large" }, 413)
+        raw += decoder.decode(chunk.value, { stream: true })
+      }
+      raw += decoder.decode()
+    } finally {
+      await reader.cancel().catch(() => {})
+      reader.releaseLock()
+    }
     const parsed: unknown = JSON.parse(raw)
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
       return privateJson({ error: "Invalid input" }, 400)

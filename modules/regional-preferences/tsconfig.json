@@ -43,20 +43,22 @@
       ],
       "better-auth": ["../../packages/better-auth/node_modules/better-auth"],
       "drizzle-orm": ["../../packages/drizzle/node_modules/drizzle-orm"],
-      "zod": ["../../apps/auth/node_modules/zod"],
+      "zod": ["../../surfaces/auth/node_modules/zod"],
       "@packages/t3-env/client": ["../../packages/t3-env/src/client/env.ts"],
       "@packages/ui/components/*": [
         "../../packages/ui/src/integration/components/*.tsx"
       ],
       "@packages/ui/lib/utils": ["../../packages/ui/src/utils/ui.utils.ts"],
-      "react": ["../../apps/auth/node_modules/@types/react"],
+      "react": ["../../surfaces/auth/node_modules/@types/react"],
       "react/jsx-runtime": [
-        "../../apps/auth/node_modules/@types/react/jsx-runtime"
+        "../../surfaces/auth/node_modules/@types/react/jsx-runtime"
       ],
-      "next-intl": ["../../apps/auth/node_modules/next-intl"],
-      "next/navigation": ["../../apps/auth/node_modules/next/navigation.d.ts"],
-      "next/dynamic": ["../../apps/auth/node_modules/next/dynamic.d.ts"],
-      "lucide-react": ["../../apps/auth/node_modules/lucide-react"],
+      "next-intl": ["../../surfaces/auth/node_modules/next-intl"],
+      "next/navigation": [
+        "../../surfaces/auth/node_modules/next/navigation.d.ts"
+      ],
+      "next/dynamic": ["../../surfaces/auth/node_modules/next/dynamic.d.ts"],
+      "lucide-react": ["../../surfaces/auth/node_modules/lucide-react"],
       "@packages/react-query": ["../../packages/react-query/src/index.ts"],
       "@packages/orpc": ["../../packages/orpc/src/index.ts"],
       "@packages/orpc/server": [

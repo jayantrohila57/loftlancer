@@ -9,10 +9,10 @@
     "paths": {
       "@modules/whats-new": ["./src/index.ts"],
       "@modules/whats-new/*": ["./src/*"],
-      "next-intl": ["../../apps/web/node_modules/next-intl"],
-      "react": ["../../apps/web/node_modules/@types/react"],
+      "next-intl": ["../../surfaces/web/node_modules/next-intl"],
+      "react": ["../../surfaces/web/node_modules/@types/react"],
       "react/jsx-runtime": [
-        "../../apps/web/node_modules/@types/react/jsx-runtime"
+        "../../surfaces/web/node_modules/@types/react/jsx-runtime"
       ]
     }
   },

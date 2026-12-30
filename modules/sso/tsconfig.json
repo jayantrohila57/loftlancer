@@ -32,10 +32,10 @@
       ],
       "better-auth": ["../../packages/better-auth/node_modules/better-auth"],
       "drizzle-orm": ["../../packages/drizzle/node_modules/drizzle-orm"],
-      "zod": ["../../apps/auth/node_modules/zod"],
-      "react": ["../../apps/auth/node_modules/@types/react"],
+      "zod": ["../../surfaces/auth/node_modules/zod"],
+      "react": ["../../surfaces/auth/node_modules/@types/react"],
       "react/jsx-runtime": [
-        "../../apps/auth/node_modules/@types/react/jsx-runtime"
+        "../../surfaces/auth/node_modules/@types/react/jsx-runtime"
       ]
     }
   },

@@ -1,1 +1,1 @@
-export { default } from "../../../web/src/app/sitemap"
+export { default } from "../../../../surfaces/web/src/app/sitemap"

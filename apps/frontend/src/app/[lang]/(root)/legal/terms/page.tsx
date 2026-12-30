@@ -1,1 +1,1 @@
-export { default } from "../../../../../../../web/src/app/[lang]/(root)/legal/terms/page"
+export { default } from "../../../../../../../../surfaces/web/src/app/[lang]/(root)/legal/terms/page"

@@ -16,8 +16,8 @@
       "!infra/autumn/upstream",
       "!infra/autumn/overrides",
       "!**/pnpm-lock.yaml",
-      "!apps/auth/public/maplibre-gl-worker.mjs",
-      "!apps/auth/public/maplibre-gl-shared.mjs",
+      "!surfaces/auth/public/maplibre-gl-worker.mjs",
+      "!surfaces/auth/public/maplibre-gl-shared.mjs",
       "!apps/frontend/public/auth/maplibre-gl-worker.mjs",
       "!apps/frontend/public/auth/maplibre-gl-shared.mjs"
     ]
@@ -112,7 +112,7 @@
       }
     },
     {
-      "includes": ["apps/auth/**"],
+      "includes": ["surfaces/auth/**"],
       "linter": {
         "rules": {
           "style": {
@@ -140,7 +140,7 @@
       }
     },
     {
-      "includes": ["apps/studio/**"],
+      "includes": ["surfaces/studio/**"],
       "linter": {
         "rules": {
           "style": {
@@ -168,7 +168,7 @@
       }
     },
     {
-      "includes": ["apps/web/**"],
+      "includes": ["surfaces/web/**"],
       "linter": {
         "rules": {
           "style": {

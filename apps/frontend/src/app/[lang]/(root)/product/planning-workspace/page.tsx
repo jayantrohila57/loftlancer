@@ -1,4 +1,4 @@
 export {
   default,
   generateMetadata,
-} from "../../../../../../../web/src/app/[lang]/(root)/product/planning-workspace/page"
+} from "../../../../../../../../surfaces/web/src/app/[lang]/(root)/product/planning-workspace/page"

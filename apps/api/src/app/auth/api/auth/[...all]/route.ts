@@ -2,4 +2,4 @@ export {
   GET,
   OPTIONS,
   POST,
-} from "../../../../../../../auth/src/app/api/auth/[...all]/route"
+} from "../../../../../../../../surfaces/auth/src/app/api/auth/[...all]/route"
