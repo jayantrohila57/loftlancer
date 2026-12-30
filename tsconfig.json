@@ -16,9 +16,6 @@
       "path": "./apps/studio"
     },
     {
-      "path": "./apps/console"
-    },
-    {
       "path": "./features/font"
     },
     {

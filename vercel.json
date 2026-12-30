@@ -74,12 +74,6 @@
       "framework": "nextjs",
       "installCommand": "cd ../.. && pnpm install",
       "buildCommand": "cd ../.. && VERCEL_SERVICES=1 NEXT_BASE_PATH=/studio pnpm turbo run build --filter=studio"
-    },
-    "console": {
-      "root": "apps/console",
-      "framework": "nextjs",
-      "installCommand": "cd ../.. && pnpm install",
-      "buildCommand": "cd ../.. && VERCEL_SERVICES=1 NEXT_BASE_PATH=/console pnpm turbo run build --filter=console"
     }
   },
   "rewrites": [
@@ -105,18 +99,6 @@
       "source": "/studio/:path*",
       "destination": {
         "service": "studio"
-      }
-    },
-    {
-      "source": "/console",
-      "destination": {
-        "service": "console"
-      }
-    },
-    {
-      "source": "/console/:path*",
-      "destination": {
-        "service": "console"
       }
     },
     {

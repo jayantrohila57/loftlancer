@@ -67,18 +67,13 @@ export function getPostSignInDestination(lang: string, value?: string): string {
       (development ? "http://localhost:3003" : "/studio"),
     auth.origin
   )
-  const consoleApp = new URL(
-    serverEnv.CONSOLE_APP_URL ??
-      (development ? "http://localhost:3004" : "/console"),
-    auth.origin
-  )
   const web = new URL(
     serverEnv.WEB_APP_URL ??
       serverEnv.APP_PUBLIC_URL ??
       (development ? "http://localhost:3001" : "/"),
     auth.origin
   )
-  const allowed = [studio, consoleApp, auth, web]
+  const allowed = [studio, auth, web]
   const authBase = auth.pathname.replace(/\/$/, "")
   const fallback = new URL(
     `${studio.pathname.replace(/\/$/, "")}/${lang}`,
@@ -118,6 +113,8 @@ export function getPostSignInDestination(lang: string, value?: string): string {
       authLoopPattern.test(target.pathname.slice(authBase.length))
     )
       return fallback
+    // Retired Console paths are never accepted as post-login destinations.
+    if (/^\/console(?:\/|$)/i.test(target.pathname)) return fallback
     const matches = allowed.some((root) => appRootMatches(target, root))
     return matches ? target.toString() : fallback
   } catch {

@@ -46,11 +46,6 @@ const nextConfig: NextConfig = {
         destination: "https://studio.loftlancer.com/:path*",
         enabled: serverEnv.STUDIO_APP_URL === "https://studio.loftlancer.com",
       },
-      {
-        source: "/console/:path*",
-        destination: "https://console.loftlancer.com/:path*",
-        enabled: serverEnv.CONSOLE_APP_URL === "https://console.loftlancer.com",
-      },
     ]
       .filter(({ enabled }) => serverEnv.NODE_ENV === "production" && enabled)
       .map(({ source, destination }) => ({

@@ -17,7 +17,9 @@
       "!infra/autumn/overrides",
       "!**/pnpm-lock.yaml",
       "!apps/auth/public/maplibre-gl-worker.mjs",
-      "!apps/auth/public/maplibre-gl-shared.mjs"
+      "!apps/auth/public/maplibre-gl-shared.mjs",
+      "!apps/frontend/public/auth/maplibre-gl-worker.mjs",
+      "!apps/frontend/public/auth/maplibre-gl-shared.mjs"
     ]
   },
   "formatter": {
@@ -128,34 +130,6 @@
                       "*"
                     ],
                     "message": "Use @/shared/i18n/auth.i18n for Link, useRouter, usePathname and redirect."
-                  },
-                  "next-intl/navigation": "Use the existing app navigation wrappers; createNavigation is owned by @features/i18n."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/console/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "paths": {
-                  "next/link": "Use @/shared/i18n/console.i18n for Link, useRouter, usePathname and redirect.",
-                  "next/router": "Use @/shared/i18n/console.i18n for Link, useRouter, usePathname and redirect.",
-                  "next/navigation": {
-                    "importNames": [
-                      "useRouter",
-                      "usePathname",
-                      "redirect",
-                      "*"
-                    ],
-                    "message": "Use @/shared/i18n/console.i18n for Link, useRouter, usePathname and redirect."
                   },
                   "next-intl/navigation": "Use the existing app navigation wrappers; createNavigation is owned by @features/i18n."
                 }

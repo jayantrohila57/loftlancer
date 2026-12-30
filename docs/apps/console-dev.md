@@ -1,3 +1,7 @@
+# Retired Console (historical reference)
+
+**Archived:** the Console app source was removed from the consolidation branch. The text below records the previous topology only. Do not follow these setup/deployment steps. No live project or data was deleted.
+
 # Console app
 
 Site app on its own port locally (no `basePath`). Production path mount: `/console` via `NEXT_BASE_PATH` — [vercel-deploy.md](./vercel-deploy.md).

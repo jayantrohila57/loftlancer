@@ -1,4 +1,8 @@
-# Vercel production deployment (standalone projects)
+# Vercel deployment references
+
+> **Historical current-production reference only.** The existing live services are intentionally unchanged. The consolidation branch targets one frontend (`apps/frontend`) and one dedicated API (`apps/api`); see [cutover plan](./unified-cutover.md). Console is retired from branch source, not deleted in Vercel.
+
+## Historical standalone projects
 
 The production topology is four standalone Vercel projects from one pnpm/Turborepo monorepo. The original multi-service deployment remains available only as a rollback reference; root [`vercel.json`](../../vercel.json) describes that legacy topology, not the current production routing.
 

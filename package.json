@@ -3,10 +3,10 @@
   "version": "0.1.1",
   "private": true,
   "scripts": {
-    "build": "turbo build --concurrency=1",
-    "start": "bash scripts/apps/start-all.sh",
-    "dev": "turbo dev",
-    "dev:apps": "turbo dev --filter=web --filter=studio --filter=console",
+    "build": "turbo build --filter=frontend --filter=api --concurrency=1",
+    "start": "bash scripts/apps/start-unified.sh",
+    "dev": "turbo dev --filter=frontend --filter=api",
+    "dev:apps": "turbo dev --filter=frontend --filter=api",
     "infra-up": "bash scripts/infra/up.sh",
     "infra-up:build": "LOFTLANCER_INFRA_BUILD=1 bash scripts/infra/up.sh",
     "infra-down": "bash scripts/infra/down.sh",
@@ -31,7 +31,10 @@
     "release:publish": "bash scripts/release/publish.sh",
     "dev:unified": "turbo dev --filter=frontend --filter=api",
     "build:unified": "turbo build --filter=frontend --filter=api --concurrency=1",
-    "start:unified": "bash scripts/apps/start-unified.sh"
+    "start:unified": "bash scripts/apps/start-unified.sh",
+    "dev:legacy": "turbo dev --filter=web --filter=auth --filter=studio",
+    "build:legacy": "turbo build --filter=web --filter=auth --filter=studio --concurrency=1",
+    "start:legacy": "bash scripts/apps/start-all.sh"
   },
   "lint-staged": {
     "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [

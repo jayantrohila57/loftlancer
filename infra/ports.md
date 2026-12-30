@@ -9,7 +9,6 @@ Host ports are fixed so **Next apps** (3001–3004) never compete with **infra**
 | 3001 | web     | http://localhost:3001/en-us      |
 | 3002 | auth    | http://localhost:3002/auth/en-us |
 | 3003 | studio  | http://localhost:3003/en-us      |
-| 3004 | console | http://localhost:3004/en-us      |
 
 ## Infra (Docker on host)
 
@@ -26,3 +25,5 @@ Host ports are fixed so **Next apps** (3001–3004) never compete with **infra**
 **Auth `AUTUMN_API_BASE_URL`:** `http://localhost:4002`
 
 After changing host ports, recreate stacks (`pnpm infra-down` then `pnpm infra-up`) and update `infra/autumn/upstream/server/.env` (`CLIENT_URL=http://localhost:4001`, public API URL on **4002**). Re-register Loftlancer OIDC if the API callback port changed (see `infra/autumn/README.md`).
+
+Unified local runtimes: frontend 3011, dedicated API 3010. Console is retired.

@@ -11,7 +11,7 @@ Loftlancer is the freelancer-support product at `loftlancer.com`. Its intended s
 | Web (`apps/web`) | Marketing, pricing, legal, help, contact | Single frontend |
 | Auth (`apps/auth`) | Sign-in, account preferences/security, HTTP API, auth hooks, cron | Frontend + dedicated API |
 | Studio (`apps/studio`) | Organization selection/onboarding, workspace, settings and usage | Single frontend |
-| Console (`apps/console`) | Administrative views | Deferred; source/history preserved, excluded from future active product |
+| Former Console | Administrative views | Retired from this branch; shared permission logic, schemas, migration history and historical audit metadata retained |
 | Frontend (`apps/frontend`, migration checkpoint) | Existing Web/Auth/Studio routes in one runtime, dedicated API proxy | One frontend |
 | API (`apps/api`, migration checkpoint) | Dedicated HTTP service exposing existing handlers | One API backend |
 
@@ -53,7 +53,7 @@ No production credentials were downloaded or created for this migration.
 1. Preserve development and production git history; stage changes on a local isolated branch. **Done.**
 2. Mount existing HTTP endpoints under one API service, preserving methods, handlers and legacy paths (including `/auth/api/auth/callback/…`). **Checkpoint implemented; all 31 legacy HTTP route files mounted. Production build and local route/authorization checks passed.**
 3. Consolidate frontend route trees. Preserve public `/<locale>`, `/auth/<locale>`, and `/studio/<locale>` paths; carefully handle Next basePath removal, three root layouts, locale namespace collisions, asset scope and deep links. Migrate each independently tested route family; avoid merging locale messages without resolving duplicate keys. **Source-backed unified frontend route mounts and scoped locale navigation implemented; local verification and build gate ongoing.**
-4. Remove frontend-owned API dispatch and server-action transport only after moving equivalent functionality to the authoritative backend. Existing Studio onboarding and organization-management mutations, Web contact, server-side session reads and database queries must retain owner/organization authorization and validated input.
+4. Remove frontend-owned API dispatch and server-action transport only after moving equivalent functionality to the authoritative backend. Existing Studio onboarding and organization-management mutations, Web contact, server-side session and database reads are now routed through dedicated typed API transport in unified mode. The final integrated no-secrets frontend gate remains.
 5. Verify browser sign-in/out, Google/GitHub and magic link, account pages, workspace creation/join/invitations/members/ownership/billing, organization permissions, notification read state, uploads/private storage, usage, MCP, UI responsiveness, cron auth and webhook signatures with a disposable database and synthetic inputs.
 6. Verify CI, production build artifact and secret scans before a consolidated release. Change domains, OAuth callback registrations and legacy routing only once explicitly approved. Keep previous deployments available for rollback, and avoid extra Vercel builds while team CPU is constrained.
 
@@ -73,13 +73,13 @@ pnpm --filter frontend dev
 pnpm dev:unified
 ```
 
-Use port 3010 for the isolated API and 3011 for the unified frontend. The old frontend services still use ports 3001 (Web), 3002 (Auth), and 3003 (Studio) until consolidated. Console is deferred. Do not use the production DB for migration testing. API-only health can be tested without a DB; anonymous auth checks need a valid development DB URL at initialization. Signed-in browser QA requires a disposable local DB and configured dev authentication.
+Use port 3010 for the isolated API and 3011 for the unified frontend. The old frontend services still use ports 3001 (Web), 3002 (Auth), and 3003 (Studio) until consolidated. Console is retired locally. Do not use the production DB for migration testing. API-only health can be tested without a DB; anonymous auth checks need a valid development DB URL at initialization. Signed-in browser QA requires a disposable local DB and configured dev authentication.
 
 ## Open decisions
 
 - Final API runtime: the current dedicated API checkpoint uses Next route handlers to preserve their request context. If Fastify parity with Timestate is desired, migrate the transport separately from the auth/route consolidation with explicit parity tests.
 - Preserve current paths and bookmarks; prefer a same-origin proxy over CORS complexity. Do not change OAuth provider callbacks until routing is verified.
-- No Console runtime in the target release, no source history deletion, no paid tier changes, no deployment yet.
+- Console source/runtime removed from this branch; Git history remains recoverable, no paid tier changes, no deployment yet.
 
 ## Local checkpoint evidence
 

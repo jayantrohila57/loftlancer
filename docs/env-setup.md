@@ -18,8 +18,6 @@ cp apps/web/.env.example apps/web/.env
 cp apps/web/.env.local.example apps/web/.env.local
 cp apps/studio/.env.example apps/studio/.env
 cp apps/studio/.env.local.example apps/studio/.env.local
-cp apps/console/.env.example apps/console/.env
-cp apps/console/.env.local.example apps/console/.env.local
 
 # Optional infra overrides
 cp infra/db/postgres/.env.example infra/db/postgres/.env
@@ -35,7 +33,6 @@ Shared secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `ENCRYPTION_KEY`, OAuth, R
 | web     | 3001 | `apps/web/.env`     | `apps/web/.env.local`     |
 | auth    | 3002 | `apps/auth/.env`    | `apps/auth/.env.local`    |
 | studio  | 3003 | `apps/studio/.env`  | `apps/studio/.env.local`  |
-| console | 3004 | `apps/console/.env` | `apps/console/.env.local` |
 
 ---
 
@@ -63,8 +60,8 @@ Shared secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `ENCRYPTION_KEY`, OAuth, R
 | `BETTER_AUTH_SECRET`                                                 | auth                                 | Min 32 chars — `openssl rand -base64 32`                              |
 | `BETTER_AUTH_URL`                                                    | default `http://localhost:3002/auth` | Better Auth server base                                               |
 | `APP_PUBLIC_URL`                                                     | default `http://localhost:3001`      | This app’s public URL                                                 |
-| `WEB_APP_URL` / `STUDIO_APP_URL` / `CONSOLE_APP_URL`                 | optional                             | Post–sign-in destinations (auth app)                                  |
-| `CONSOLE_ADMIN_EMAILS`                                               | console                              | Comma-separated platform admin emails                                 |
+| `WEB_APP_URL` / `STUDIO_APP_URL`                 | optional                             | Post–sign-in destinations (auth app)                                  |
+| `CONSOLE_ADMIN_EMAILS`                                               | platform admin bootstrap             | Comma-separated platform admin emails                                 |
 | `ENCRYPTION_KEY`                                                     | optional dev                         | 64 hex chars — `openssl rand -hex 32`                                 |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`                          | optional                             | OAuth                                                                 |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`                          | optional                             | OAuth; callback `http://localhost:3002/auth/api/auth/callback/github` |
@@ -119,7 +116,7 @@ Shared secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `ENCRYPTION_KEY`, OAuth, R
 | `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` | optional        | Product analytics (web/studio)           |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID`                        | optional        | Google Analytics (web)                   |
 
-Studio/console also set `NEXT_PUBLIC_BASE_PATH` in `next.config.ts` (not via `.env.example`).
+Studio also set `NEXT_PUBLIC_BASE_PATH` in `next.config.ts` (not via `.env.example`).
 
 ---
 
@@ -194,9 +191,7 @@ Client: `NEXT_PUBLIC_AUTH_APP_URL`, optional PostHog / GA — [apps/web/.env.loc
 
 Same auth secret/URL as auth; `APP_PUBLIC_URL=http://localhost:3003` — [apps/studio/.env.example](../apps/studio/.env.example).
 
-### `apps/console/.env` / `.env.local`
 
-`CONSOLE_ADMIN_EMAILS`, shared `BETTER_AUTH_*` — [apps/console/.env.example](../apps/console/.env.example).
 
 ---
 

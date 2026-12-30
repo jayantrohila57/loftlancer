@@ -1,6 +1,10 @@
 import "server-only"
 
-import { listManagementHistory, readOrgInvitationPreview, readOrganizationSetupDraft } from "@modules/org/server"
+import {
+  listManagementHistory,
+  readOrganizationSetupDraft,
+  readOrgInvitationPreview,
+} from "@modules/org/server"
 
 import "@/shared/auth/auth.bootstrap"
 import {
@@ -137,20 +141,44 @@ export async function GET(request: Request) {
     }
     case "invitation-preview": {
       const invitationId = params.get("invitationId")
-      if (!invitationId || invitationId.length > 200) return privateJson({ error: "Invalid invitation" }, 400)
+      if (!invitationId || invitationId.length > 200)
+        return privateJson({ error: "Invalid invitation" }, 400)
       const preview = await readOrgInvitationPreview(invitationId)
-      return privateJson(preview?.email.toLowerCase() === session.user.email.toLowerCase() ? preview : null)
+      return privateJson(
+        preview?.email.toLowerCase() === session.user.email.toLowerCase()
+          ? preview
+          : null
+      )
     }
     case "management-history":
     case "setup-draft": {
       const organizationId = params.get("organizationId")
-      if (!organizationId || organizationId.length > 200) return privateJson({ error: "Invalid organization" }, 400)
-      const [membership] = await db.select({ role: member.role }).from(member).where(and(eq(member.userId, userId), eq(member.organizationId, organizationId))).limit(1)
-      if (!membership || !canEditOrganizationSettings(membership.role)) return privateJson({ error: "Forbidden" }, 403)
-      if (operation === "setup-draft") return privateJson(await readOrganizationSetupDraft(organizationId))
+      if (!organizationId || organizationId.length > 200)
+        return privateJson({ error: "Invalid organization" }, 400)
+      const [membership] = await db
+        .select({ role: member.role })
+        .from(member)
+        .where(
+          and(
+            eq(member.userId, userId),
+            eq(member.organizationId, organizationId)
+          )
+        )
+        .limit(1)
+      if (!membership || !canEditOrganizationSettings(membership.role))
+        return privateJson({ error: "Forbidden" }, 403)
+      if (operation === "setup-draft")
+        return privateJson(await readOrganizationSetupDraft(organizationId))
       const page = Number(params.get("page") ?? "1")
-      if (!Number.isSafeInteger(page) || page < 1 || page > 10000) return privateJson({ error: "Invalid page" }, 400)
-      return privateJson(await listManagementHistory({ organizationId, actorUserId: userId, page }))
+      if (!Number.isSafeInteger(page) || page < 1 || page > 10000)
+        return privateJson({ error: "Invalid page" }, 400)
+      return privateJson(
+        await listManagementHistory({
+          organizationId,
+          actorUserId: userId,
+          page,
+        })
+      )
     }
     case "sso-connections": {
       const organizationId = params.get("organizationId")

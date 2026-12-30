@@ -1,7 +1,4 @@
-import { isPlatformAdminEmail, userHasAdminRole } from "@modules/admin/utils"
-import { serverEnv } from "@packages/t3-env/server"
 import {
-  activityConsoleTargetSegments,
   activityResourceListPath,
   activityTargetPaths,
 } from "../../utils/config/activity.actions"
@@ -16,39 +13,10 @@ export type ActivityTargetViewer = Readonly<{
 
 export type ResolvedActivityTarget = Readonly<{ path: string }>
 
-const consoleDefaultLang = "en-us"
-
-function viewerCanAccessConsole(
-  viewer: ActivityTargetViewer | undefined
-): boolean {
-  if (!viewer) return false
-  return (
-    viewer.emailVerified &&
-    isPlatformAdminEmail(viewer.email) &&
-    userHasAdminRole(viewer.role)
-  )
-}
-
-function resolveConsoleTarget(routeKey: string): string | null {
-  const segment = activityConsoleTargetSegments[routeKey]
-  if (!segment) return null
-  const development = serverEnv.NODE_ENV !== "production"
-  const consoleRoot = new URL(
-    serverEnv.CONSOLE_APP_URL ??
-      (development ? "http://localhost:3004" : "/console"),
-    serverEnv.BETTER_AUTH_URL
-  )
-  const basePath = consoleRoot.pathname.replace(/\/$/, "")
-  return new URL(
-    `${basePath}/${consoleDefaultLang}${segment}`,
-    consoleRoot.origin
-  ).toString()
-}
-
 /**
  * Maps stored activity targets to in-app URLs. Account targets use a fixed
- * allowlist. Resource targets link to the owner activity feed only. Console
- * targets resolve only when the viewer still has platform administrator access.
+ * allowlist. Resource targets link to the owner activity feed only. Retired Console
+ * targets retain historical metadata but are not navigable.
  */
 function readMetadataOrganizationId(
   metadata: Record<string, unknown> | null | undefined
@@ -110,9 +78,7 @@ export function resolveActivityTarget(input: {
   }
 
   if (routeKey.startsWith("console.") || category === "administration") {
-    if (!viewerCanAccessConsole(viewer)) return null
-    const consolePath = resolveConsoleTarget(routeKey)
-    return consolePath ? { path: consolePath } : null
+    return null
   }
 
   const path = activityTargetPaths[routeKey]

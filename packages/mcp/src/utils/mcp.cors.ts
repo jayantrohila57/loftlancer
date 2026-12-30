@@ -9,10 +9,6 @@ function getTrustedOrigins(): string[] {
           (serverEnv.NODE_ENV === "development"
             ? "http://localhost:3003"
             : undefined),
-        serverEnv.CONSOLE_APP_URL ??
-          (serverEnv.NODE_ENV === "development"
-            ? "http://localhost:3004"
-            : undefined),
       ]
         .filter((url): url is string => Boolean(url))
         .map((url) => new URL(url).origin)

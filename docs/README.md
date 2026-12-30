@@ -29,7 +29,6 @@ Current Auth and Account progress: [Auth and Account roadmap](./work/auth-accoun
 | [new-app-checklist.md](./apps/new-app-checklist.md)                 | New app                |
 | [web-dev.md](./apps/web-dev.md)                                     | Web dev URLs           |
 | [studio-dev.md](./apps/studio-dev.md)                               | Studio dev URLs        |
-| [console-dev.md](./apps/console-dev.md)                             | Console dev URLs       |
 | [auth-dev.md](./apps/auth-dev.md)                                   | Auth `/auth` dev URLs  |
 | [vercel-deploy.md](./apps/vercel-deploy.md)                         | Vercel Services deploy |
 
