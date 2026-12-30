@@ -1,3 +1,4 @@
+import { defaultSupportedLocales } from "@features/i18n/constants"
 import { stripLeadingLocaleFromPathname } from "@features/i18n/pathname"
 import {
   studioOrgPath,
@@ -72,7 +73,15 @@ export function rewriteStudioHref(href: string, slug: string | null): string {
   const queryIndex = withoutHash.indexOf("?")
   const query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : ""
   const path = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash
-  const route = stripLeadingLocaleFromPathname(path)
+  const segments = path.split("/").filter(Boolean)
+  const locales = defaultSupportedLocales as readonly string[]
+  const isSurface = (part: string | undefined) =>
+    part === "auth" || part === "studio"
+  const route =
+    (locales.includes(segments[0] ?? "") && isSurface(segments[1])) ||
+    (isSurface(segments[0]) && locales.includes(segments[1] ?? ""))
+      ? `/${segments.slice(2).join("/")}`
+      : stripLeadingLocaleFromPathname(path)
   const mapped =
     STATIC_REWRITES[route] ?? (slug ? orgRewrites(slug)[route] : undefined)
   if (!mapped) {

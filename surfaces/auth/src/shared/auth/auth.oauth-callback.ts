@@ -1,4 +1,5 @@
 import { defaultAppLocale } from "@features/i18n/constants"
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { serverEnv } from "@packages/t3-env/server"
 
 const stateErrors = new Set([
@@ -48,8 +49,7 @@ export function oauthStateErrorResponse(
     return response
   }
   const target = new URL(
-    `${appBase}/${defaultAppLocale}/sign-in`,
-    authApp.origin
+    buildLocaleAppUrl(authApp.toString(), defaultAppLocale, "/sign-in")
   )
   target.searchParams.set("error", error)
   const headers = new Headers(response.headers)

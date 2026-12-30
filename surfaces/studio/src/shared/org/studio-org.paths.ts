@@ -1,3 +1,5 @@
+import { defaultSupportedLocales } from "@features/i18n/constants"
+import { buildLocaleAppPath } from "@features/i18n/locale-path"
 import { STUDIO_RESERVED_ORG_SLUGS } from "@/shared/org/studio-org.constants"
 
 const reserved = new Set<string>(STUDIO_RESERVED_ORG_SLUGS)
@@ -8,9 +10,17 @@ export function isReservedStudioOrgSlug(slug: string): boolean {
 
 export type StudioNavArea = "organizations" | "workspace" | "settings"
 
-/** Pathname from next-intl (no locale prefix). */
+/** next-intl normally returns surface-relative paths; raw legacy and
+ * canonical paths can also reach imperative navigation utilities. Strip a
+ * surface only alongside a known locale, not an organization slug. */
 export function readPathSegments(pathname: string): readonly string[] {
-  return pathname.split("/").filter(Boolean)
+  const segments = pathname.split("/").filter(Boolean)
+  const locales = defaultSupportedLocales as readonly string[]
+  if (locales.includes(segments[0] ?? "") && segments[1] === "studio")
+    return segments.slice(2)
+  if (segments[0] === "studio" && locales.includes(segments[1] ?? ""))
+    return segments.slice(2)
+  return segments
 }
 
 export function readStudioNavArea(pathname: string): StudioNavArea {
@@ -54,12 +64,18 @@ export function studioSettingsSuffixFromPathname(
   slug: string
 ): string {
   const prefix = `/settings/${slug}`
-  const parts = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : ""
+  const routePath = `/${readPathSegments(pathname).join("/")}`
+  const parts =
+    routePath === prefix || routePath.startsWith(`${prefix}/`)
+      ? routePath.slice(prefix.length)
+      : ""
   return parts.startsWith("/") ? parts : parts ? `/${parts}` : "/general"
 }
 
 export function studioAbsolutePath(locale: string, path: string): string {
-  const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "")
-  const suffix = path.startsWith("/") ? path : `/${path}`
-  return `${base}/${locale}${suffix}`
+  const base =
+    process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true"
+      ? "/studio"
+      : (process.env.NEXT_PUBLIC_BASE_PATH ?? "")
+  return buildLocaleAppPath(base, locale, path === "/" ? "" : path)
 }

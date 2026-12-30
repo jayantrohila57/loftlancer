@@ -2,6 +2,7 @@
 
 import { TextField } from "@features/field-kit/fields/text"
 import { FormKit } from "@features/form-kit"
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { AuthSessionEndedNotice } from "@modules/auth"
 import { ACCOUNT_DELETION_FRESH_SESSION_SECONDS } from "@modules/security/utils"
 import { authClient } from "@packages/better-auth/client"
@@ -87,7 +88,7 @@ export function SecurityAccountDeletionScreen() {
     toastManager.add({ title: t("accountDeleted"), type: "success" })
     setConfirmOpen(false)
     const base = clientEnv.NEXT_PUBLIC_AUTH_APP_URL.replace(/\/$/, "")
-    window.location.assign(`${base}/${locale}/sign-in`)
+    window.location.assign(buildLocaleAppUrl(base, locale, "/sign-in"))
   }
 
   if (isPending) return <Skeleton className="h-32 w-full" />

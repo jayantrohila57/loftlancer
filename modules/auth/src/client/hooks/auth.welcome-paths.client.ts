@@ -1,5 +1,7 @@
 "use client"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
+
 import { clientEnv } from "@packages/t3-env/client"
 import { useSearchParams } from "next/navigation"
 
@@ -21,7 +23,7 @@ export function useAuthWelcomePaths(): AuthWelcomePaths {
   const authApp = clientEnv.NEXT_PUBLIC_AUTH_APP_URL.replace(/\/$/, "")
   const returnTo = useSearchParams().get("returnTo")
   const query = returnTo ? `?${new URLSearchParams({ returnTo })}` : ""
-  const localeBase = `${authApp}/${locale}`
+  const localeBase = buildLocaleAppUrl(authApp, locale)
   const studioBase = (
     clientEnv.NEXT_PUBLIC_STUDIO_APP_URL ?? "http://localhost:3003"
   ).replace(/\/$/, "")
@@ -34,6 +36,10 @@ export function useAuthWelcomePaths(): AuthWelcomePaths {
     accountOverviewURL: `${localeBase}/account`,
     profileURL: `${localeBase}/account/profile`,
     securityURL: `${localeBase}/account/security`,
-    organizationsListURL: `${studioBase}/${locale}/organizations`,
+    organizationsListURL: buildLocaleAppUrl(
+      studioBase,
+      locale,
+      "/organizations"
+    ),
   }
 }

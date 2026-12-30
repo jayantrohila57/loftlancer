@@ -18,7 +18,7 @@ export function createAppRouting(config: I18nRoutingConfig) {
           prefixes: Object.fromEntries(
             resolved.locales.map((locale) => [
               locale,
-              `${resolved.localePathPrefix}/${locale}`,
+              `/${locale}${resolved.localePathPrefix}`,
             ])
           ),
         }

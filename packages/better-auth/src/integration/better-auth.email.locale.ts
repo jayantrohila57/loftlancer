@@ -1,3 +1,4 @@
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { serverEnv } from "@packages/t3-env/server"
 
 export const betterAuthEmailLocales = ["en-us", "en-in", "es-es"] as const
@@ -75,5 +76,5 @@ export function buildAuthAppLocalePath(
 ): string {
   const base = serverEnv.BETTER_AUTH_URL.replace(/\/$/, "")
   const normalized = path.startsWith("/") ? path : `/${path}`
-  return `${base}/${locale}${normalized}`
+  return buildLocaleAppUrl(base, locale, normalized)
 }

@@ -113,7 +113,10 @@
       "react/jsx-runtime": [
         "../../surfaces/auth/node_modules/@types/react/jsx-runtime"
       ],
-      "@features/form/composition": ["../../features/form/src/composition.tsx"]
+      "@features/form/composition": ["../../features/form/src/composition.tsx"],
+      "@features/i18n/locale-path": [
+        "../../features/i18n/src/utils/i18n.locale-path.ts"
+      ]
     }
   },
   "include": [

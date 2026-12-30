@@ -1,5 +1,7 @@
 "use client"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
+
 import { clientEnv } from "@packages/t3-env/client"
 import { Button } from "@packages/ui/components/button"
 import Shell from "@packages/ui/components/shell"
@@ -29,7 +31,11 @@ export function AuthVerifyEmailScreen() {
     () => resolveVerifyState(searchParams.get("error")),
     [searchParams]
   )
-  const profileHref = `${clientEnv.NEXT_PUBLIC_AUTH_APP_URL.replace(/\/$/, "")}/${locale}/account/profile`
+  const profileHref = buildLocaleAppUrl(
+    clientEnv.NEXT_PUBLIC_AUTH_APP_URL,
+    locale,
+    "/account/profile"
+  )
 
   const title =
     state === "success"

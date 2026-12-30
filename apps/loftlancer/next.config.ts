@@ -32,7 +32,12 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: createBaselineSecurityHeaders() },
-      ...["/auth/:path*", "/studio/:path*"].map((source) => ({
+      ...[
+        "/auth/:path*",
+        "/studio/:path*",
+        "/:lang(en-us|en-in|es-es)/auth/:path*",
+        "/:lang(en-us|en-in|es-es)/studio/:path*",
+      ].map((source) => ({
         source,
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       })),
@@ -59,6 +64,24 @@ const config: NextConfig = {
         ] as const
       ).flatMap(([host, prefix]) => [
         {
+          source: `/:lang(en-us|en-in|es-es)${prefix}/:path*`,
+          has: [{ type: "host" as const, value: host }],
+          destination: `https://loftlancer.com/:lang${prefix}/:path*`,
+          permanent: true,
+        },
+        {
+          source: `${prefix}/:lang(en-us|en-in|es-es)/:path*`,
+          has: [{ type: "host" as const, value: host }],
+          destination: `https://loftlancer.com/:lang${prefix}/:path*`,
+          permanent: true,
+        },
+        {
+          source: `/:lang(en-us|en-in|es-es)/:path*`,
+          has: [{ type: "host" as const, value: host }],
+          destination: `https://loftlancer.com/:lang${prefix}/:path*`,
+          permanent: true,
+        },
+        {
           source: `${prefix}/:path*`,
           has: [{ type: "host" as const, value: host }],
           destination: `https://loftlancer.com${prefix}/:path*`,
@@ -79,20 +102,21 @@ const config: NextConfig = {
       })),
       ...buildAuthMigratedStudioRedirects("/studio").map((rule) => ({
         ...rule,
-        source: `/auth${rule.source}`,
+        source: rule.source.replace("/:lang", "/:lang/auth"),
+        destination: rule.destination.replace("/studio/:lang", "/:lang/studio"),
       })),
       ...authAccountRedirects.map(([source, destination]) => ({
-        source: `/auth/:lang/account/${source}`,
-        destination: `/auth/:lang/account${destination}`,
+        source: `/:lang/auth/account/${source}`,
+        destination: `/:lang/auth/account${destination}`,
         permanent: true,
       })),
       {
-        source: "/auth/:lang/account/help-support/help-center",
+        source: "/:lang/auth/account/help-support/help-center",
         destination: "/:lang/help",
         permanent: true,
       },
       {
-        source: "/auth/:lang/account/help-support/help-center/:slug",
+        source: "/:lang/auth/account/help-support/help-center/:slug",
         destination: "/:lang/help/:slug",
         permanent: true,
       },

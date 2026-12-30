@@ -1,5 +1,6 @@
 "use client"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { clientEnv } from "@packages/t3-env/client"
 import { useLocale } from "next-intl"
 import type { ReactNode } from "react"
@@ -21,13 +22,25 @@ const OrgAppPathsContext = createContext<OrgAppPaths | null>(null)
 
 function defaultOrgAppPaths(locale: string): OrgAppPaths {
   const base = clientEnv.NEXT_PUBLIC_AUTH_APP_URL.replace(/\/$/, "")
-  const accountOrg = `${base}/${locale}/account/organization`
+  const accountOrg = buildLocaleAppUrl(base, locale, "/account/organization")
   return {
     afterCreateUrl: () => accountOrg,
-    createOrganizationUrl: `${base}/${locale}/organizations/create`,
+    createOrganizationUrl: buildLocaleAppUrl(
+      base,
+      locale,
+      "/organizations/create"
+    ),
     organizationSettingsUrl: () => accountOrg,
-    organizationsInvitationsUrl: `${base}/${locale}/organizations/invitations`,
-    organizationsListUrl: `${base}/${locale}/organizations/list`,
+    organizationsInvitationsUrl: buildLocaleAppUrl(
+      base,
+      locale,
+      "/organizations/invitations"
+    ),
+    organizationsListUrl: buildLocaleAppUrl(
+      base,
+      locale,
+      "/organizations/list"
+    ),
   }
 }
 

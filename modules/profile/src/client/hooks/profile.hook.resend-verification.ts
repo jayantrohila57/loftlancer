@@ -1,5 +1,6 @@
 "use client"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { runAuthMutation } from "@modules/auth"
 import { authClient } from "@packages/better-auth/client"
 import { useMutation } from "@packages/react-query"
@@ -12,7 +13,7 @@ export function useResendVerificationEmail() {
 
   return useMutation({
     mutationFn: async (email: string) => {
-      const callbackURL = `${authApp}/${locale}/verify-email`
+      const callbackURL = buildLocaleAppUrl(authApp, locale, "/verify-email")
       await runAuthMutation(
         () =>
           authClient.sendVerificationEmail({

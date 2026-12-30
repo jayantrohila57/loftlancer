@@ -1,3 +1,4 @@
+import { buildLocaleAppPath } from "@features/i18n/locale-path"
 import { AuthSignInScreen } from "@modules/auth"
 import { readSocialProviderAvailability } from "@packages/better-auth"
 import { buildReturnToQuery, pickReturnTo } from "@/shared/auth/auth.return-to"
@@ -23,7 +24,11 @@ export default async function SignInPage({
   const returnToQuery = buildReturnToQuery(returnTo)
   return (
     <AuthSignInScreen
-      enterpriseSsoHref={`${authBasePath}/${lang}/sign-in/sso${returnToQuery}`}
+      enterpriseSsoHref={buildLocaleAppPath(
+        authBasePath,
+        lang,
+        `/sign-in/sso${returnToQuery}`
+      )}
       socialProviders={
         usesUnifiedAppApi()
           ? await readAppApi<ReturnType<typeof readSocialProviderAvailability>>(

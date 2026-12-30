@@ -77,7 +77,13 @@ export async function continueStudioOnboardingPlan(
 
   await setStudioOnboardingPlanTier(session.user.id, planTier)
   const returnUrls = studioOnboardingPlanCheckoutReturnUrls({
-    origin: serverEnv.APP_PUBLIC_URL,
+    origin:
+      process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true"
+        ? new URL(
+            "/studio",
+            serverEnv.STUDIO_APP_URL ?? serverEnv.APP_PUBLIC_URL
+          ).toString()
+        : (serverEnv.STUDIO_APP_URL ?? serverEnv.APP_PUBLIC_URL),
     lang,
   })
 

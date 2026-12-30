@@ -1,5 +1,6 @@
 "use client"
 
+import { buildLocaleAppPath } from "@features/i18n/locale-path"
 import { authClient } from "@packages/better-auth/client"
 import { buttonVariants } from "@packages/ui/components/button"
 import { cn } from "@packages/ui/lib/utils"
@@ -31,7 +32,11 @@ export function WebHelpStillNeedBlock({
     setMounted(true)
   }, [])
 
-  const ticketsHref = `/auth/${locale}/account/help-support/support-tickets`
+  const ticketsHref = buildLocaleAppPath(
+    "/auth",
+    locale,
+    "/account/help-support/support-tickets"
+  )
   const signedIn = mounted && !isPending && Boolean(data?.user)
   const supportHref = signedIn ? ticketsHref : contactHref
   const supportLabel = signedIn ? copy.ticketsCta : copy.contactCta

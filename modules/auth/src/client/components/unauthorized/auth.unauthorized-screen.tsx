@@ -1,5 +1,7 @@
 "use client"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
+
 import { clientEnv } from "@packages/t3-env/client"
 import { Button } from "@packages/ui/components/button"
 import Shell from "@packages/ui/components/shell"
@@ -18,7 +20,7 @@ export function AuthUnauthorizedScreen() {
   const kind = classifyAuthUnauthorizedReason(reason)
   const copy = authUnauthorizedCopyKey[kind]
   const authApp = clientEnv.NEXT_PUBLIC_AUTH_APP_URL.replace(/\/$/, "")
-  const accountURL = `${authApp}/${locale}/account`
+  const accountURL = buildLocaleAppUrl(authApp, locale, "/account")
 
   return (
     <Shell.Section variant="center">

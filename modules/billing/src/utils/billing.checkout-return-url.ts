@@ -1,3 +1,5 @@
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
+
 export function readBillingCheckoutReturnUrl(
   value: string | undefined,
   kind: "success" | "cancel"
@@ -35,7 +37,11 @@ export function studioOnboardingPlanCheckoutReturnUrls(input: {
   origin: string
   lang: string
 }): { successUrl: string; cancelUrl: string } {
-  const base = `${input.origin.replace(/\/$/, "")}/${input.lang}/onboarding/plan/checkout`
+  const base = buildLocaleAppUrl(
+    input.origin,
+    input.lang,
+    "/onboarding/plan/checkout"
+  )
   return {
     successUrl: `${base}/success`,
     cancelUrl: `${base}/cancel`,

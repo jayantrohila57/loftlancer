@@ -2,11 +2,11 @@
   "name": "Studio",
   "short_name": "Studio",
   "description": "Your workspace.",
-  "start_url": "/studio/en-us",
+  "start_url": "/en-us/studio",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#262626",
-  "scope": "/studio/",
+  "scope": "/",
   "id": "/studio/loftlancer-studio-pwa",
   "icons": [
     {

@@ -1,5 +1,6 @@
 "use client"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import {
   isOrgInvitationEmailVerificationError,
   OrgInvitationVerifyEmailPrompt,
@@ -90,12 +91,17 @@ export function StudioInviteResponse({
   }, [loadInvitation])
 
   async function switchAccount() {
-    const authBase = clientEnv.NEXT_PUBLIC_AUTH_APP_URL.replace(/\/$/, "")
     const returnTo = studioAbsolutePath(locale, `/invite/${invitationId}`)
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          const login = new URL(`${authBase}/${locale}/sign-in`)
+          const login = new URL(
+            buildLocaleAppUrl(
+              clientEnv.NEXT_PUBLIC_AUTH_APP_URL,
+              locale,
+              "/sign-in"
+            )
+          )
           login.searchParams.set("returnTo", returnTo)
           window.location.assign(login.toString())
         },

@@ -1,5 +1,6 @@
 "use client"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { runAuthMutation } from "@modules/auth"
 import { authClient } from "@packages/better-auth/client"
 import { clientEnv } from "@packages/t3-env/client"
@@ -18,7 +19,7 @@ export function OrgInvitationVerifyEmailPrompt() {
     const email = session?.user.email?.trim()
     if (!email) return
     const authApp = clientEnv.NEXT_PUBLIC_AUTH_APP_URL.replace(/\/$/, "")
-    const callbackURL = `${authApp}/${locale}/verify-email`
+    const callbackURL = buildLocaleAppUrl(authApp, locale, "/verify-email")
     setPending(true)
     try {
       await toastManager.promise(

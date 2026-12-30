@@ -1,10 +1,11 @@
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { clientEnv } from "@packages/t3-env/client"
 
 const authLocales = ["en-us", "en-in", "es-es"] as const
 const localePattern = authLocales.join("|")
 
 const authPublicPathPattern = new RegExp(
-  `^/(?:${localePattern})(?:/(?:sign-in(?:/sso)?|check-email|verify-email|error|unauthorized|continue|welcome|first-login|consent|device)(?:/|$)|/?$)`
+  `^/(?:${localePattern})(?:/auth)?(?:/(?:sign-in(?:/sso)?|check-email|verify-email|error|unauthorized|continue|welcome|first-login|consent|device)(?:/|$)|/?$)`
 )
 
 function stripAuthAppBasePath(pathname: string): string {
@@ -42,7 +43,7 @@ export function buildAfterSignOutLocation(input: { locale: string }): string {
       // Fall through to the auth app entry.
     }
   }
-  return `${base}/${input.locale}`
+  return buildLocaleAppUrl(base, input.locale)
 }
 
 export function buildAuthSignInLocation(input: {
@@ -50,7 +51,7 @@ export function buildAuthSignInLocation(input: {
   returnTo?: string
 }): string {
   const base = clientEnv.NEXT_PUBLIC_AUTH_APP_URL.replace(/\/$/, "")
-  const url = new URL(`${base}/${input.locale}/sign-in`)
+  const url = new URL(buildLocaleAppUrl(base, input.locale, "/sign-in"))
   const returnTo =
     input.returnTo ??
     (typeof window !== "undefined" ? window.location.href : undefined)

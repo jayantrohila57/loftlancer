@@ -17,6 +17,9 @@
       "better-auth": ["./node_modules/better-auth"],
       "better-auth/plugins/organization": [
         "./node_modules/better-auth/dist/plugins/organization"
+      ],
+      "@features/i18n/locale-path": [
+        "../../features/i18n/src/utils/i18n.locale-path.ts"
       ]
     }
   },

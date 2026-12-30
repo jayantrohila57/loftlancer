@@ -7,7 +7,15 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/auth/", "/studio/"],
+      disallow: [
+        "/api/",
+        "/auth/",
+        "/studio/",
+        ...["en-us", "en-in", "es-es"].flatMap((lang) => [
+          `/${lang}/auth/`,
+          `/${lang}/studio/`,
+        ]),
+      ],
     },
     sitemap: `${site}/sitemap.xml`,
     host: site,

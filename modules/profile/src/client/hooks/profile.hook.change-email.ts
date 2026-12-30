@@ -1,5 +1,6 @@
 "use client"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { refreshAuthSession, runAuthMutation } from "@modules/auth"
 import { authClient } from "@packages/better-auth/client"
 import { useMutation } from "@packages/react-query"
@@ -19,7 +20,7 @@ export function useChangeAccountEmail() {
       if (!parsed.success) {
         throw new Error("Could not change your email.")
       }
-      const callbackURL = `${authApp}/${locale}/account/profile`
+      const callbackURL = buildLocaleAppUrl(authApp, locale, "/account/profile")
       await runAuthMutation(
         () =>
           authClient.changeEmail({

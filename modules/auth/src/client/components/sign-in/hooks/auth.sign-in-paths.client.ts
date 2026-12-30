@@ -1,5 +1,7 @@
 "use client"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
+
 import { clientEnv } from "@packages/t3-env/client"
 import { useSearchParams } from "next/navigation"
 import { useAuthLocale } from "../../../hooks/auth.locale.client"
@@ -18,7 +20,8 @@ export function useAuthSignInPaths(): AuthSignInPaths {
   const returnTo = useSearchParams().get("returnTo")
   const query = returnTo ? `?${new URLSearchParams({ returnTo })}` : ""
 
-  const signInURL = `${authApp}/${locale}/sign-in${query}`
+  const localeBase = buildLocaleAppUrl(authApp, locale)
+  const signInURL = `${localeBase}/sign-in${query}`
 
   const newUserParams = new URLSearchParams()
   if (returnTo) newUserParams.set("returnTo", returnTo)
@@ -26,11 +29,11 @@ export function useAuthSignInPaths(): AuthSignInPaths {
   const newUserQuery = `?${newUserParams.toString()}`
 
   return {
-    callbackURL: `${authApp}/${locale}/continue${query}`,
-    newUserCallbackURL: `${authApp}/${locale}/continue${newUserQuery}`,
+    callbackURL: `${localeBase}/continue${query}`,
+    newUserCallbackURL: `${localeBase}/continue${newUserQuery}`,
     errorCallbackURL: signInURL,
     signInURL,
     checkEmailURL: (email: string) =>
-      `${authApp}/${locale}/check-email?email=${encodeURIComponent(email)}`,
+      `${localeBase}/check-email?email=${encodeURIComponent(email)}`,
   }
 }

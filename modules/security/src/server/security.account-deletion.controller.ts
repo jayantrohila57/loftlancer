@@ -1,3 +1,4 @@
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { createSuccess } from "@packages/orpc"
 import { serverEnv } from "@packages/t3-env/server"
 import { securityAccountDeletionRoutes } from "../utils/config/security.account-deletion.routes"
@@ -13,7 +14,7 @@ function studioSettingsOwnershipPath(slug: string) {
       ? "http://localhost:3003"
       : new URL("/studio", serverEnv.BETTER_AUTH_URL).toString())
   ).replace(/\/$/, "")
-  return `${studioBase}/en-us/settings/${slug}/ownership`
+  return buildLocaleAppUrl(studioBase, "en-us", `/settings/${slug}/ownership`)
 }
 
 export const securityAccountDeletionController = {

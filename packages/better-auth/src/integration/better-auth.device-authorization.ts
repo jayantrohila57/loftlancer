@@ -1,3 +1,4 @@
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { serverEnv } from "@packages/t3-env/server"
 import { APIError } from "better-auth/api"
 import { deviceAuthorization } from "better-auth/plugins/device-authorization"
@@ -56,7 +57,7 @@ export function resolveDeviceVerificationUri(): string {
   const override = serverEnv.BETTER_AUTH_DEVICE_VERIFICATION_URL
   if (override) return override
   const appUrl = resolveAuthAppUrl()
-  return new URL("./device", appUrl).toString()
+  return buildLocaleAppUrl(appUrl.toString(), "en-us", "/device")
 }
 
 /** Reject disallowed scopes when `BETTER_AUTH_DEVICE_SCOPES` is configured. */

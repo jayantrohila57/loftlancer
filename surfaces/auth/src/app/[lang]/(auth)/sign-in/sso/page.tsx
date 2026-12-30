@@ -1,3 +1,4 @@
+import { buildLocaleAppPath } from "@features/i18n/locale-path"
 import { AuthSsoSignInScreen } from "@modules/auth/client/components/sign-in/sso/auth.sso-sign-in-screen"
 import { Suspense } from "react"
 import { buildReturnToQuery, pickReturnTo } from "@/shared/auth/auth.return-to"
@@ -21,7 +22,11 @@ export default async function SsoSignInPage({
   return (
     <Suspense fallback={null}>
       <AuthSsoSignInScreen
-        backToSignInHref={`${authBasePath}/${lang}/sign-in${returnToQuery}`}
+        backToSignInHref={buildLocaleAppPath(
+          authBasePath,
+          lang,
+          `/sign-in${returnToQuery}`
+        )}
         docsHref={buildWebLocalePath(lang, "/help")}
       />
     </Suspense>

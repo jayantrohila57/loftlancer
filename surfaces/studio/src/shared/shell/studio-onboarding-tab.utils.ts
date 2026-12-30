@@ -1,5 +1,6 @@
 import { stripLeadingLocaleFromPathname } from "@features/i18n/pathname"
 import type { ShellSectionTabItem } from "@features/shell"
+import { readPathSegments } from "@/shared/org/studio-org.paths"
 
 const ONBOARDING_CREATE_PATHS = new Set([
   "/onboarding",
@@ -12,7 +13,9 @@ export function resolveStudioOnboardingSectionTabValue(
   pathname: string,
   tabs: readonly ShellSectionTabItem[]
 ): string {
-  const routePath = stripLeadingLocaleFromPathname(pathname)
+  const routePath = stripLeadingLocaleFromPathname(
+    `/${readPathSegments(pathname).join("/")}`
+  )
 
   if (
     routePath === "/onboarding/invites" ||

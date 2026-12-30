@@ -1,5 +1,6 @@
 "use client"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import {
   readActiveOrganizationId,
   switchActiveOrganization,
@@ -61,8 +62,12 @@ export function ShellOrgSwitcher() {
     (typeof window !== "undefined"
       ? `${window.location.origin}/studio`
       : "http://localhost:3003")
-  const createOrgHref = `${studioBase}/${locale}/organizations/new`
-  const listOrgHref = `${studioBase}/${locale}/organizations`
+  const createOrgHref = buildLocaleAppUrl(
+    studioBase,
+    locale,
+    "/organizations/new"
+  )
+  const listOrgHref = buildLocaleAppUrl(studioBase, locale, "/organizations")
 
   async function switchOrganization(organizationId: string) {
     if (switchingId) return

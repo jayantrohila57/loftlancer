@@ -179,7 +179,10 @@
       "@modules/storage": ["../../modules/storage/src/index.ts"],
       "@modules/org/*": ["../../modules/org/src/*"],
       "@modules/storage/*": ["../../modules/storage/src/*"],
-      "@features/form/composition": ["../../features/form/src/composition.tsx"]
+      "@features/form/composition": ["../../features/form/src/composition.tsx"],
+      "@features/i18n/locale-path": [
+        "../../features/i18n/src/utils/i18n.locale-path.ts"
+      ]
     },
     "plugins": [
       {

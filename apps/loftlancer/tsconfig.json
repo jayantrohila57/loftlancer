@@ -41,6 +41,9 @@
       "@features/i18n/locale-switcher": [
         "../../features/i18n/src/capability/i18n.locale-switcher.tsx"
       ],
+      "@features/i18n/locale-path": [
+        "../../features/i18n/src/utils/i18n.locale-path.ts"
+      ],
       "@features/i18n/pathname": [
         "../../features/i18n/src/utils/i18n.pathname.ts"
       ],

@@ -147,8 +147,8 @@ for (const file of await readdir(faviconDir)) {
 const scoped = {
   ...manifest,
   id: "/studio/loftlancer-studio-pwa",
-  scope: `/studio${manifest.scope}`,
-  start_url: `/studio${manifest.start_url}`,
+  scope: "/",
+  start_url: `${manifest.start_url}/studio`,
   icons: manifest.icons.map((item) => ({ ...item, src: `/studio${item.src}` })),
   screenshots: (manifest.screenshots ?? []).map((item) => ({
     ...item,

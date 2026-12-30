@@ -5,6 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @source "../../../../../apps/**/*.{ts,tsx}";
+/* The monolith mounts source-only Marketing, Auth and Studio components. */
+@source "../../../../../surfaces/*/src/**/*.{ts,tsx}";
 @source "../../../../../features/**/*.{ts,tsx}";
 @source "../../../../../modules/**/*.{ts,tsx}";
 @source "../../**/*.{ts,tsx}";

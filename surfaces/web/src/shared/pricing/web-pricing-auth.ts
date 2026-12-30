@@ -1,3 +1,4 @@
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { clientEnv } from "@packages/t3-env/client"
 
 export type WebPricingCheckoutResponse = {
@@ -54,7 +55,9 @@ export function buildCreateOrganizationLocation(input: {
   readonly locale: string
   readonly returnTo: string
 }): string {
-  const url = new URL(`${studioAppBase()}/${input.locale}/onboarding`)
+  const url = new URL(
+    buildLocaleAppUrl(studioAppBase(), input.locale, "/onboarding")
+  )
   url.searchParams.set("returnTo", input.returnTo)
   return url.toString()
 }
@@ -62,7 +65,7 @@ export function buildCreateOrganizationLocation(input: {
 export function buildSignedInContinueLocation(input: {
   readonly locale: string
 }): string {
-  return `${authAppBase()}/${input.locale}/continue`
+  return buildLocaleAppUrl(authAppBase(), input.locale, "/continue")
 }
 
 export async function postPricingCheckout(input: {

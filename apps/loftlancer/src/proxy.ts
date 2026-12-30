@@ -10,31 +10,33 @@ import {
 
 export default function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
-  const { surface, base, remainder, locale } = readSurface(pathname)
+  const { surface, base, remainder, locale, legacy } = readSurface(pathname)
   // Preserve the existing namespace routes for local API handlers; no UI
   // redirection for API requests, static assets or framework resources.
-  if (remainder === "/api" || remainder.startsWith("/api/")) {
+  if (!locale && (remainder === "/api" || remainder.startsWith("/api/"))) {
     return NextResponse.next()
   }
   if (surface === "studio") {
-    const legacy = studioLegacyRedirectResponse(request)
-    if (legacy) return legacy
+    const legacyResponse = studioLegacyRedirectResponse(request)
+    if (legacyResponse) return legacyResponse
   }
-  if (!locale) {
-    const selected = chooseLocale(
-      request.cookies.get("NEXT_LOCALE")?.value,
-      request.headers.get("accept-language")
-    )
+  if (!locale || legacy) {
+    const selected =
+      locale ??
+      chooseLocale(
+        request.cookies.get("NEXT_LOCALE")?.value,
+        request.headers.get("accept-language")
+      )
     const url = request.nextUrl.clone()
-    url.pathname = `${base}/${selected}${remainder === "/" ? "" : remainder}`
-    return NextResponse.redirect(url)
+    url.pathname = `/${selected}${base}${remainder === "/" ? "" : remainder}`
+    return NextResponse.redirect(url, legacy ? 308 : 307)
   }
 
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set(SURFACE_HEADER, surface)
   requestHeaders.set("X-NEXT-INTL-LOCALE", locale)
   requestHeaders.delete(AUTH_RETURN_TO_HEADER)
-  if (surface === "auth" && /^\/[^/]+\/account(?:\/|$)/.test(remainder)) {
+  if (surface === "auth" && /^\/account(?:\/|$)/.test(remainder)) {
     requestHeaders.set(AUTH_RETURN_TO_HEADER, `${pathname}${search}`)
   }
   const response = NextResponse.next({ request: { headers: requestHeaders } })

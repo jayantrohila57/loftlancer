@@ -17,7 +17,8 @@
     "./pathname": "./src/utils/i18n.pathname.ts",
     "./plugin": "./src/capability/i18n.plugin.ts",
     "./server": "./src/server.ts",
-    "./setup": "./src/capability/i18n.setup.ts"
+    "./setup": "./src/capability/i18n.setup.ts",
+    "./locale-path": "./src/utils/i18n.locale-path.ts"
   },
   "dependencies": {
     "@packages/drizzle": "workspace:*",

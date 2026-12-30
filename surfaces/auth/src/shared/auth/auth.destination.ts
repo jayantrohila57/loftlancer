@@ -1,14 +1,21 @@
 import "server-only"
 
 import { defaultSupportedLocales } from "@features/i18n/constants"
+import {
+  buildLocaleAppPath,
+  buildLocaleAppUrl,
+} from "@features/i18n/locale-path"
 import { serverEnv } from "@packages/t3-env/server"
 
 const localeSegment = defaultSupportedLocales.join("|")
 const authEntryPattern = new RegExp(
-  `^/(${localeSegment})(?:/|$)(account|organizations|sign-in|continue|welcome|first-login|device|check-email|consent|error|unauthorized)(?:/|$)`
+  `^/(${localeSegment})(?:/|$)(account|organizations|sign-in|continue|welcome|first-login|device|check-email|verify-email|consent|error|unauthorized)(?:/|$)`
 )
-const authLoopPattern = new RegExp(
-  `^/(${localeSegment})(?:/(?:sign-in|continue))?/?$`
+const authLoopSuffixPattern = /^(?:\/(?:sign-in(?:\/sso)?|continue))?\/?$/
+const legacyLocalePattern = new RegExp(`^/(${localeSegment})(/.*)?$`)
+const retiredConsolePattern = new RegExp(
+  `^/(?:console|(?:${localeSegment})/console)(?:/|$)`,
+  "i"
 )
 
 function returnToContainsControlCharacter(value: string): boolean {
@@ -50,12 +57,46 @@ function resolvedPathContainsParentHop(pathname: string): boolean {
 
 function appRootMatches(target: URL, root: URL): boolean {
   const path = root.pathname.replace(/\/$/, "")
-  return (
-    target.origin === root.origin &&
-    (!path ||
-      target.pathname === path ||
-      target.pathname.startsWith(`${path}/`))
+  if (target.origin !== root.origin) return false
+  if (
+    !path ||
+    target.pathname === path ||
+    target.pathname.startsWith(`${path}/`)
   )
+    return true
+  // Locale-first scoped UI paths retain the configured app's origin and scope.
+  if (/(?:^|\/)(?:auth|studio)$/.test(path)) {
+    return defaultSupportedLocales.some((locale) => {
+      const prefix = buildLocaleAppPath(path, locale)
+      return (
+        target.pathname === prefix || target.pathname.startsWith(`${prefix}/`)
+      )
+    })
+  }
+  return false
+}
+
+function canonicalizeLegacyScopedPath(target: URL, root: URL): void {
+  const path = root.pathname.replace(/\/$/, "")
+  if (
+    target.origin !== root.origin ||
+    !/(?:^|\/)(?:auth|studio)$/.test(path) ||
+    !target.pathname.startsWith(`${path}/`)
+  )
+    return
+  const legacy = legacyLocalePattern.exec(target.pathname.slice(path.length))
+  if (legacy?.[1]) {
+    target.pathname = buildLocaleAppPath(path, legacy[1], legacy[2] ?? "")
+  }
+}
+
+function isAuthLoop(target: URL, auth: URL): boolean {
+  if (target.origin !== auth.origin) return false
+  return defaultSupportedLocales.some((locale) => {
+    const prefix = buildLocaleAppPath(auth.pathname, locale)
+    if (!target.pathname.startsWith(prefix)) return false
+    return authLoopSuffixPattern.test(target.pathname.slice(prefix.length))
+  })
 }
 
 /** Restrict post-login destinations to explicitly configured application roots. */
@@ -75,10 +116,7 @@ export function getPostSignInDestination(lang: string, value?: string): string {
   )
   const allowed = [studio, auth, web]
   const authBase = auth.pathname.replace(/\/$/, "")
-  const fallback = new URL(
-    `${studio.pathname.replace(/\/$/, "")}/${lang}`,
-    studio.origin
-  ).toString()
+  const fallback = buildLocaleAppUrl(studio.toString(), lang)
   if (!value) return fallback
   const trimmed = value.trim()
   if (
@@ -88,7 +126,7 @@ export function getPostSignInDestination(lang: string, value?: string): string {
   )
     return fallback
   try {
-    let target = new URL(trimmed, auth.origin)
+    const target = new URL(trimmed, auth.origin)
     if (
       target.username ||
       target.password ||
@@ -96,25 +134,20 @@ export function getPostSignInDestination(lang: string, value?: string): string {
       resolvedPathContainsParentHop(target.pathname)
     )
       return fallback
-    if (
-      authBase &&
-      target.origin === auth.origin &&
-      !target.pathname.startsWith(`${authBase}/`) &&
-      authEntryPattern.test(target.pathname)
-    ) {
-      target = new URL(
-        `${authBase}${target.pathname}${target.search}${target.hash}`,
-        target.origin
+    canonicalizeLegacyScopedPath(target, auth)
+    canonicalizeLegacyScopedPath(target, studio)
+    const bareAuthEntry = authEntryPattern.exec(target.pathname)
+    if (authBase && target.origin === auth.origin && bareAuthEntry?.[1]) {
+      const locale = bareAuthEntry[1]
+      target.pathname = buildLocaleAppPath(
+        authBase,
+        locale,
+        target.pathname.slice(locale.length + 1)
       )
     }
-    if (
-      target.origin === auth.origin &&
-      (authBase === "" || target.pathname.startsWith(`${authBase}/`)) &&
-      authLoopPattern.test(target.pathname.slice(authBase.length))
-    )
-      return fallback
+    if (isAuthLoop(target, auth)) return fallback
     // Retired Console paths are never accepted as post-login destinations.
-    if (/^\/console(?:\/|$)/i.test(target.pathname)) return fallback
+    if (retiredConsolePattern.test(target.pathname)) return fallback
     const matches = allowed.some((root) => appRootMatches(target, root))
     return matches ? target.toString() : fallback
   } catch {

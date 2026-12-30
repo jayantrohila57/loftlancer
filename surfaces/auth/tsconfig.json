@@ -214,7 +214,10 @@
       "@packages/billing": ["../../packages/billing/src/index.ts"],
       "@features/field-kit": ["../../features/field-kit/src/index.ts"],
       "@features/form-kit": ["../../features/form-kit/src/index.ts"],
-      "@features/form/composition": ["../../features/form/src/composition.tsx"]
+      "@features/form/composition": ["../../features/form/src/composition.tsx"],
+      "@features/i18n/locale-path": [
+        "../../features/i18n/src/utils/i18n.locale-path.ts"
+      ]
     },
     "plugins": [
       {

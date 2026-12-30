@@ -1,5 +1,6 @@
 "use client"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { clientEnv } from "@packages/t3-env/client"
 import {
   SidebarMenu,
@@ -15,7 +16,7 @@ function resolveStudioHref(locale: string): string {
     (typeof window !== "undefined"
       ? `${window.location.origin}/studio`
       : "http://localhost:3003")
-  return `${studioBase}/${locale}`
+  return buildLocaleAppUrl(studioBase, locale)
 }
 
 export function AuthOpenStudioLink() {

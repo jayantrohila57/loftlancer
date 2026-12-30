@@ -1,3 +1,4 @@
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 /**
  * Read Studio URL vars from `process.env` (not `@packages/t3-env/server`) so
  * `next.config.ts` can import this module. Next's config transpiler rewrites
@@ -21,5 +22,5 @@ export function buildStudioLocalePath(lang: string, path: string): string {
       : normalized.startsWith("/")
         ? normalized
         : `/${normalized}`
-  return `${resolveStudioAppOrigin()}/${lang}${suffix}`
+  return buildLocaleAppUrl(resolveStudioAppOrigin(), lang, suffix)
 }

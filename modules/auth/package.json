@@ -26,7 +26,8 @@
     "react-dom": "19.3.1",
     "@features/form-kit": "workspace:*",
     "zod": "4.6.7",
-    "@features/field-kit": "workspace:*"
+    "@features/field-kit": "workspace:*",
+    "@features/i18n": "workspace:*"
   },
   "devDependencies": {
     "@packages/typescript-config": "workspace:*",

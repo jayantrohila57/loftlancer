@@ -1,5 +1,7 @@
 import "server-only"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
+import { stripLeadingLocaleFromPathname } from "@features/i18n/pathname"
 import { redirectToExternalDestination } from "@features/i18n/redirect-external"
 import { notFound } from "next/navigation"
 import { serverEnv } from "@/shared/config/studio.server-env"
@@ -23,24 +25,21 @@ export async function requireStudioAccess(
   const session = await readSurfaceSession()
   if (!session?.user || !session.session) {
     const login = new URL(
-      `${serverEnv.BETTER_AUTH_URL.replace(/\/$/, "")}/${lang}/sign-in`
+      buildLocaleAppUrl(serverEnv.BETTER_AUTH_URL, lang, "/sign-in")
     )
-    const appUrl = new URL(
-      serverEnv.STUDIO_APP_URL ??
-        (process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true"
-          ? new URL("/studio", serverEnv.APP_PUBLIC_URL).toString()
-          : serverEnv.APP_PUBLIC_URL)
-    )
-    const appRoot = appUrl.pathname.replace(/\/$/, "")
+    const unified = process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true"
+    const studioBase = serverEnv.STUDIO_APP_URL ?? serverEnv.APP_PUBLIC_URL
+    const appUrl = unified
+      ? new URL("/studio", studioBase).toString()
+      : studioBase
+    // Callers supply a locale-prefixed path relative to Studio (never a URL).
+    // Build the canonical surface URL without duplicating the locale segment.
     const returnPath = options?.returnPath
+      ? stripLeadingLocaleFromPathname(options.returnPath)
+      : "/"
     login.searchParams.set(
       "returnTo",
-      new URL(
-        returnPath
-          ? `${appRoot}${returnPath.startsWith("/") ? "" : "/"}${returnPath}`
-          : `${appRoot}/${lang}`,
-        appUrl.origin
-      ).toString()
+      buildLocaleAppUrl(appUrl, lang, returnPath === "/" ? "" : returnPath)
     )
     redirectToExternalDestination(login.toString())
   }

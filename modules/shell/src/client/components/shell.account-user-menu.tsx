@@ -1,5 +1,6 @@
 "use client"
 
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { buildAfterSignOutLocation } from "@modules/auth"
 import { authSessionApi } from "@modules/auth/client/hooks/auth.session.hooks"
 import { authClient } from "@packages/better-auth/client"
@@ -43,7 +44,7 @@ function AccountUserMenuContent() {
   if (data?.user) previousUser.current = data.user
   const user = data?.user ?? (signingOut ? previousUser.current : undefined)
   const base = clientEnv.NEXT_PUBLIC_AUTH_APP_URL.replace(/\/$/, "")
-  const accountUrl = `${base}/${locale}/account`
+  const accountUrl = buildLocaleAppUrl(base, locale, "/account")
 
   async function signOut() {
     if (signingOut) return

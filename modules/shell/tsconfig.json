@@ -35,7 +35,10 @@
       "next/navigation": [
         "../../surfaces/auth/node_modules/next/navigation.d.ts"
       ],
-      "react-hook-form": ["../../surfaces/auth/node_modules/react-hook-form"]
+      "react-hook-form": ["../../surfaces/auth/node_modules/react-hook-form"],
+      "@features/i18n/locale-path": [
+        "../../features/i18n/src/utils/i18n.locale-path.ts"
+      ]
     }
   },
   "include": [

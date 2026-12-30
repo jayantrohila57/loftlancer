@@ -13,17 +13,32 @@ export function readSurface(pathname: string): {
   base: "" | "/auth" | "/studio"
   remainder: string
   locale?: Locale
+  legacy: boolean
 } {
-  const first = pathname.split("/")[1]
-  const surface = first === "auth" || first === "studio" ? first : "web"
+  const parts = pathname.split("/").filter(Boolean)
+  const first = parts[0]
+  const second = parts[1]
+  const canonicalLocale = isLocale(first) ? first : undefined
+  const scoped = canonicalLocale ? second : first
+  const surface = scoped === "auth" || scoped === "studio" ? scoped : "web"
   const base = surface === "web" ? "" : surface === "auth" ? "/auth" : "/studio"
-  const remainder = pathname.slice(base.length) || "/"
-  const localeSegment = remainder.split("/")[1]
+  const oldLocale = surface !== "web" && isLocale(second) ? second : undefined
+  const locale = canonicalLocale ?? oldLocale
+  const offset = canonicalLocale
+    ? surface === "web"
+      ? 1
+      : 2
+    : surface === "web"
+      ? 0
+      : oldLocale
+        ? 2
+        : 1
   return {
     surface,
     base,
-    remainder,
-    locale: isLocale(localeSegment) ? localeSegment : undefined,
+    remainder: `/${parts.slice(offset).join("/")}`,
+    locale,
+    legacy: Boolean(oldLocale),
   }
 }
 

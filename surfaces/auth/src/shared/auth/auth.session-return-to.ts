@@ -12,15 +12,7 @@ function normalizeAuthRequestPath(
 ): string | undefined {
   if (!requestPath?.trim()) return undefined
   const trimmed = requestPath.trim()
-  const authBase = new URL(serverEnv.BETTER_AUTH_URL).pathname.replace(
-    /\/$/,
-    ""
-  )
-  const withBase = trimmed.startsWith("/") ? trimmed : `/${trimmed}`
-  const candidate =
-    authBase && !withBase.startsWith(`${authBase}/`) && withBase.startsWith("/")
-      ? `${authBase}${withBase}`
-      : withBase
+  const candidate = trimmed.startsWith("/") ? trimmed : `/${trimmed}`
   return getPostSignInDestination(lang, candidate)
 }
 

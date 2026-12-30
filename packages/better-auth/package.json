@@ -20,7 +20,8 @@
     "better-auth": "^1.7.19",
     "better-call": "1.4.5",
     "disposable-email-domains": "^1.0.62",
-    "jose": "^6.2.16"
+    "jose": "^6.2.16",
+    "@features/i18n": "workspace:*"
   },
   "devDependencies": {
     "@packages/typescript-config": "workspace:*",

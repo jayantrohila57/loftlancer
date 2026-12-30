@@ -1,4 +1,5 @@
 "use client"
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { authClient } from "@packages/better-auth/client"
 import { clientEnv } from "@packages/t3-env/client"
 import { Button } from "@packages/ui/components/button"
@@ -57,7 +58,7 @@ export function InvitationEmpty() {
                     fetchOptions: {
                       onSuccess: () => {
                         window.location.assign(
-                          `${base}/${locale}/sign-in?returnTo=${encodeURIComponent(returnToCurrentPage ? window.location.href : new URL(paths.organizationsInvitationsUrl, window.location.origin).toString())}`
+                          `${buildLocaleAppUrl(base, locale, "/sign-in")}?returnTo=${encodeURIComponent(returnToCurrentPage ? window.location.href : new URL(paths.organizationsInvitationsUrl, window.location.origin).toString())}`
                         )
                       },
                     },

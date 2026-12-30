@@ -1,3 +1,4 @@
+import { buildLocaleAppUrl } from "@features/i18n/locale-path"
 import { resolveEmailLocaleForEmail } from "@features/i18n/server"
 import { getDb } from "@packages/drizzle"
 import { user, userNotificationPreference } from "@packages/drizzle/schema"
@@ -29,7 +30,7 @@ function buildStudioInviteUrl(locale: string, invitationId: string) {
       ? "http://localhost:3003"
       : new URL("/studio", serverEnv.BETTER_AUTH_URL).toString())
   ).replace(/\/$/, "")
-  return `${studioBase}/${locale}/invite/${invitationId}`
+  return buildLocaleAppUrl(studioBase, locale, `/invite/${invitationId}`)
 }
 
 export async function sendOrgInvitationEmail(
