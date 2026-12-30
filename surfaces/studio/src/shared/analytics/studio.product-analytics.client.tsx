@@ -8,8 +8,6 @@ import {
   posthogEnabled,
 } from "@packages/posthog"
 
-import { StudioConsentGatedTelemetry } from "@/shared/analytics/studio.consent-gated-telemetry.client"
-
 type SessionWithOrg = {
   readonly session?: { readonly activeOrganizationId?: string | null }
 }
@@ -19,7 +17,7 @@ export function StudioProductAnalytics() {
   const { data: session, isPending } = authClient.useSession()
 
   if (!posthogEnabled()) {
-    return <StudioConsentGatedTelemetry consent={consent} />
+    return null
   }
 
   const userId = session?.user.id ?? null
@@ -37,7 +35,6 @@ export function StudioProductAnalytics() {
         orgId={normalizedOrgId}
         userId={userId}
       />
-      <StudioConsentGatedTelemetry consent={consent} />
     </>
   )
 }

@@ -11,7 +11,6 @@ import Shell from "@packages/ui/components/shell"
 import { ToastProvider } from "@packages/ui/components/toast"
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
-import { AuthMarketingAnalytics } from "@/shared/analytics/auth.marketing-analytics.client"
 import { AuthSentry } from "@/shared/analytics/auth.sentry.client"
 import { AuthQueryProvider } from "@/shared/auth/auth.query-provider"
 import { AuthAutumnProvider } from "@/shared/auth/auth-autumn-provider.client"
@@ -66,7 +65,6 @@ export default async function LangLayout({
               <ThemeProvider {...themeProviderProps}>
                 <ToastProvider position="bottom-center">
                   <AuthQueryProvider>
-                    <AuthMarketingAnalytics />
                     <AuthSentry />
                     <PrivacyCookieConsentBanner />
                     <AuthAutumnProvider>

@@ -1,10 +1,27 @@
-import { SpeedInsights } from "@vercel/speed-insights/next"
+"use client"
 
-/**
- * Vercel Speed Insights — Core Web Vitals and performance data in the Vercel dashboard.
- *
- * Pairs with {@link VercelWebAnalytics}; mount both via {@link VercelWebTelemetry}.
- */
+import type { BeforeSendMiddleware } from "@vercel/speed-insights"
+import { SpeedInsights } from "@vercel/speed-insights/next"
+import { usePathname } from "next/navigation"
+import {
+  browserAllowsPublicTelemetry,
+  sanitizePublicTelemetryUrl,
+} from "./analytics.public-policy"
+
+const beforeSend: BeforeSendMiddleware = (event) => {
+  if (!browserAllowsPublicTelemetry()) return null
+  const url = sanitizePublicTelemetryUrl(event.url)
+  return url ? { ...event, url, route: new URL(url).pathname } : null
+}
+
+/** Consent-gated Core Web Vitals for explicit public marketing pages. */
 export function VercelSpeedInsights() {
-  return <SpeedInsights />
+  const pathname = usePathname()
+  if (
+    !pathname ||
+    !sanitizePublicTelemetryUrl(pathname) ||
+    !browserAllowsPublicTelemetry()
+  )
+    return null
+  return <SpeedInsights beforeSend={beforeSend} debug={false} />
 }

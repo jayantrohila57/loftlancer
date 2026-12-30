@@ -4,6 +4,7 @@ import type { PostHogConsent } from "@packages/posthog"
 import { useCallback, useEffect, useState } from "react"
 import type { PrivacyAnalyticsCookieValue } from "../../utils/privacy.cookie-consent.constants"
 import {
+  ANALYTICS_CONSENT_CHANGE_EVENT,
   readAnalyticsConsentCookie,
   writeAnalyticsConsentCookie,
 } from "../utils/privacy.cookie-consent.storage"
@@ -12,8 +13,17 @@ export function useCookieAnalyticsConsent(): PostHogConsent | null {
   const [consent, setConsent] = useState<PostHogConsent | null>(null)
 
   useEffect(() => {
-    const stored = readAnalyticsConsentCookie()
-    setConsent(!stored ? "denied" : stored === "granted" ? "granted" : "denied")
+    const refresh = () =>
+      setConsent(
+        readAnalyticsConsentCookie() === "granted" ? "granted" : "denied"
+      )
+    refresh()
+    window.addEventListener(ANALYTICS_CONSENT_CHANGE_EVENT, refresh)
+    window.addEventListener("focus", refresh)
+    return () => {
+      window.removeEventListener(ANALYTICS_CONSENT_CHANGE_EVENT, refresh)
+      window.removeEventListener("focus", refresh)
+    }
   }, [])
 
   return consent

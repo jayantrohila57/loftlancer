@@ -1,12 +1,28 @@
-import { Analytics } from "@vercel/analytics/next"
+"use client"
 
-/**
- * Vercel Web Analytics — page views and traffic in the Vercel project dashboard.
- *
- * PostHog (product analytics: funnels, feature flags, session replay) is a separate
- * layer and may honor privacy consent. Mount both when PostHog is wired; they do not
- * duplicate each other's purpose. Prefer {@link VercelWebTelemetry} with Speed Insights.
- */
+import type { BeforeSendEvent } from "@vercel/analytics/next"
+import { Analytics } from "@vercel/analytics/next"
+import { usePathname } from "next/navigation"
+import {
+  browserAllowsPublicTelemetry,
+  sanitizePublicTelemetryUrl,
+} from "./analytics.public-policy"
+
+function beforeSend(event: BeforeSendEvent): BeforeSendEvent | null {
+  // No arbitrary custom event properties, even on a public page.
+  if (event.type !== "pageview" || !browserAllowsPublicTelemetry()) return null
+  const url = sanitizePublicTelemetryUrl(event.url)
+  return url ? { type: "pageview", url } : null
+}
+
+/** Consent-gated page views for explicit public marketing pages. */
 export function VercelWebAnalytics() {
-  return <Analytics />
+  const pathname = usePathname()
+  if (
+    !pathname ||
+    !sanitizePublicTelemetryUrl(pathname) ||
+    !browserAllowsPublicTelemetry()
+  )
+    return null
+  return <Analytics beforeSend={beforeSend} debug={false} mode="production" />
 }
