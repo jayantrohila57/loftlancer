@@ -800,6 +800,7 @@
     "organizationInviteMemberTitle": "Invitar a un miembro",
     "organizationInviteRole": "Rol",
     "organizationInviteSendError": "No se pudo enviar la invitación.",
+    "onboardingSendInvitation": "Enviar invitación",
     "organizationInviteSending": "Enviando invitación…",
     "organizationInviteSent": "Invitación enviada.",
     "organizationMembersEmpty": "Todavía no hay miembros en esta organización.",
