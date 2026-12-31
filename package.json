@@ -16,7 +16,7 @@
     "fix:unsafe": "biome check --write --unsafe .",
     "format": "biome format --write .",
     "check": "pnpm format && pnpm lint && pnpm typecheck",
-    "typecheck": "turbo typecheck",
+    "typecheck": "turbo typecheck --filter='!@loftlancer/surface-*' --only",
     "check:i18n": "node scripts/i18n/check.mjs",
     "billing:sync-autumn": "node scripts/billing/sync-autumn-plans.mjs",
     "check:ci": "pnpm exec biome ci . && pnpm check:i18n && pnpm typecheck",

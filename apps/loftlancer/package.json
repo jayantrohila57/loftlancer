@@ -7,7 +7,7 @@
     "dev": "next dev --webpack --port 3011 --hostname 127.0.0.1",
     "build": "next build --webpack",
     "start": "next start --port 3011 --hostname 127.0.0.1",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "SKIP_ENV_VALIDATION=true next typegen && tsc --noEmit -p tsconfig.typecheck.json"
   },
   "dependencies": {
     "@features/action": "workspace:*",
