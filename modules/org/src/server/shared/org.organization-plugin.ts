@@ -22,7 +22,11 @@ import {
   assertUserCanCreateOwnedOrg,
   provisionOrganizationOnCreate,
 } from "../services/org.service.provisioning"
-import { readOrgAuthActorUserId } from "./org.auth-request-context"
+import {
+  deferOrgCreateAfterCommit,
+  isOrgCreateTransactionActive,
+  readOrgAuthActorUserId,
+} from "./org.auth-request-context"
 import { sendOrgInvitationEmail } from "./org.invitation-email"
 import {
   assertInvitationRolePolicy,
@@ -291,6 +295,13 @@ export function buildOrgOrganizationPluginOptions(): BetterAuthOrganizationPlugi
         })
       },
       async beforeCreateOrganization(data) {
+        // Creating directly via the unbound adapter bypasses atomic quota enforcement.
+        if (!isOrgCreateTransactionActive()) {
+          throw APIError.from("INTERNAL_SERVER_ERROR", {
+            code: "ORGANIZATION_CREATE_TRANSACTION_REQUIRED",
+            message: "Organization creation is temporarily unavailable.",
+          })
+        }
         const rawMetadata = data.organization.metadata
         const metadata =
           typeof rawMetadata === "string"
@@ -314,38 +325,40 @@ export function buildOrgOrganizationPluginOptions(): BetterAuthOrganizationPlugi
         await assertUserCanCreateOwnedOrg({ userId: data.user.id })
       },
       async afterCreateOrganization(data) {
-        // Better Auth invokes this only for a newly persisted organization.
-        emitOperationalMetric("loftlancer.org.created", 1)
-        await recordObservedManagementEvent({
-          organizationId: data.organization.id,
-          actorUserId: data.user.id,
-          action: "organization.created",
-        })
-        const metadata =
-          typeof data.organization.metadata === "string"
-            ? JSON.parse(data.organization.metadata)
-            : data.organization.metadata
-        const setup = parseOrganizationMetadataSetup(metadata?.setup)
-        try {
-          await provisionOrganizationOnCreate({
+        deferOrgCreateAfterCommit(async () => {
+          // Record only fully committed organization and owner membership.
+          emitOperationalMetric("loftlancer.org.created", 1)
+          await recordObservedManagementEvent({
             organizationId: data.organization.id,
-            setup: setup ?? undefined,
-            organizationName: data.organization.name,
-            ownerEmail: data.user.email,
+            actorUserId: data.user.id,
+            action: "organization.created",
           })
-        } catch (error) {
-          logger.error("org.provision.after_create_failed", {
-            app: "auth",
-            module: "org",
-            outcome: "error",
-            errorCode: "org_provision_after_create_failed",
-            output: {
+          const metadata =
+            typeof data.organization.metadata === "string"
+              ? JSON.parse(data.organization.metadata)
+              : data.organization.metadata
+          const setup = parseOrganizationMetadataSetup(metadata?.setup)
+          try {
+            await provisionOrganizationOnCreate({
               organizationId: data.organization.id,
-              userId: data.user.id,
-              message: error instanceof Error ? error.message : "unknown",
-            },
-          })
-        }
+              setup: setup ?? undefined,
+              organizationName: data.organization.name,
+              ownerEmail: data.user.email,
+            })
+          } catch (error) {
+            logger.error("org.provision.after_create_failed", {
+              app: "auth",
+              module: "org",
+              outcome: "error",
+              errorCode: "org_provision_after_create_failed",
+              output: {
+                organizationId: data.organization.id,
+                userId: data.user.id,
+                message: error instanceof Error ? error.message : "unknown",
+              },
+            })
+          }
+        })
       },
     },
   }

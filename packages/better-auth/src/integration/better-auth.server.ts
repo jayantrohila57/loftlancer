@@ -55,8 +55,7 @@ function getAuthConfigKey(): string {
   return `${serverEnv.BETTER_AUTH_URL}|${serverEnv.DATABASE_URL ?? ""}|${serverEnv.BETTER_AUTH_DEVICE_CLIENT_IDS ?? ""}|${serverEnv.BETTER_AUTH_DEVICE_SCOPES ?? ""}|redis=${redisConfigured ? "1" : "0"}|providers=${providerKey}|cookieDomain=${serverEnv.BETTER_AUTH_COOKIE_DOMAIN ?? ""}|origins=${getTrustedAuthOrigins().join(",")}|mcp-oauth-v1|sso-v1|soft-delete-v2|device-authorization-v1|org-v1|autumn-v1|rate-limit-v1|cookie-cache-v1|email-verification-v1`
 }
 
-export function createAuth() {
-  const db = requireAuthDatabase()
+export function createAuth(db = requireAuthDatabase()) {
   const secret = requireAuthSecret()
   const { basePath, baseURL } = resolveAuthApiPaths()
   const secondaryStorage = resolveAuthSecondaryStorage()

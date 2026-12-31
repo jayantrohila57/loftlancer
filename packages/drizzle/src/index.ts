@@ -3,6 +3,7 @@ export {
   getDb,
   type InitDbOptions,
   initDb,
+  runWithDbExecutor,
 } from "./integration/drizzle.client"
 export {
   type CreateDbOptions,

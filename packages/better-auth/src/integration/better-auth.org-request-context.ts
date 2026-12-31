@@ -17,3 +17,25 @@ export function runWithOrgAuthActor<T>(
 export function readOrgAuthActorUserId(): string | null {
   return orgAuthRequestStore.getStore()?.userId ?? null
 }
+
+type OrgCreateAfterCommit = () => Promise<void>
+const orgCreateCommitScope = new AsyncLocalStorage<OrgCreateAfterCommit[]>()
+
+/** Only the transaction-bound organization create route may create owners. */
+export function runWithOrgCreateCommitQueue<T>(
+  queue: OrgCreateAfterCommit[],
+  run: () => T
+): T {
+  return orgCreateCommitScope.run(queue, run)
+}
+
+export function isOrgCreateTransactionActive(): boolean {
+  return orgCreateCommitScope.getStore() !== undefined
+}
+
+/** Provider calls and success events must happen only after durable commit. */
+export function deferOrgCreateAfterCommit(run: OrgCreateAfterCommit): void {
+  const queue = orgCreateCommitScope.getStore()
+  if (!queue) throw new Error("Organization create transaction required")
+  queue.push(run)
+}

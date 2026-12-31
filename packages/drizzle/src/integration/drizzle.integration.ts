@@ -1,4 +1,5 @@
 import { serverEnv } from "@packages/t3-env/server"
+import type { NodePgDatabase } from "drizzle-orm/node-postgres"
 import { drizzle } from "drizzle-orm/node-postgres"
 import pg from "pg"
 
@@ -53,4 +54,5 @@ export function createDb({ databaseUrl }: CreateDbOptions) {
   return drizzle(getOrCreatePool(connectionString), { schema })
 }
 
-export type Db = ReturnType<typeof createDb>
+// Both the pool-backed database and a transaction implement the same query surface.
+export type Db = NodePgDatabase<typeof schema>
