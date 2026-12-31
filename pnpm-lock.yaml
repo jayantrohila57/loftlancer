@@ -2062,7 +2062,7 @@ importers:
         version: link:../t3-env
       '@vercel/functions':
         specifier: 4.0.8
-        version: 4.0.8(ws@8.22.1)
+        version: 4.0.8(ws@8.23.4)
       '@vercel/otel':
         specifier: 2.3.0
         version: 2.3.0(@opentelemetry/api-logs@0.223.0)(@opentelemetry/api@1.9.0)(@opentelemetry/instrumentation@0.223.3(@opentelemetry/api@1.9.0)(supports-color@7.2.0))(@opentelemetry/resources@2.12.2(@opentelemetry/api@1.9.0))(@opentelemetry/sdk-logs@0.223.3(@opentelemetry/api@1.9.0))(@opentelemetry/sdk-metrics@2.12.2(@opentelemetry/api@1.9.0))(@opentelemetry/sdk-trace-base@2.12.2(@opentelemetry/api@1.9.0))
@@ -2084,16 +2084,16 @@ importers:
         version: 1.16.2(@opentelemetry/api@1.9.0)
       '@orpc/openapi':
         specifier: 1.16.2
-        version: 1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1)
+        version: 1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4)
       '@orpc/server':
         specifier: ^1.0.0
-        version: 1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1)
+        version: 1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4)
       '@orpc/tanstack-query':
         specifier: ^1.0.0
         version: 1.16.2(@opentelemetry/api@1.9.0)(@orpc/client@1.16.2(@opentelemetry/api@1.9.0))(@tanstack/query-core@5.106.1)
       '@orpc/zod':
         specifier: 1.16.2
-        version: 1.16.2(@opentelemetry/api@1.9.0)(@orpc/contract@1.16.2(@opentelemetry/api@1.9.0))(@orpc/server@1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1))(ws@8.22.1)(zod@4.6.7)
+        version: 1.16.2(@opentelemetry/api@1.9.0)(@orpc/contract@1.16.2(@opentelemetry/api@1.9.0))(@orpc/server@1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4))(ws@8.23.4)(zod@4.6.7)
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -6177,11 +6177,6 @@ packages:
     resolution: {integrity: sha512-X7sjQzceUhu1u7Y/ylrRZFU2FS6LRiFVp6rKLPg23y3x3c3DOKAwuXGDp+PAGjh6CSnCjYeAul8pcT8bAl+lSA==}
     engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0}
 
-  cssesc@3.0.0:
-    resolution: {integrity: sha512-/Tb/JcjK111nNScGob5MNtsntNM1aCNUDipB/TkwZFhyDrrE47SOx/18wF2bbjgc3ZzCSKW1T5nt5EbFoAz/Vg==}
-    engines: {node: '>=4'}
-    hasBin: true
-
   cssstyle@5.3.7:
     resolution: {integrity: sha512-7D2EPVltRrsTkhpQmksIu+LxeWAIEk6wRDMJ1qljlv+CKHJM+cJLlfhWIzNA44eAsHXSNe3+vO6DW1yCYx8SuQ==}
     engines: {node: '>=20'}
@@ -7338,8 +7333,8 @@ packages:
     resolution: {integrity: sha512-TXfryirbmq34y8QBwgqCVLi+8oA3oWx2eAnSn62ITyEhEYaWRlVZ2DvMM9eZbMs/RfxPu/PK/aBLyGj4IrqMHw==}
     engines: {node: '>=18'}
 
-  parse5@8.1.0:
-    resolution: {integrity: sha512-sq3qBFpee5jeocbFbO48VHlGr8sT7mbXS0vxlKN6sottBtJzrOG3998sr0llSZcQAGgfpdmEYAIZE0P9z0dE8w==}
+  parse5@8.1.1:
+    resolution: {integrity: sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==}
 
   path-browserify@1.0.1:
     resolution: {integrity: sha512-b7uo2UCUOYZcnF/3ID0lulOJi/bafxa1xPe7ZPsammBSpjSWQkjNxlt635YGS2MiR9GjvuXCtz2emr3jbsz98g==}
@@ -7436,8 +7431,8 @@ packages:
   postal-mime@2.7.6:
     resolution: {integrity: sha512-UUlyE2KlxmvwMGq060onF/VWU3zD6dVW31FwokQ5v26jWd35fbs2MoTFzh+jXnPwAyV2MULMKXcBInGOl5TO6Q==}
 
-  postcss-selector-parser@7.1.7:
-    resolution: {integrity: sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g==}
+  postcss-selector-parser@7.2.1:
+    resolution: {integrity: sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ==}
     engines: {node: '>=4'}
 
   postcss@8.5.23:
@@ -8190,8 +8185,8 @@ packages:
     resolution: {integrity: sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==}
     engines: {node: '>=10'}
 
-  ws@8.22.1:
-    resolution: {integrity: sha512-oyL6OPYme/CmiFvNuGzeoxCJ4nOrZE2O1FwM9MWM1AsGri6nLXB2pg+lNA8aLeXMSav0J6eIVS1j6vUPzUtK9g==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -9750,12 +9745,12 @@ snapshots:
 
   '@orpc/interop@1.16.2': {}
 
-  '@orpc/json-schema@1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1)':
+  '@orpc/json-schema@1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4)':
     dependencies:
       '@orpc/contract': 1.16.2(@opentelemetry/api@1.9.0)
       '@orpc/interop': 1.16.2
-      '@orpc/openapi': 1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1)
-      '@orpc/server': 1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1)
+      '@orpc/openapi': 1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4)
+      '@orpc/server': 1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4)
       '@orpc/shared': 1.16.2(@opentelemetry/api@1.9.0)
       json-schema-typed: 8.0.2
     transitivePeerDependencies:
@@ -9773,13 +9768,13 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/openapi@1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1)':
+  '@orpc/openapi@1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4)':
     dependencies:
       '@orpc/client': 1.16.2(@opentelemetry/api@1.9.0)
       '@orpc/contract': 1.16.2(@opentelemetry/api@1.9.0)
       '@orpc/interop': 1.16.2
       '@orpc/openapi-client': 1.16.2(@opentelemetry/api@1.9.0)
-      '@orpc/server': 1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1)
+      '@orpc/server': 1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4)
       '@orpc/shared': 1.16.2(@opentelemetry/api@1.9.0)
       '@orpc/standard-server': 1.16.2(@opentelemetry/api@1.9.0)
       json-schema-typed: 8.0.2
@@ -9790,7 +9785,7 @@ snapshots:
       - fastify
       - ws
 
-  '@orpc/server@1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1)':
+  '@orpc/server@1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4)':
     dependencies:
       '@orpc/client': 1.16.2(@opentelemetry/api@1.9.0)
       '@orpc/contract': 1.16.2(@opentelemetry/api@1.9.0)
@@ -9804,7 +9799,7 @@ snapshots:
       '@orpc/standard-server-peer': 1.16.2(@opentelemetry/api@1.9.0)
       cookie: 1.1.1
     optionalDependencies:
-      ws: 8.22.1
+      ws: 8.23.4
     transitivePeerDependencies:
       - '@opentelemetry/api'
       - fastify
@@ -9869,12 +9864,12 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/zod@1.16.2(@opentelemetry/api@1.9.0)(@orpc/contract@1.16.2(@opentelemetry/api@1.9.0))(@orpc/server@1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1))(ws@8.22.1)(zod@4.6.7)':
+  '@orpc/zod@1.16.2(@opentelemetry/api@1.9.0)(@orpc/contract@1.16.2(@opentelemetry/api@1.9.0))(@orpc/server@1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4))(ws@8.23.4)(zod@4.6.7)':
     dependencies:
       '@orpc/contract': 1.16.2(@opentelemetry/api@1.9.0)
-      '@orpc/json-schema': 1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1)
-      '@orpc/openapi': 1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1)
-      '@orpc/server': 1.16.2(@opentelemetry/api@1.9.0)(ws@8.22.1)
+      '@orpc/json-schema': 1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4)
+      '@orpc/openapi': 1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4)
+      '@orpc/server': 1.16.2(@opentelemetry/api@1.9.0)(ws@8.23.4)
       '@orpc/shared': 1.16.2(@opentelemetry/api@1.9.0)
       escape-string-regexp: 5.0.0
       wildcard-match: 5.1.6
@@ -10798,11 +10793,11 @@ snapshots:
     dependencies:
       execa: 5.1.1
 
-  '@vercel/functions@4.0.8(ws@8.22.1)':
+  '@vercel/functions@4.0.8(ws@8.23.4)':
     dependencies:
       '@vercel/oidc': 6.0.8
     optionalDependencies:
-      ws: 8.22.1
+      ws: 8.23.4
 
   '@vercel/oidc@3.2.0': {}
 
@@ -11133,8 +11128,6 @@ snapshots:
       mdn-data: 2.27.1
       source-map-js: 1.2.2
     optional: true
-
-  cssesc@3.0.0: {}
 
   cssstyle@5.3.7:
     dependencies:
@@ -11681,7 +11674,7 @@ snapshots:
       http-proxy-agent: 7.0.2(supports-color@7.2.0)
       https-proxy-agent: 7.0.6(supports-color@7.2.0)
       is-potential-custom-element-name: 1.0.1
-      parse5: 8.1.0
+      parse5: 8.1.1
       saxes: 6.0.0
       symbol-tree: 3.2.4
       tough-cookie: 6.0.2
@@ -11689,7 +11682,7 @@ snapshots:
       webidl-conversions: 8.0.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 15.1.0
-      ws: 8.22.1
+      ws: 8.23.4
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - '@noble/hashes'
@@ -12353,7 +12346,7 @@ snapshots:
 
   parse-ms@4.0.0: {}
 
-  parse5@8.1.0:
+  parse5@8.1.1:
     dependencies:
       entities: 9.0.0
     optional: true
@@ -12449,9 +12442,8 @@ snapshots:
 
   postal-mime@2.7.6: {}
 
-  postcss-selector-parser@7.1.7:
+  postcss-selector-parser@7.2.1:
     dependencies:
-      cssesc: 3.0.0
       util-deprecate: 1.0.2
 
   postcss@8.5.23:
@@ -12758,7 +12750,7 @@ snapshots:
       open: 11.0.4
       ora: 8.2.0
       postcss: 8.5.23
-      postcss-selector-parser: 7.1.7
+      postcss-selector-parser: 7.2.1
       prompts: 2.4.2
       recast: 0.23.21
       socks: 2.8.10
@@ -13253,7 +13245,7 @@ snapshots:
       string-width: 4.2.3
       strip-ansi: 6.0.1
 
-  ws@8.22.1:
+  ws@8.23.4:
     optional: true
 
   wsl-utils@1.0.1:
