@@ -18,7 +18,11 @@ import { InvitationFilters } from "./org.invitations-filters.client"
 import { InvitationHeader } from "./org.invitations-header.client"
 import { InvitationList } from "./org.invitations-list.client"
 
-function InvitationContent() {
+function InvitationContent({
+  continuous = false,
+}: {
+  readonly continuous?: boolean
+}) {
   const t = useTranslations("ui")
   const paths = useOrgAppPaths()
   const {
@@ -42,7 +46,11 @@ function InvitationContent() {
         <InvitationHeader />
         <InvitationFilters />
         <FramePanel
-          className={`border-0 bg-transparent p-0 before:hidden ${!error && (invitations.length === 0 || (fillAvailableSpace && loading)) && fillAvailableSpace ? "absolute inset-0 flex items-center" : ""} ${fillAvailableSpace && !loading && invitations.length > 0 ? "min-h-0 flex-1" : ""}`}
+          className={
+            continuous
+              ? "flex min-h-0 flex-1 flex-col border-0 bg-transparent p-0 before:hidden"
+              : `border-0 bg-transparent p-0 before:hidden ${!error && (invitations.length === 0 || (fillAvailableSpace && loading)) && fillAvailableSpace ? "absolute inset-0 flex items-center" : ""} ${fillAvailableSpace && !loading && invitations.length > 0 ? "min-h-0 flex-1" : ""}`
+          }
         >
           {loading ? (
             <div
@@ -85,10 +93,13 @@ function InvitationContent() {
     </Shell.Section>
   )
 }
-export function OrgInvitationsScreen(options: InvitationOptions = {}) {
+export function OrgInvitationsScreen({
+  continuous = false,
+  ...options
+}: InvitationOptions & { readonly continuous?: boolean } = {}) {
   return (
     <InvitationProvider {...options}>
-      <InvitationContent />
+      <InvitationContent continuous={continuous} />
     </InvitationProvider>
   )
 }

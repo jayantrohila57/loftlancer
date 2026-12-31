@@ -10,6 +10,7 @@ export function StudioOnboardingInvitations() {
   const locale = useLocale()
   return (
     <OrgInvitationsScreen
+      continuous
       paginated
       fillAvailableSpace
       returnToCurrentPage

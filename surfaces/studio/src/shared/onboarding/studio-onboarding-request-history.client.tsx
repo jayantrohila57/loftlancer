@@ -9,12 +9,19 @@ import {
 import { Badge } from "@packages/ui/components/badge"
 import { Button } from "@packages/ui/components/button"
 import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@packages/ui/components/empty"
+import {
   FrameDescription,
   FrameHeader,
   FrameTitle,
 } from "@packages/ui/components/frame"
 import { ScrollArea } from "@packages/ui/components/scroll-area"
-import { Building2, RefreshCw } from "lucide-react"
+import { Building2, Inbox, RefreshCw } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { InvitationLoadMore } from "./studio-onboarding-search-pagination.client"
 
@@ -105,7 +112,7 @@ export function StudioOnboardingRequestHistory({
             <Badge
               key={type}
               size="lg"
-              className="h-auto rounded-full py-4 pr-2 pl-2 text-sm"
+              className="h-8 rounded-md px-2.5 text-sm"
               variant={selectedType === type ? "default" : "outline"}
               render={
                 <button
@@ -123,15 +130,15 @@ export function StudioOnboardingRequestHistory({
           )
         )}
       </fieldset>
-      <ScrollArea scrollFade className="min-h-0 flex-1 pr-2">
-        <div className="pr-2">
+      <ScrollArea scrollFade className="min-h-0 flex-1">
+        <div className="">
           {requests.map((request) => (
             <Alert
               key={request.id}
               role="group"
-              className="my-2 flex flex-wrap items-center gap-3 sm:flex-nowrap"
+              className="flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap"
             >
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                 <Building2 aria-hidden className="size-6" />
               </div>
               <div className="min-w-0 flex-1">
@@ -185,9 +192,25 @@ export function StudioOnboardingRequestHistory({
             </p>
           ) : null}
           {requests.length === 0 && !loadingMore ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">
-              {t("invitationsFilterEmpty")}
-            </p>
+            <Empty className="min-h-48 py-10">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Inbox aria-hidden />
+                </EmptyMedia>
+                <EmptyTitle className="text-base">
+                  {t(
+                    selectedType
+                      ? "onboardingRequestHistoryFilteredEmpty"
+                      : "onboardingRequestAccessHistoryEmptyTitle"
+                  )}
+                </EmptyTitle>
+                {!selectedType ? (
+                  <EmptyDescription>
+                    {t("onboardingRequestAccessHistoryEmpty")}
+                  </EmptyDescription>
+                ) : null}
+              </EmptyHeader>
+            </Empty>
           ) : null}
         </div>
       </ScrollArea>

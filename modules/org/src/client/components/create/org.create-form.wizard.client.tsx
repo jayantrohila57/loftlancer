@@ -18,7 +18,7 @@ import {
 import { cn } from "@packages/ui/lib/utils"
 import { CheckIcon, ChevronRightIcon, CircleDashedIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useId, useMemo } from "react"
+import { useId, useMemo, useState } from "react"
 import type { FieldPath, FormState } from "react-hook-form"
 import { useFormContext, useFormState, useWatch } from "react-hook-form"
 import type { z } from "zod"
@@ -149,6 +149,11 @@ export function OrgCreateFormWizard({
   const t = useTranslations("ui")
   const id = useId()
   const { wizardStep, navOpen, selectPhase } = nav
+  const [expandedMobileStep, setExpandedMobileStep] = useState<number | null>(
+    null
+  )
+  const mobileStepsOpen = expandedMobileStep === wizardStep
+  const phaseNavId = `${id}-phase-navigation`
 
   const { control, getFieldState } = useFormContext<OrganizationFormValues>()
   const formState = useFormState({ control })
@@ -177,16 +182,42 @@ export function OrgCreateFormWizard({
     >
       <div
         className={cn(
-          "flex flex-col gap-6 @md:flex-row @md:items-start",
+          "flex flex-col gap-3 @md:flex-row @md:items-start @md:gap-6",
           compact &&
             "h-full min-h-0 flex-1 overflow-hidden @md:items-stretch @md:gap-4"
         )}
       >
+        <button
+          type="button"
+          className="flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-border bg-sidebar px-3 py-2 text-start text-sm font-medium @md:hidden"
+          aria-expanded={mobileStepsOpen}
+          aria-controls={phaseNavId}
+          aria-label={t("organizationCreateWizardAriaLabel")}
+          onClick={() =>
+            setExpandedMobileStep(mobileStepsOpen ? null : wizardStep)
+          }
+        >
+          <span className="min-w-0 truncate">
+            {phases[wizardStep - 1]?.title}
+          </span>
+          <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+            {`${wizardStep} / ${phases.length}`}
+            <ChevronRightIcon
+              aria-hidden="true"
+              className={cn(
+                "size-4 transition-transform",
+                mobileStepsOpen && "rotate-90"
+              )}
+            />
+          </span>
+        </button>
         <StepperNav
+          id={phaseNavId}
           className={cn(
-            "w-full max-w-64 shrink-0 gap-1 [&>[data-slot=stepper-item]]:w-full [&>[data-slot=stepper-item]]:flex-none",
+            "w-full shrink-0 gap-1 @md:max-w-64 [&>[data-slot=stepper-item]]:w-full [&>[data-slot=stepper-item]]:flex-none",
             compact &&
-              "min-h-0 shrink-0 self-stretch @md:h-full @md:overflow-hidden @md:border-e @md:border-border @md:pe-4"
+              "min-h-0 shrink-0 self-stretch @md:h-full @md:overflow-hidden @md:border-e @md:border-border @md:pe-4",
+            !mobileStepsOpen && "hidden @md:flex"
           )}
         >
           {phases.map((phase, index) => {

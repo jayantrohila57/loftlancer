@@ -12,11 +12,13 @@ import { WebStatusToolbar } from "@/shared/status/web-status-toolbar.client"
 type WebStatusPageHistoryInput = {
   readonly reports: readonly WebBetterStackStatusReport[]
   readonly updatedAt: string | null
+  readonly reportsAvailable: boolean
 }
 
 export function WebStatusPageHistory({
   reports,
   updatedAt,
+  reportsAvailable,
 }: WebStatusPageHistoryInput) {
   const t = useTranslations("statusPage")
   const timezone = useStatusTimezone()
@@ -40,7 +42,14 @@ export function WebStatusPageHistory({
         prefix={t("updatedPrefix")}
       />
 
-      {groups.length === 0 ? (
+      {!reportsAvailable ? (
+        <section className="rounded-md border border-border bg-muted/20 px-4 py-3 text-sm">
+          <p className="font-medium">{t("reportsUnavailableTitle")}</p>
+          <p className="mt-1 text-muted-foreground">
+            {t("reportsUnavailableBody")}
+          </p>
+        </section>
+      ) : groups.length === 0 ? (
         <section className="rounded-md border border-border bg-muted/20 px-4 py-3 text-sm">
           <p className="font-medium">{t("historyEmptyTitle")}</p>
           <p className="mt-1 text-muted-foreground">{t("historyEmptyBody")}</p>

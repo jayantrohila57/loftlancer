@@ -2,22 +2,37 @@
 
 import { SelectField } from "@features/field-kit/fields/select"
 import { defaultI18nTimeZone } from "@features/i18n"
-import { useFormatter } from "next-intl"
+import { useFormatter, useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 
 const STORAGE_KEY = "loftlancer.status.timezone"
 
 export const WEB_STATUS_TIMEZONE_OPTIONS = [
-  { value: "America/New_York", label: "EST" },
-  { value: "America/Chicago", label: "CST" },
-  { value: "America/Denver", label: "MST" },
-  { value: "America/Los_Angeles", label: "PST" },
-  { value: "UTC", label: "UTC" },
-  { value: "Europe/London", label: "GMT" },
-  { value: "Europe/Paris", label: "CET" },
-  { value: "Asia/Kolkata", label: "IST" },
-  { value: "Asia/Tokyo", label: "JST" },
+  { value: "America/New_York", labelKey: "newYork" },
+  { value: "America/Chicago", labelKey: "chicago" },
+  { value: "America/Denver", labelKey: "denver" },
+  { value: "America/Los_Angeles", labelKey: "losAngeles" },
+  { value: "UTC", labelKey: "utc" },
+  { value: "Europe/London", labelKey: "london" },
+  { value: "Europe/Paris", labelKey: "paris" },
+  { value: "Asia/Kolkata", labelKey: "kolkata" },
+  { value: "Asia/Tokyo", labelKey: "tokyo" },
 ] as const
+
+/** Local storage and custom events are untrusted; only supported IANA zones can be formatted. */
+export function normalizeStatusTimezone(value: unknown): string {
+  return typeof value === "string" &&
+    WEB_STATUS_TIMEZONE_OPTIONS.some((option) => option.value === value)
+    ? value
+    : defaultI18nTimeZone
+}
+
+function publishTimezone(value: string): void {
+  document.documentElement.dataset.statusTimezone = value
+  window.dispatchEvent(
+    new CustomEvent("loftlancer:status-timezone", { detail: value })
+  )
+}
 
 type WebStatusTimezoneSelectInput = {
   readonly options: typeof WEB_STATUS_TIMEZONE_OPTIONS
@@ -26,31 +41,42 @@ type WebStatusTimezoneSelectInput = {
 export function WebStatusTimezoneSelect({
   options,
 }: WebStatusTimezoneSelectInput) {
-  const [value, setValue] = useState("UTC")
+  const t = useTranslations("statusPage")
+  const [value, setValue] = useState(defaultI18nTimeZone)
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY)
-    const resolved = stored && stored.length > 0 ? stored : defaultI18nTimeZone
+    let stored: string | null = null
+    try {
+      stored = window.localStorage.getItem(STORAGE_KEY)
+    } catch {
+      // Storage may be unavailable in private or restricted browser contexts.
+    }
+    const resolved = normalizeStatusTimezone(stored)
     setValue(resolved)
-    document.documentElement.dataset.statusTimezone = resolved
+    publishTimezone(resolved)
   }, [])
 
   return (
     <SelectField
-      className="w-[7.5rem]"
+      className="w-[9rem]"
       size="sm"
       hideLabel
-      label="Timezone"
+      label={t("timezoneLabel")}
       placeholder="UTC"
-      options={options}
+      options={options.map(({ value, labelKey }) => ({
+        value,
+        label: t(`timezoneOptions.${labelKey}`),
+      }))}
       onValueChange={(next) => {
         if (!next) return
-        setValue(next)
-        window.localStorage.setItem(STORAGE_KEY, next)
-        document.documentElement.dataset.statusTimezone = next
-        window.dispatchEvent(
-          new CustomEvent("loftlancer:status-timezone", { detail: next })
-        )
+        const resolved = normalizeStatusTimezone(next)
+        setValue(resolved)
+        try {
+          window.localStorage.setItem(STORAGE_KEY, resolved)
+        } catch {
+          // The current selection still works if persistence is unavailable.
+        }
+        publishTimezone(resolved)
       }}
       value={value}
     />
@@ -62,12 +88,12 @@ export function useStatusTimezone(): string {
 
   useEffect(() => {
     const read = () =>
-      document.documentElement.dataset.statusTimezone ?? defaultI18nTimeZone
+      normalizeStatusTimezone(document.documentElement.dataset.statusTimezone)
     setTimezone(read())
 
     const onChange = (event: Event) => {
       const custom = event as CustomEvent<string>
-      setTimezone(custom.detail || read())
+      setTimezone(normalizeStatusTimezone(custom.detail ?? read()))
     }
     window.addEventListener("loftlancer:status-timezone", onChange)
     return () =>

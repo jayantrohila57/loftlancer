@@ -1,13 +1,9 @@
 import "server-only"
 
-import { redirectToExternalDestination } from "@features/i18n/redirect-external"
 import {
-  billingBeginUpgradeService,
-  billingCustomerProfileService,
-  billingSetupPaymentService,
-} from "@modules/billing/server"
-import { studioOnboardingPlanCheckoutReturnUrls } from "@modules/billing/utils/billing.checkout-return-url"
-import { canManageOrganizationBilling } from "@modules/org/utils/org.member-role"
+  canManageOrganizationBilling,
+  isOrganizationOwnerRole,
+} from "@modules/org/utils/org.member-role"
 import { getDb } from "@packages/drizzle"
 import {
   invitation,
@@ -15,12 +11,12 @@ import {
   organization,
   studioJoinOnboarding,
 } from "@packages/drizzle/schema"
+import { ORPCError } from "@packages/orpc/server"
 import { and, eq } from "drizzle-orm"
 import {
   listStudioOrganizationsForSession,
   requireStudioAccess,
 } from "@/shared/auth/studio.session"
-import { serverEnv } from "@/shared/config/studio.server-env"
 import type { StudioOnboardingStepId } from "@/shared/onboarding/studio-onboarding.config"
 import {
   studioOnboardingCanAccessStep,
@@ -29,19 +25,21 @@ import {
 import {
   loadStudioOnboardingView,
   markStudioOnboardingStepComplete,
-  setStudioOnboardingPlanTier,
   upsertStudioOnboardingProgress,
 } from "@/shared/onboarding/studio-onboarding.state.server"
 import { redirectStudio } from "@/shared/org/studio-org.redirect"
+import { completeStarterOnboardingLocally } from "./studio-onboarding-starter.server"
 
 async function guardOnboardingStep(
   lang: string,
-  stepId: StudioOnboardingStepId
+  stepId: StudioOnboardingStepId,
+  returnFinished = false
 ) {
   const { session, organizations } =
     await listStudioOrganizationsForSession(lang)
   const view = await loadStudioOnboardingView(session.user.id, organizations)
   if (view.finished && view.organizationSlug) {
+    if (returnFinished) return { session, organizations, view }
     redirectStudio(lang, `/${view.organizationSlug}`)
   }
   if (view.joinPending) {
@@ -63,105 +61,78 @@ export async function continueStudioOnboardingPlan(
   lang: string,
   planTier: "free" | "paid"
 ) {
-  const { session, organizations } = await guardOnboardingStep(lang, "plan")
-  const activeId =
-    "activeOrganizationId" in session.session
-      ? session.session.activeOrganizationId
-      : null
-  const organization = organizations.find((item) => item.id === activeId)
-  if (!organization) {
-    redirectStudio(lang, "/onboarding/organization")
-  }
-  if (!canManageOrganizationBilling(organization.role))
-    throw new Error("You do not have permission to manage billing.")
-
-  await setStudioOnboardingPlanTier(session.user.id, planTier)
-  const returnUrls = studioOnboardingPlanCheckoutReturnUrls({
-    origin:
-      process.env.NEXT_PUBLIC_UNIFIED_FRONTEND === "true"
-        ? new URL(
-            "/studio",
-            serverEnv.STUDIO_APP_URL ?? serverEnv.APP_PUBLIC_URL
-          ).toString()
-        : (serverEnv.STUDIO_APP_URL ?? serverEnv.APP_PUBLIC_URL),
-    lang,
-  })
-
-  if (planTier === "free") {
-    const setup = await billingSetupPaymentService({
-      organizationId: organization.id,
-      successUrl: returnUrls.successUrl,
-      cancelUrl: returnUrls.cancelUrl,
-      branding: {
-        displayName: "Loftlancer",
-        backgroundColor: "#171717",
-        buttonColor: "#f5f5f5",
-        fontFamily: "inter",
-        submitMessage:
-          "The Starter plan is free. Your payment method will be saved for future use; no payment is due today.",
-      },
-    })
-    return { setupUrl: setup.data.setupUrl }
-  }
-
-  const upgrade = await billingBeginUpgradeService({
-    organizationId: organization.id,
-    actorUserId: session.user.id,
-    successUrl: returnUrls.successUrl,
-    cancelUrl: returnUrls.cancelUrl,
-  })
-  if (upgrade.data?.paymentUrl) {
-    redirectToExternalDestination(upgrade.data.paymentUrl)
-  }
-  await markStudioOnboardingStepComplete(session.user.id, "plan", organizations)
-  redirectStudio(lang, "/onboarding/invite")
-}
-
-export async function completeStudioOnboardingPlanCheckout(lang: string) {
   const { session, organizations, view } = await guardOnboardingStep(
     lang,
     "plan"
   )
+  if (planTier !== "free") {
+    throw new ORPCError("FORBIDDEN", {
+      data: { code: "onboarding.paid_disabled" },
+    })
+  }
   const activeId =
     "activeOrganizationId" in session.session
       ? session.session.activeOrganizationId
       : null
   const organization = organizations.find((item) => item.id === activeId)
-  if (!organization || !canManageOrganizationBilling(organization.role))
-    throw new Error("You do not have permission to manage billing.")
-  if (view.planTier !== "free")
-    throw new Error("No free plan setup is pending.")
-  const profile = await billingCustomerProfileService({
+  if (!organization) redirectStudio(lang, "/onboarding/organization")
+  if (!canManageOrganizationBilling(organization.role))
+    throw new ORPCError("FORBIDDEN", {
+      data: { code: "onboarding.starter_forbidden" },
+    })
+  if (view.completedSteps.has("plan") && view.planTier !== "free")
+    throw new ORPCError("CONFLICT", {
+      data: { code: "onboarding.starter_unavailable" },
+    })
+  await completeStarterOnboardingLocally({
+    userId: session.user.id,
     organizationId: organization.id,
   })
-  if (!profile.data.paymentMethod)
-    throw new Error("Payment method setup has not completed.")
-  await markStudioOnboardingStepComplete(session.user.id, "plan", organizations)
+  return { next: "invite" as const }
+}
+
+/** Legacy provider callback never grants access or marks a plan complete. */
+export async function completeStudioOnboardingPlanCheckout(lang: string) {
+  const { view } = await guardOnboardingStep(lang, "plan")
+  redirectStudio(
+    lang,
+    view.completedSteps.has("plan") ? "/onboarding/invite" : "/onboarding/plan"
+  )
 }
 
 export async function skipStudioOnboardingInviteStep(lang: string) {
-  await finishStudioOnboarding(lang)
+  const { slug } = await finishStudioOnboarding(lang)
+  redirectStudio(lang, `/${slug}`)
 }
 
 export async function finishStudioOnboardingAfterInvite(lang: string) {
-  await finishStudioOnboarding(lang)
+  const { slug } = await finishStudioOnboarding(lang)
+  redirectStudio(lang, `/${slug}`)
 }
 
-async function finishStudioOnboarding(lang: string) {
+/** The client navigates on success instead of catching Next's redirect as an error. */
+export async function completeStudioOnboardingInviteForClient(lang: string) {
+  return finishStudioOnboarding(lang, true)
+}
+
+async function finishStudioOnboarding(lang: string, returnFinished = false) {
   const { session, organizations, view } = await guardOnboardingStep(
     lang,
-    "invite"
+    "invite",
+    returnFinished
   )
   const slug = view.organizationSlug ?? organizations[0]?.slug
   if (!slug) {
     redirectStudio(lang, "/onboarding/organization")
   }
-  await markStudioOnboardingStepComplete(
-    session.user.id,
-    "invite",
-    organizations
-  )
-  redirectStudio(lang, `/${slug}`)
+  if (!view.finished) {
+    await markStudioOnboardingStepComplete(
+      session.user.id,
+      "invite",
+      organizations
+    )
+  }
+  return { slug }
 }
 
 export async function goToStudioOnboardingPlanStep(lang: string) {
@@ -174,8 +145,18 @@ export async function syncStudioOnboardingAfterOrganizationCreate(
 ) {
   const { session, organizations } =
     await listStudioOrganizationsForSession(lang)
-  if (organizations.length === 0) {
-    return
+  const activeId =
+    "activeOrganizationId" in session.session
+      ? session.session.activeOrganizationId
+      : null
+  if (
+    !organizations.some(
+      (org) => org.id === activeId && isOrganizationOwnerRole(org.role)
+    )
+  ) {
+    throw new ORPCError("FORBIDDEN", {
+      data: { code: "onboarding.starter_forbidden" },
+    })
   }
   const view = await loadStudioOnboardingView(session.user.id, organizations)
   const completed = new Set(view.completedSteps)

@@ -79,7 +79,7 @@ export function StudioOnboardingSlugPreview() {
   const value = String(slug ?? "").trim()
   if (!value) return null
   return (
-    <p className="text-sm text-muted-foreground" aria-live="polite">
+    <p className="-mt-2 text-xs text-muted-foreground" aria-live="polite">
       {t("organizationSlugPreview", { slug: value })}
     </p>
   )

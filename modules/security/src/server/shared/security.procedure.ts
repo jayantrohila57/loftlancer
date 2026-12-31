@@ -1,9 +1,5 @@
 import { getAuth } from "@packages/better-auth"
-import {
-  getLogContext,
-  logger,
-  runWithLogContext,
-} from "@packages/logger/server"
+import { logger, withLoggedOperation } from "@packages/logger/server"
 import { ORPCError, os } from "@packages/orpc/server"
 
 export const protectedProcedure = os
@@ -33,29 +29,32 @@ export const protectedProcedure = os
     FORBIDDEN: { message: "Access denied." },
     SERVICE_UNAVAILABLE: { message: "Service unavailable." },
   })
-  .use(async ({ next, path }, input) => {
-    const requestId = getLogContext()?.requestId ?? crypto.randomUUID()
+  .use(async ({ next, path }) => {
     const procedure = path.join(".")
-    return runWithLogContext(
-      { app: "auth", module: "orpc", requestId },
-      async () => {
+    return withLoggedOperation(
+      "rpc.procedure",
+      { app: "auth", module: "orpc", procedure },
+      async (span) => {
         const started = Date.now()
-        logger.info("orpc.started", { procedure, input })
+        logger.info("orpc.started", { procedure })
         try {
           const result = await next()
+          span.setAttribute("app.outcome", "success")
           logger.info("orpc.completed", {
             procedure,
-            output: result.output,
             durationMs: Date.now() - started,
           })
           return result
         } catch (error) {
+          const code =
+            error instanceof ORPCError ? error.code : "INTERNAL_ERROR"
+          span.setAttribute("app.outcome", "error")
+          span.setAttribute("error.code", code)
           logger.error("orpc.failed", {
             procedure,
             outcome: "error",
             durationMs: Date.now() - started,
-            errorCode:
-              error instanceof ORPCError ? error.code : "INTERNAL_ERROR",
+            errorCode: code,
           })
           throw error
         }

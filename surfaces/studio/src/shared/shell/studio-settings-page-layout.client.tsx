@@ -60,7 +60,7 @@ export function StudioSettingsPageLayout({
             headingLevel={1}
           >
             {tabs.length > 1 ? (
-              <div className="md:hidden">
+              <div className="md:hidden" data-settings-redundant-nav="true">
                 <ShellSectionSubnav tabs={tabs} />
               </div>
             ) : null}

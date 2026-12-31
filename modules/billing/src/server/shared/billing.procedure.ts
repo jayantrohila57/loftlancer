@@ -17,7 +17,7 @@ import {
   assertBillingOrgViewer,
 } from "./billing.owner-gate"
 
-async function enforceBillingOrgRateLimit(organizationId: string) {
+export async function enforceBillingOrgRateLimit(organizationId: string) {
   const db = getDb()
   const [row] = db
     ? await db

@@ -48,7 +48,23 @@ export function InvitationCard({ invitation }: { invitation: Invitation }) {
             </Badge>
           ) : null}
           {invitation.role ? (
-            <Badge variant="secondary">{invitation.role}</Badge>
+            <Badge variant="secondary">
+              {invitation.role
+                .split(",")
+                .map((role) => role.trim())
+                .map((role) => {
+                  const roleKeys = {
+                    owner: "organizationRoleOwner",
+                    admin: "organizationRoleAdmin",
+                    manager: "organizationRoleManager",
+                    member: "organizationRoleMember",
+                  } as const
+                  return role in roleKeys
+                    ? t(roleKeys[role as keyof typeof roleKeys])
+                    : role
+                })
+                .join(", ")}
+            </Badge>
           ) : null}
           {invitation.createdAt &&
           !Number.isNaN(new Date(invitation.createdAt).getTime()) ? (

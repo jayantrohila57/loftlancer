@@ -1090,18 +1090,136 @@
     "close": "Close"
   },
   "pricingPage": {
-    "sandboxNotice": "Pre-launch preview. Displayed prices are illustrative; test checkout uses the sandbox plan prices. No real charges will be made.",
+    "sandboxNotice": "Pre-launch preview. Pro displays the configured sandbox price for supported billing periods. Other prices are illustrative; unsupported billing periods are preview-only. No real charges will be made.",
     "eyebrow": "Plans",
     "title": "Pricing that scales with client work",
     "subtitle": "Start planning and validating scope for free. Upgrade when you need more active projects, client seats, and delivery tooling.",
+    "sandboxCheckoutCta": "Test checkout",
+    "sandboxCheckoutUnavailable": "Preview only",
+    "faqClearSearch": "Clear search",
+    "faqNoResults": "No matching questions. Try a different search or topic.",
     "billingToggleLabel": "Billing period",
     "billingMonthly": "Monthly",
     "billingYearly": "Yearly",
-    "yearlySaveBadge": "Save 20%",
-    "billingNote": "Yearly billing includes a 20% discount on paid plans.",
+    "yearlySaveBadge": "Preview",
+    "billingNote": "Yearly prices are illustrative until a matching billing plan is available.",
     "perMonth": "/mo",
     "perYear": "/yr",
     "popularBadge": "Most popular",
+    "comparisonLabels": [
+      {
+        "source": "Platform",
+        "label": "Platform"
+      },
+      {
+        "source": "Usage",
+        "label": "Usage"
+      },
+      {
+        "source": "Limited",
+        "label": "Limited"
+      },
+      {
+        "source": "Standard",
+        "label": "Standard"
+      },
+      {
+        "source": "4× Pro",
+        "label": "4× Pro"
+      },
+      {
+        "source": "Custom",
+        "label": "Custom"
+      },
+      {
+        "source": "Active projects",
+        "label": "Active projects"
+      },
+      {
+        "source": "Agent-ready work breakdowns",
+        "label": "Agent-ready work breakdowns"
+      },
+      {
+        "source": "Scope templates & versioning",
+        "label": "Scope templates & versioning"
+      },
+      {
+        "source": "Integrations & webhooks",
+        "label": "Integrations & webhooks"
+      },
+      {
+        "source": "Collaboration",
+        "label": "Collaboration"
+      },
+      {
+        "source": "Team seats",
+        "label": "Team seats"
+      },
+      {
+        "source": "1 (+ add-ons)",
+        "label": "1 (+ add-ons)"
+      },
+      {
+        "source": "Up to 10",
+        "label": "Up to 10"
+      },
+      {
+        "source": "Unlimited",
+        "label": "Unlimited"
+      },
+      {
+        "source": "Shared workspaces",
+        "label": "Shared workspaces"
+      },
+      {
+        "source": "Client portal branding",
+        "label": "Client portal branding"
+      },
+      {
+        "source": "Audit trail & approvals",
+        "label": "Audit trail & approvals"
+      },
+      {
+        "source": "SSO & advanced security",
+        "label": "SSO & advanced security"
+      },
+      {
+        "source": "Support",
+        "label": "Support"
+      },
+      {
+        "source": "Email support",
+        "label": "Email support"
+      },
+      {
+        "source": "Priority support SLA",
+        "label": "Priority support SLA"
+      },
+      {
+        "source": "48h",
+        "label": "48h"
+      },
+      {
+        "source": "24h",
+        "label": "24h"
+      },
+      {
+        "source": "4h",
+        "label": "4h"
+      },
+      {
+        "source": "1h",
+        "label": "1h"
+      },
+      {
+        "source": "Dedicated success manager",
+        "label": "Dedicated success manager"
+      },
+      {
+        "source": "Custom contracts & compliance",
+        "label": "Custom contracts & compliance"
+      }
+    ],
     "comparisonTitle": "Compare features across plans",
     "comparisonDescription": "See what each tier includes—from project limits and collaboration tools to support response times.",
     "comparisonIncluded": "Included",
@@ -1131,17 +1249,17 @@
     "faqItems": [
       {
         "question": "When am I billed?",
-        "answer": "Paid plans are charged at the start of each billing period—monthly or yearly, depending on what you select. Starter stays free until you upgrade. Invoices and receipts are available from your account billing settings.",
+        "answer": "This is a pre-launch preview. Only configured sandbox billing periods can be tested; no real charges will be made. Final billing terms will be shown before purchase.",
         "category": "billing"
       },
       {
         "question": "Is there a free trial on Pro?",
-        "answer": "Yes. Pro includes a 14-day trial with full Pro features. No credit card is required to start Starter; you can add payment details when you are ready to upgrade after the trial.",
+        "answer": "A Pro trial has not been confirmed for launch. You can use Starter at no charge and explore the configured sandbox checkout.",
         "category": "gettingStarted"
       },
       {
         "question": "Do I need a credit card to use Starter?",
-        "answer": "No. Starter is free without a payment method. Add billing details only when you upgrade to a paid plan or when a Pro trial converts to a paid subscription.",
+        "answer": "No. Starter is free without a payment method. Final paid-plan terms will be shown before you subscribe.",
         "category": "gettingStarted"
       },
       {
@@ -1275,18 +1393,40 @@
     "subtitle": "Live availability for the Loftlancer website, apps, and API. Uptime bars refresh about every minute.",
     "historyTitle": "Status history",
     "historySubtitle": "Past incidents and scheduled maintenance for Loftlancer services.",
+    "statusNavigation": "Status",
+    "timezoneLabel": "Timezone",
+    "timezoneOptions": {
+      "newYork": "New York",
+      "chicago": "Chicago",
+      "denver": "Denver",
+      "losAngeles": "Los Angeles",
+      "utc": "UTC",
+      "london": "London",
+      "paris": "Paris",
+      "kolkata": "Kolkata",
+      "tokyo": "Tokyo"
+    },
     "overviewTab": "Overview",
     "historyTab": "History",
-    "updatedPrefix": "Updated",
-    "updatedAtEmpty": "Updated: —",
+    "updatedPrefix": "Provider page last updated",
+    "updatedAtEmpty": "Provider page last updated: —",
     "daysLabel": "90 days",
-    "noIncidentsTitle": "No active incidents",
-    "noIncidentsBody": "We are not aware of any posted incidents impacting our services.",
+    "reportsUnavailableTitle": "Incident reports unavailable",
+    "reportsUnavailableBody": "Incident reports could not be retrieved; this does not mean there are no incidents.",
+    "retiredMonitorNotice": "The retired Console monitor is excluded from current service monitoring. Provider-wide status may remain uncertain until the old monitor is reconciled.",
+    "groupStatus": {
+      "operational": "Operational",
+      "degraded": "Degraded",
+      "outage": "Outage",
+      "unknown": "Unknown"
+    },
+    "noIncidentsTitle": "No posted active incident reports",
+    "noIncidentsBody": "The provider returned no active incident reports. Monitor status can differ.",
     "incidentsTitle": "Incidents",
     "incidentStatusAt": "{status} · {time}",
     "updatedUnavailable": "—",
     "historyEmptyTitle": "No incident history",
-    "historyEmptyBody": "Resolved and maintenance reports will appear here when Better Stack receives a valid API token.",
+    "historyEmptyBody": "The provider returned no incident history.",
     "historyIncidentRange": "{status} · {start} – {end}",
     "historyOngoing": "ongoing",
     "bannerOperationalTitle": "All systems operational",
@@ -1296,7 +1436,7 @@
     "bannerOutageTitle": "Service disruption",
     "bannerOutageDescription": "One or more Loftlancer services are currently unavailable.",
     "bannerUnknownTitle": "Status unavailable",
-    "bannerUnknownDescription": "We could not load live monitor data. Check back shortly.",
+    "bannerUnknownDescription": "Live service status could not be confirmed. Individual monitor results are shown when available.",
     "groups": {
       "website": "Website",
       "auth": "Auth",

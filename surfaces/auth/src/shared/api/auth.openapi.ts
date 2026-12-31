@@ -2,7 +2,7 @@ import "server-only"
 import "@/shared/auth/auth.bootstrap"
 
 import { securityRouter } from "@modules/security/server"
-import { getAuth } from "@packages/better-auth"
+import { getAuth, getTrustedAuthOrigins } from "@packages/better-auth"
 import {
   OpenAPIHandler,
   OpenAPIReferencePlugin,
@@ -48,10 +48,12 @@ const handler = new OpenAPIHandler(
 export async function handleAuthOpenAPI(request: Request) {
   const responseHeaders = new Headers({ "Cache-Control": "no-store" })
   const url = new URL(request.url)
+  const origin = request.headers.get("origin")
   if (
     request.method !== "GET" &&
     request.method !== "HEAD" &&
-    request.headers.get("origin") !== url.origin
+    (!origin ||
+      (origin !== url.origin && !getTrustedAuthOrigins().includes(origin)))
   ) {
     return Response.json(
       { error: "Invalid origin." },

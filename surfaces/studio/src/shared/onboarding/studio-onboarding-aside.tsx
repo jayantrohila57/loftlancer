@@ -21,7 +21,7 @@ export async function StudioOnboardingAside({
   const view = await loadStudioOnboardingView(session.user.id, organizations)
 
   return (
-    <aside className="flex min-h-0 flex-col gap-6 overflow-y-auto border-b border-border bg-background px-5 py-8 sm:px-8 md:border-r md:border-b-0 md:py-10 lg:px-10">
+    <aside className="flex min-h-0 flex-col gap-6 overflow-y-auto bg-background px-5 py-8 sm:px-8 md:py-10 lg:px-10">
       <div className="space-y-2">
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
           {t("onboarding")}

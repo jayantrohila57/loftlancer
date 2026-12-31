@@ -7,10 +7,12 @@ import type { WebPricingPlanView } from "@/shared/pricing/web-pricing-types"
 
 export function WebSitePricingComparisonClient({
   billing,
+  sandboxPrice,
   paidPlan,
   signInHref,
 }: {
   readonly billing: "monthly" | "yearly"
+  readonly sandboxPrice: string | null
   readonly paidPlan: WebPricingPlanView | null
   readonly signInHref: string
 }) {
@@ -18,9 +20,19 @@ export function WebSitePricingComparisonClient({
   return (
     <SharedPricingComparison
       billing={billing}
+      textLabels={Object.fromEntries(
+        (
+          t.raw("comparisonLabels") as readonly {
+            source: string
+            label: string
+          }[]
+        ).map(({ source, label }) => [source, label])
+      )}
+      priceOverrides={sandboxPrice !== null ? { pro: sandboxPrice } : undefined}
       renderAction={(tier, size) => (
         <WebSitePricingCta
           className="w-full max-w-[9.5rem] rounded-full"
+          billing={billing}
           kind={
             tier === "starter"
               ? "start"

@@ -1,4 +1,8 @@
-import { groupResourcesByService } from "@/shared/status/web-betterstack.mapper"
+import {
+  currentServiceResources,
+  groupResourcesByService,
+  isRetiredConsoleMonitor,
+} from "@/shared/status/web-betterstack.mapper"
 import type { WebStatusPageSnapshot } from "@/shared/status/web-betterstack.types"
 import { WEB_STATUS_MONITOR_GROUP_RULES } from "@/shared/status/web-betterstack-monitor-groups.config"
 import { WebStatusBanner } from "@/shared/status/web-status-banner"
@@ -13,6 +17,13 @@ type StatusPageCopy = {
   readonly daysLabel: string
   readonly noIncidentsTitle: string
   readonly noIncidentsBody: string
+  readonly reportsUnavailableTitle: string
+  readonly reportsUnavailableBody: string
+  readonly retiredMonitorNotice: string
+  readonly statusLabels: Record<
+    "operational" | "degraded" | "outage" | "unknown",
+    string
+  >
   readonly incidentsTitle: string
   readonly incidentStatusAt: (status: string, time: string) => string
   readonly updatedAtEmpty: string
@@ -32,7 +43,12 @@ export function WebStatusPageOverview({
   snapshot,
   copy,
 }: WebStatusPageOverviewInput) {
-  const grouped = groupResourcesByService(snapshot.resources)
+  const grouped = groupResourcesByService(
+    currentServiceResources(snapshot.resources)
+  )
+  const retiredMonitorReported = snapshot.resources.some(
+    isRetiredConsoleMonitor
+  )
   const banner = copy.banner[snapshot.aggregateState]
 
   return (
@@ -54,7 +70,20 @@ export function WebStatusPageOverview({
         title={banner.title}
       />
 
-      {snapshot.activeReports.length > 0 ? (
+      {retiredMonitorReported ? (
+        <p className="rounded-md border border-border bg-muted/20 px-4 py-3 text-sm text-muted-foreground">
+          {copy.retiredMonitorNotice}
+        </p>
+      ) : null}
+
+      {!snapshot.reportsAvailable ? (
+        <section className="rounded-md border border-border bg-muted/20 px-4 py-3 text-sm">
+          <p className="font-medium">{copy.reportsUnavailableTitle}</p>
+          <p className="mt-1 text-muted-foreground">
+            {copy.reportsUnavailableBody}
+          </p>
+        </section>
+      ) : snapshot.activeReports.length > 0 ? (
         <section className="space-y-3">
           <h2 className="text-base font-medium">{copy.incidentsTitle}</h2>
           <ul className="space-y-2">
@@ -86,6 +115,7 @@ export function WebStatusPageOverview({
           <WebStatusGroupSection
             daysLabel={copy.daysLabel}
             groupLabel={copy.groups[rule.labelKey] ?? rule.labelKey}
+            statusLabels={copy.statusLabels}
             key={rule.id}
             resources={grouped.get(rule.id) ?? []}
           />

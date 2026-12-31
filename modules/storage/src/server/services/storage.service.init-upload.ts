@@ -5,10 +5,11 @@ import {
   enforceBillingRateLimit,
   requireFeature,
 } from "@packages/billing"
-import { orgStorageItem } from "@packages/drizzle/schema"
+import { orgEntitlement, orgStorageItem } from "@packages/drizzle/schema"
 import { logger } from "@packages/logger/server"
 import { createFailed, createSuccess } from "@packages/orpc"
 import { ORPCError } from "@packages/orpc/server"
+import { and, eq, inArray, isNull, sql } from "drizzle-orm"
 
 import { ORG_STORAGE_MAX_FILE_BYTES } from "../../utils/constants/storage.constants.limits"
 import {
@@ -100,15 +101,17 @@ export async function initStorageUploadService(input: {
     })
   }
 
+  let checkedPlan: "free" | "paid"
   try {
     const access = await requireFeature({
       organizationId: input.organizationId,
       featureId: "org_storage_bytes",
       required: input.byteSize,
     })
+    checkedPlan = access.planTier
     await enforceBillingRateLimit({
       organizationId: input.organizationId,
-      planTier: access.planTier,
+      planTier: checkedPlan,
     })
   } catch (error) {
     if (error instanceof BillingRateLimitError) {
@@ -149,16 +152,61 @@ export async function initStorageUploadService(input: {
   })
 
   try {
-    await db.insert(orgStorageItem).values({
-      id: itemId,
-      organizationId: input.organizationId,
-      folderId: targetFolderId,
-      uploadedByUserId: input.userId,
-      displayName: input.displayName,
-      contentType: input.contentType,
-      byteSize: input.byteSize,
-      blobPathname,
-      status: "pending_upload",
+    await db.transaction(async (tx) => {
+      // Serialize reservations against the org entitlement row. Starter quota
+      // counts pending uploads, active objects, and trash before allocating bytes.
+      const [entitlement] = await tx
+        .select({
+          planTier: orgEntitlement.planTier,
+          quotaBytes: orgEntitlement.quotaBytes,
+          subscriptionStatus: orgEntitlement.subscriptionStatus,
+        })
+        .from(orgEntitlement)
+        .where(eq(orgEntitlement.organizationId, input.organizationId))
+        .for("update")
+      if (!entitlement || entitlement.planTier !== checkedPlan)
+        throw new ORPCError("CONFLICT", {
+          message: "Organization plan changed. Refresh and try again.",
+          data: { code: "billing.entitlement_changed" },
+        })
+      if (entitlement.planTier === "free") {
+        const [usage] = await tx
+          .select({
+            usedBytes: sql<number>`coalesce(sum(${orgStorageItem.byteSize}), 0)::bigint`,
+          })
+          .from(orgStorageItem)
+          .where(
+            and(
+              eq(orgStorageItem.organizationId, input.organizationId),
+              inArray(orgStorageItem.status, [
+                "active",
+                "pending_upload",
+                "trash",
+              ]),
+              isNull(orgStorageItem.purgedAt)
+            )
+          )
+        if (
+          entitlement.subscriptionStatus !== "active" ||
+          Number(usage?.usedBytes ?? 0) + input.byteSize >
+            entitlement.quotaBytes
+        )
+          throw new ORPCError("FORBIDDEN", {
+            message: "Organization storage is full or its plan is inactive.",
+            data: { code: "quota.storage_exceeded" },
+          })
+      }
+      await tx.insert(orgStorageItem).values({
+        id: itemId,
+        organizationId: input.organizationId,
+        folderId: targetFolderId,
+        uploadedByUserId: input.userId,
+        displayName: input.displayName,
+        contentType: input.contentType,
+        byteSize: input.byteSize,
+        blobPathname,
+        status: "pending_upload",
+      })
     })
     return createSuccess({ itemId }, "Upload ready.")
   } catch (error) {

@@ -69,7 +69,8 @@ export function createAuth() {
         ? { crossSubDomainCookies: { enabled: true, domain: cookieDomain } }
         : {}),
     },
-    disabledPaths: ["/token"],
+    // Account session listings use the application DTO; native list returns tokens.
+    disabledPaths: ["/token", "/list-sessions"],
     databaseHooks: getConfiguredDatabaseHooks(),
     basePath,
     baseURL,

@@ -40,5 +40,5 @@ export function StudioOnboardingJoinTabs({
         },
       ]
 
-  return <ShellSectionSubnav tabs={tabs} />
+  return <ShellSectionSubnav tabs={tabs} wrapOnMobile />
 }

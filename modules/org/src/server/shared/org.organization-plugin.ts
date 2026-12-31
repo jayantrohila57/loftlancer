@@ -8,7 +8,7 @@ import {
   orgStorageItem,
   ssoProvider,
 } from "@packages/drizzle/schema"
-import { logger } from "@packages/logger/server"
+import { emitOperationalMetric, logger } from "@packages/logger/server"
 import { and, eq, ne } from "drizzle-orm"
 import { isValidOrganizationSlug } from "../../utils/org.slug"
 import {
@@ -314,6 +314,8 @@ export function buildOrgOrganizationPluginOptions(): BetterAuthOrganizationPlugi
         await assertUserCanCreateOwnedOrg({ userId: data.user.id })
       },
       async afterCreateOrganization(data) {
+        // Better Auth invokes this only for a newly persisted organization.
+        emitOperationalMetric("loftlancer.org.created", 1)
         await recordObservedManagementEvent({
           organizationId: data.organization.id,
           actorUserId: data.user.id,

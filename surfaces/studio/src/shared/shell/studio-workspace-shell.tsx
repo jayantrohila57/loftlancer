@@ -1,7 +1,8 @@
-import { ShellLayout } from "@features/shell"
-import { AccountUserMenuLoader } from "@modules/shell"
+import { ShellBreadcrumbs, ShellLayout } from "@features/shell"
+import { ShellProductSidebarBrand } from "@modules/shell"
 import type { ReactNode } from "react"
 import { getServerTranslations } from "@/shared/i18n/studio.i18n.server"
+import { StudioAccountUserMenu } from "@/shared/shell/studio-account-user-menu.client"
 import { HeaderLanguageSelector } from "@/shared/shell/studio-header-language-selector"
 import { StudioShellCommandMenu } from "@/shared/shell/studio-shell-command-menu"
 import { StudioSidebarNav } from "@/shared/shell/studio-sidebar-nav"
@@ -11,8 +12,10 @@ export async function StudioWorkspaceShell({
   children,
   params,
   organization,
+  area = "workspace",
 }: {
-  readonly organization: { slug: string; role: string }
+  readonly organization: { slug: string; name: string; role: string }
+  readonly area?: "workspace" | "settings"
   readonly children: ReactNode
   readonly params: LangLayoutProps["params"]
 }) {
@@ -23,9 +26,20 @@ export async function StudioWorkspaceShell({
       organization={organization}
     >
       <ShellLayout
-        userMenu={<AccountUserMenuLoader />}
+        brand={<ShellProductSidebarBrand />}
+        breadcrumbs={
+          <ShellBreadcrumbs
+            labelsByHref={{
+              [`/${organization.slug}`]: organization.name,
+              [`/settings/${organization.slug}`]: organization.name,
+            }}
+          />
+        }
+        userMenu={<StudioAccountUserMenu />}
         languageSelector={<HeaderLanguageSelector />}
-        navigation={<StudioSidebarNav organization={organization} />}
+        navigation={
+          <StudioSidebarNav organization={organization} area={area} />
+        }
       >
         {children}
       </ShellLayout>

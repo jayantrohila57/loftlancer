@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server"
 import { NextResponse } from "next/server"
 import { studioLegacyRedirectResponse } from "@/shared/org/studio-legacy-redirects"
+import { legacyAuthCookieCleanup } from "./i18n/legacy-auth-cookies"
 import {
   AUTH_RETURN_TO_HEADER,
   chooseLocale,
@@ -9,6 +10,13 @@ import {
 } from "./i18n/surface"
 
 export default function proxy(request: NextRequest) {
+  const cookieCleanup = legacyAuthCookieCleanup(
+    request,
+    process.env.BETTER_AUTH_URL,
+    process.env.BETTER_AUTH_COOKIE_DOMAIN
+  )
+  if (cookieCleanup) return cookieCleanup
+
   const { pathname, search } = request.nextUrl
   const { surface, base, remainder, locale, legacy } = readSurface(pathname)
   // Preserve the existing namespace routes for local API handlers; no UI

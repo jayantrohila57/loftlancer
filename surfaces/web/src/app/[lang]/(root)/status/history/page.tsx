@@ -31,7 +31,11 @@ export default async function StatusHistoryPage({ params }: LangPageProps) {
       subtitle={t("historySubtitle")}
       title={t("historyTitle")}
     >
-      <WebStatusPageHistory reports={reports} updatedAt={snapshot.updatedAt} />
+      <WebStatusPageHistory
+        reports={reports}
+        updatedAt={snapshot.updatedAt}
+        reportsAvailable={snapshot.reportsAvailable}
+      />
     </WebStatusPageLayout>
   )
 }

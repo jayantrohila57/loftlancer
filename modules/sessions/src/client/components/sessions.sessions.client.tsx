@@ -257,7 +257,7 @@ export function SecuritySessionsScreen() {
     try {
       await toastManager.promise(
         (async () => {
-          await revokeSession.mutateAsync(selected.token)
+          await revokeSession.mutateAsync(selected.id)
         })(),
         {
           loading: t("signingOutSession"),

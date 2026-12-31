@@ -11,7 +11,7 @@ export function StudioOnboardingPageFooter({
   return (
     <footer
       className={cn(
-        "shrink-0 border-t border-border bg-background px-5 py-4 sm:px-8 lg:px-12",
+        "shrink-0 bg-background px-5 py-4 sm:px-8 lg:px-12",
         className
       )}
     >

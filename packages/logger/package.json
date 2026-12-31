@@ -7,8 +7,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "winston": "^3.17.0",
-    "winston-transport": "^4.9.0"
+    "@opentelemetry/api": "1.9.0",
+    "@packages/observability": "workspace:*",
+    "pino": "10.4.0"
   },
   "devDependencies": {
     "@packages/typescript-config": "workspace:*",

@@ -411,11 +411,12 @@ function StepperDescription({
   )
 }
 
-function StepperNav({ children, className }: React.ComponentProps<"nav">) {
+function StepperNav({ children, className, id }: React.ComponentProps<"nav">) {
   const { activeStep, orientation } = useStepper()
 
   return (
     <nav
+      id={id}
       data-slot="stepper-nav"
       data-state={activeStep}
       data-orientation={orientation}

@@ -15,12 +15,15 @@ import {
   pricingReturnTo,
   startPaidCheckoutFlow,
 } from "@/shared/pricing/web-pricing-checkout-flow"
+import type { PricingPeriod } from "@/shared/pricing/web-pricing-preview"
+import { hasSandboxCheckout } from "@/shared/pricing/web-pricing-preview"
 import type { WebPricingPlanView } from "@/shared/pricing/web-pricing-types"
 
 type CtaKind = "start" | "checkout" | "contact"
 
 export function WebSitePricingCta({
   className,
+  billing,
   kind,
   label,
   paidPlan,
@@ -29,6 +32,7 @@ export function WebSitePricingCta({
   variant,
 }: {
   readonly className: string
+  readonly billing: PricingPeriod
   readonly kind: CtaKind
   readonly label: string
   readonly paidPlan: WebPricingPlanView | null
@@ -38,12 +42,16 @@ export function WebSitePricingCta({
 }) {
   const locale = useLocale()
   const t = useTranslations("pricing")
+  const tPage = useTranslations("pricingPage")
+  const checkoutAvailable = hasSandboxCheckout(paidPlan, billing)
+  const actionLabel = kind === "checkout" ? tPage("sandboxCheckoutCta") : label
   const [session, setSession] = useState<PricingSessionState | null>(null)
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
 
   useEffect(() => {
-    if (kind === "contact") return
+    if (kind === "contact" || (kind === "checkout" && !checkoutAvailable))
+      return
     let cancelled = false
     void readPricingSession().then((state) => {
       if (!cancelled) setSession(state)
@@ -51,7 +59,7 @@ export function WebSitePricingCta({
     return () => {
       cancelled = true
     }
-  }, [kind])
+  }, [kind, checkoutAvailable])
 
   if (kind === "contact") {
     return (
@@ -66,6 +74,14 @@ export function WebSitePricingCta({
     )
   }
 
+  if (kind === "checkout" && !checkoutAvailable) {
+    return (
+      <Button className={className} disabled size={size} variant={variant}>
+        {tPage("sandboxCheckoutUnavailable")}
+      </Button>
+    )
+  }
+
   if (!session) {
     return <Skeleton className={className} />
   }
@@ -74,7 +90,7 @@ export function WebSitePricingCta({
     return (
       <div className="flex w-full flex-col items-center gap-2">
         <Button className={className} disabled size={size} variant={variant}>
-          {label}
+          {actionLabel}
         </Button>
         <p className="min-h-5 text-sm text-destructive" role="alert">
           {t("errorSessionCheck")}
@@ -101,18 +117,7 @@ export function WebSitePricingCta({
     )
   }
 
-  if (!paidPlan) {
-    return (
-      <Button
-        className={className}
-        render={<a href={signInHref} />}
-        size={size}
-        variant={variant}
-      >
-        {label}
-      </Button>
-    )
-  }
+  if (!paidPlan) return null
 
   if (!signedIn) {
     return (
@@ -129,13 +134,13 @@ export function WebSitePricingCta({
         size={size}
         variant={variant}
       >
-        {label}
+        {actionLabel}
       </Button>
     )
   }
 
   async function onPaidClick() {
-    if (!paidPlan) return
+    if (!hasSandboxCheckout(paidPlan, billing)) return
     setMessage(null)
     setPending(true)
     try {
@@ -163,7 +168,7 @@ export function WebSitePricingCta({
         size={size}
         variant={variant}
       >
-        {label}
+        {actionLabel}
       </Button>
       <p className="min-h-5 text-sm text-destructive" role="alert">
         {message}

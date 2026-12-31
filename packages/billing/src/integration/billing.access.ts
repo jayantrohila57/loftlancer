@@ -190,15 +190,19 @@ export async function checkUsage(input: {
 }): Promise<BillingAccessResult> {
   const required = input.required ?? 1
   const key = cacheKey(input.organizationId, input.featureId, required)
-  const cached = readCache(key)
-  if (cached) return cached
-
   const row = await loadEntitlement(input.organizationId)
   if (!row) {
     throw new BillingAccessError(
       "entitlement_missing",
       "Organization entitlements are not ready."
     )
+  }
+
+  // Starter is enforced from authoritative internal entitlement and reservation rows.
+  // Never let a provider response or a stale cache grant free usage.
+  if (row.planTier === "paid") {
+    const cached = readCache(key)
+    if (cached?.planTier === "paid") return cached
   }
 
   const { inGracePeriod } = graceState(row)
@@ -221,7 +225,7 @@ export async function checkUsage(input: {
     }
   }
 
-  if (isAutumnConfigured() && row.autumnCustomerId) {
+  if (row.planTier === "paid" && isAutumnConfigured() && row.autumnCustomerId) {
     const client = getAutumnClient()
     if (client) {
       try {
@@ -252,6 +256,8 @@ export async function checkUsage(input: {
     }
   }
 
+  if (row.planTier === "free" && row.subscriptionStatus !== "active")
+    allowed = false
   const remaining = Math.max(0, included - used)
   const writeBlocked = isWriteBlockedForRow({
     used,
@@ -280,7 +286,7 @@ export async function checkUsage(input: {
     cancelAtPeriodEnd: row.cancelAtPeriodEnd,
     featureId: input.featureId,
   }
-  writeCache(key, result)
+  if (row.planTier === "paid") writeCache(key, result)
   return result
 }
 

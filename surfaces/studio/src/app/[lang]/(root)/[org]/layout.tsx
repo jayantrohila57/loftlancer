@@ -20,7 +20,11 @@ export default async function StudioOrgLayout({
   return (
     <StudioWorkspaceShell
       params={params}
-      organization={{ slug: organization.slug, role: organization.role }}
+      organization={{
+        name: organization.name,
+        slug: organization.slug,
+        role: organization.role,
+      }}
     >
       <StudioRememberOrgCookie slug={org} />
       <Suspense fallback={<ShellAccountLoading />}>{children}</Suspense>

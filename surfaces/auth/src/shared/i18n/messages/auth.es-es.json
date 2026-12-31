@@ -336,6 +336,7 @@
     "organizationInviteRole": "Rol",
     "organizationInviteSubmit": "Enviar invitación",
     "organizationInviteSending": "Enviando invitación…",
+    "onboardingSendInvitation": "Enviar invitación",
     "organizationInviteSent": "Invitación enviada.",
     "organizationInviteSendError": "No se pudo enviar la invitación.",
     "organizationPendingInvitationsTitle": "Invitaciones pendientes",

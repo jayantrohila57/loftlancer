@@ -188,7 +188,7 @@ export function StudioOnboardingRequestAccess({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-6">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       {view === "search" ? (
         <section className="flex min-h-0 flex-1 flex-col">
           <FrameHeader className="relative z-10 flex-col items-start justify-between gap-4 sm:flex-row">
@@ -200,7 +200,7 @@ export function StudioOnboardingRequestAccess({
                 {t("onboardingRequestAccessSearchDescription")}
               </FrameDescription>
             </div>
-            <div className="w-full sm:w-72">
+            <div className="w-full sm:w-80">
               <AdvancedTextField
                 label={
                   <span className="sr-only">
@@ -212,7 +212,7 @@ export function StudioOnboardingRequestAccess({
                 type="search"
                 value={term}
                 onValueChange={setTerm}
-                messages={{ clearSearch: "Clear search" }}
+                messages={{ clearSearch: t("clearSearch") }}
               />
             </div>
           </FrameHeader>
@@ -236,10 +236,21 @@ export function StudioOnboardingRequestAccess({
               {t("loading")}
             </p>
           ) : null}
-          {search.isError ? (
-            <p className="text-sm text-destructive" role="alert">
-              {t("onboardingRequestAccessSearchError")}
-            </p>
+          {search.isError && !search.data ? (
+            <div className="flex flex-wrap items-center gap-2" role="alert">
+              <p className="text-sm text-destructive">
+                {t("onboardingRequestAccessSearchError")}
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={search.isFetching}
+                onClick={() => void search.refetch()}
+              >
+                {t("invitationsRefresh")}
+              </Button>
+            </div>
           ) : null}
           {search.data ? (
             <>
@@ -253,7 +264,7 @@ export function StudioOnboardingRequestAccess({
                   <Badge
                     key={type}
                     size="lg"
-                    className="h-auto rounded-full py-4 pr-2 pl-2 text-sm"
+                    className="h-8 rounded-md px-2.5 text-sm"
                     variant={typeFilter === type ? "default" : "outline"}
                     render={
                       <button
@@ -320,10 +331,21 @@ export function StudioOnboardingRequestAccess({
           {t("loading")}
         </p>
       ) : null}
-      {mine.isError ? (
-        <p className="text-sm text-destructive" role="alert">
-          {t("onboardingRequestAccessError")}
-        </p>
+      {view === "requests" && mine.isError && !mine.data ? (
+        <div className="flex flex-wrap items-center gap-2" role="alert">
+          <p className="text-sm text-destructive">
+            {t("onboardingRequestsRefreshError")}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={mine.isFetching}
+            onClick={() => void refreshRequests()}
+          >
+            {t("invitationsRefresh")}
+          </Button>
+        </div>
       ) : null}
       {view === "requests" && mine.data?.pages[0] ? (
         <StudioOnboardingRequestHistory

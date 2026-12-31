@@ -5,6 +5,8 @@ export type ShellNavLinkComponent = ComponentType<{
   readonly children?: ReactNode
   readonly className?: string
   readonly href: string
+  readonly "aria-current"?: "page"
+  readonly replace?: boolean
 }>
 
 export type ShellAppRouter = {

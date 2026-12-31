@@ -22,6 +22,10 @@ import { useTranslations } from "next-intl"
 import { useCallback, useRef, useState } from "react"
 import { z } from "zod"
 
+import {
+  AI_MONTHLY_CAP_MAX,
+  aiUsageMonthlyCapCreditsFromInput,
+} from "../../utils/validation/ai-usage.limits-alerts.schema"
 import { useAiUsageApi } from "../hooks/ai-usage.api"
 
 function ThresholdRow({
@@ -83,7 +87,6 @@ export function AiUsageLimitsAlertsScreen() {
   const limits = useAiUsageApi.useLimitsAlerts(organizationId)
   const update = useAiUsageApi.useLimitsAlertsUpdate(organizationId)
   const [busy, setBusy] = useState(false)
-  const [capDraft, setCapDraft] = useState<string>("")
   const explicitCapSubmit = useRef(false)
 
   const persist = useCallback(
@@ -150,10 +153,9 @@ export function AiUsageLimitsAlertsScreen() {
     ? t("aiUsageLimitsEmailDeliveryOn")
     : t("aiUsageLimitsEmailDeliveryOff")
   const capValue =
-    capDraft ||
-    (data.monthlySpendCapCredits !== null
+    data.monthlySpendCapCredits !== null
       ? String(data.monthlySpendCapCredits)
-      : "100")
+      : "100"
 
   return (
     <div className="flex flex-col gap-6">
@@ -220,7 +222,7 @@ export function AiUsageLimitsAlertsScreen() {
             void persist({
               monthlySpendCapEnabled: enabled,
               monthlySpendCapCredits: enabled
-                ? Number.parseInt(capValue, 10) || 100
+                ? (aiUsageMonthlyCapCreditsFromInput(capValue) ?? 100)
                 : null,
             })
           }
@@ -229,13 +231,12 @@ export function AiUsageLimitsAlertsScreen() {
           <FormKit
             key={`${organizationId}:${data.monthlySpendCapCredits ?? "none"}`}
             schema={z.object({
-              cap: z.string().refine(
-                (value) => {
-                  const cap = Number.parseInt(value, 10)
-                  return Number.isFinite(cap) && cap >= 1
-                },
-                { message: t("aiUsageLimitsMonthlyCapCreditsHelp") }
-              ),
+              cap: z
+                .string()
+                .refine(
+                  (value) => aiUsageMonthlyCapCreditsFromInput(value) !== null,
+                  { message: t("aiUsageLimitsMonthlyCapCreditsHelp") }
+                ),
             })}
             defaultValues={{ cap: capValue }}
             isPending={busy || update.isPending}
@@ -265,8 +266,8 @@ export function AiUsageLimitsAlertsScreen() {
             }}
             onSubmit={async ({ cap: value }) => {
               if (readOnly || busy || update.isPending) return
-              const cap = Number.parseInt(value, 10)
-              if (!Number.isFinite(cap) || cap < 1) return
+              const cap = aiUsageMonthlyCapCreditsFromInput(value)
+              if (cap === null) return
               await persist(
                 {
                   monthlySpendCapEnabled: true,
@@ -288,6 +289,9 @@ export function AiUsageLimitsAlertsScreen() {
                       label={t("aiUsageLimitsMonthlyCapCredits")}
                       description={t("aiUsageLimitsMonthlyCapCreditsHelp")}
                       min={1}
+                      max={AI_MONTHLY_CAP_MAX}
+                      step={1}
+                      required
                       name={field.name}
                       ref={field.ref}
                       onBlur={field.onBlur}
@@ -303,16 +307,9 @@ export function AiUsageLimitsAlertsScreen() {
                         formState.isSubmitting
                       }
                       error={fieldState.error?.message}
-                      onValueChange={(next) => {
-                        const value = next === null ? "" : String(next)
-                        setCapDraft(value)
-                        field.onChange(
-                          value ||
-                            (data.monthlySpendCapCredits !== null
-                              ? String(data.monthlySpendCapCredits)
-                              : "100")
-                        )
-                      }}
+                      onValueChange={(next) =>
+                        field.onChange(next === null ? "" : String(next))
+                      }
                     />
                   )}
                 />

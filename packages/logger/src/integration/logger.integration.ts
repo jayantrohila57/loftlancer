@@ -1,47 +1,24 @@
 import { AsyncLocalStorage } from "node:async_hooks"
 import type { Writable } from "node:stream"
-import winston from "winston"
+import type { Span } from "@opentelemetry/api"
+import { SpanStatusCode, trace } from "@opentelemetry/api"
+import { withSpan } from "@packages/observability"
+import pino from "pino"
 import type {
   LogContext,
   LogFields,
   Logger,
   LogLevel,
 } from "../types/logger.types"
-import { safeFields } from "../utils/logger.fields"
+import { safeEventName, safeFields } from "../utils/logger.fields"
 import {
-  formatDevEventMessage,
   formatDevLogFields,
+  formatRuntimeDevLine,
   isDevLogging,
+  runtimeLogFields,
 } from "../utils/logger.format"
-import { BetterStackTransport } from "./logger.better-stack"
-
-function queryFromRequestUrl(url: URL): Record<string, string> | undefined {
-  if ([...url.searchParams.keys()].length === 0) return undefined
-  return Object.fromEntries(url.searchParams.entries())
-}
-
-function headersFromHeaders(headers: Headers): Record<string, string> {
-  const result: Record<string, string> = {}
-  headers.forEach((value, key) => {
-    result[key] = value
-  })
-  return result
-}
-
-async function devRequestInput(request: Request): Promise<unknown> {
-  const contentType = request.headers.get("content-type") ?? ""
-  if (!contentType.includes("json")) return undefined
-  try {
-    const text = await request.clone().text()
-    if (!text) return undefined
-    return JSON.parse(text) as unknown
-  } catch {
-    return undefined
-  }
-}
 
 const logContext = new AsyncLocalStorage<LogContext>()
-
 export function runWithLogContext<T>(
   context: LogContext,
   callback: () => T
@@ -51,9 +28,40 @@ export function runWithLogContext<T>(
     callback
   )
 }
-
 export function getLogContext(): LogContext | undefined {
   return logContext.getStore()
+}
+
+/** Only generated trace metadata; no headers or identifiers from request data. */
+function currentTraceFields(): LogContext {
+  const active = trace.getActiveSpan()?.spanContext()
+  return active
+    ? safeFields({ traceId: active.traceId, spanId: active.spanId })
+    : {}
+}
+
+/** Correlate a single operational span with server logs. Context comes only from
+ * generated identifiers and explicitly allowlisted developer labels. */
+export function withLoggedOperation<T>(
+  name: string,
+  context: LogFields,
+  callback: (span: Span) => Promise<T> | T
+): Promise<T> {
+  const existing = getLogContext()
+  const requestId = existing?.requestId ?? crypto.randomUUID()
+  const correlationId = existing?.correlationId ?? requestId
+  const fields = safeFields({ ...context, requestId, correlationId })
+  return runWithLogContext(fields, () =>
+    withSpan(name, callback, {
+      attributes: {
+        "app.name": fields.app ?? "loftlancer",
+        "app.module": fields.module ?? "server",
+        "app.procedure": fields.procedure ?? name,
+        "app.request_id": requestId,
+        "app.correlation_id": correlationId,
+      },
+    })
+  )
 }
 
 export function withRequestLogging(
@@ -61,88 +69,137 @@ export function withRequestLogging(
   route: string,
   handler: (request: Request) => Response | Promise<Response>
 ): (request: Request) => Promise<Response> {
-  return async (request) =>
-    runWithLogContext({ app, requestId: crypto.randomUUID() }, async () => {
-      const started = Date.now()
-      const url = new URL(request.url)
-      const devFields = isDevLogging()
-        ? {
-            query: queryFromRequestUrl(url),
-            headers: headersFromHeaders(request.headers),
-            input: await devRequestInput(request),
+  return async (request) => {
+    return withLoggedOperation(
+      app === "auth" ? "auth.request" : "app.request",
+      { app, procedure: route },
+      async (span) => {
+        const started = Date.now()
+        logger.info("api.started", {
+          procedure: route,
+          httpMethod: request.method,
+        })
+        try {
+          const response = await handler(request)
+          span.setAttribute("http.response.status_code", response.status)
+          if (response.status >= 500)
+            span.setStatus({ code: SpanStatusCode.ERROR })
+          span.setAttribute(
+            "app.outcome",
+            response.status >= 500
+              ? "error"
+              : response.status >= 400
+                ? "failed"
+                : "success"
+          )
+          const fields: LogFields = {
+            procedure: route,
+            httpMethod: request.method,
+            statusCode: response.status,
+            durationMs: Date.now() - started,
+            outcome:
+              response.status >= 500
+                ? "error"
+                : response.status >= 400
+                  ? "failed"
+                  : "success",
           }
-        : {}
-      logger.info("api.started", {
-        procedure: route,
-        httpMethod: request.method,
-        ...devFields,
-      })
-      try {
-        const response = await handler(request)
-        const completedFields = isDevLogging()
-          ? { headers: headersFromHeaders(response.headers) }
-          : {}
-        logger.info("api.completed", {
-          procedure: route,
-          httpMethod: request.method,
-          statusCode: response.status,
-          durationMs: Date.now() - started,
-          outcome: response.status < 400 ? "success" : "failed",
-          ...completedFields,
-        })
-        return response
-      } catch (error) {
-        logger.error("api.failed", {
-          procedure: route,
-          httpMethod: request.method,
-          outcome: "error",
-          durationMs: Date.now() - started,
-        })
-        throw error
+          if (response.status >= 500) logger.error("api.completed", fields)
+          else if (response.status >= 400) logger.warn("api.completed", fields)
+          else logger.info("api.completed", fields)
+          return response
+        } catch (error) {
+          logger.error("api.failed", {
+            procedure: route,
+            httpMethod: request.method,
+            outcome: "error",
+            errorCode: "INTERNAL_ERROR",
+            durationMs: Date.now() - started,
+          })
+          throw error
+        }
       }
-    })
+    )
+  }
 }
 
-/** Server-only structured logging. Events and field values must not contain user content or secrets. */
+/** Pino JSON -> native console method for Vercel severity. No external log sink. */
+function writeConsoleLine(line: string): void {
+  const entry = JSON.parse(line) as LogFields & {
+    level: LogLevel
+    message: string
+    timestamp: string
+  }
+  const emit =
+    entry.level === "error"
+      ? console.error
+      : entry.level === "warn"
+        ? console.warn
+        : entry.level === "debug"
+          ? console.debug
+          : console.info
+  if (isDevLogging()) {
+    const fields = runtimeLogFields(entry)
+    const message = formatRuntimeDevLine(
+      entry.level,
+      entry.message,
+      entry.timestamp
+    )
+    if (Object.keys(fields).length > 0)
+      emit(message, formatDevLogFields(fields))
+    else emit(message)
+  } else emit(line.trimEnd())
+}
+
+/** Server-only Pino structured logging; fields/event allowlisted before transport. */
 export function createLogger(
   options: { level?: LogLevel; stream?: Writable; context?: LogContext } = {}
 ): Logger {
-  const transport = options.stream
-    ? new winston.transports.Stream({ stream: options.stream })
-    : new winston.transports.Console()
-  const transports: winston.transport[] = [transport]
-  if (!options.stream && process.env.BETTER_STACK_SOURCE_TOKEN) {
-    transports.push(new BetterStackTransport())
-  }
-  const pretty = isDevLogging() && !options.stream
-  const backend = winston.createLogger({
-    level: options.level ?? "info",
-    format: pretty
-      ? winston.format.combine(
-          winston.format.timestamp(),
-          winston.format.colorize({ level: true }),
-          winston.format.printf(
-            ({ level, message, timestamp, ...fields }) =>
-              `${timestamp as string} ${level as string} ${formatDevEventMessage(message as string)}${
-                Object.keys(fields).length > 0
-                  ? `\n${formatDevLogFields(fields as LogFields)}`
-                  : ""
-              }`
-          )
-        )
-      : winston.format.combine(
-          winston.format.timestamp(),
-          winston.format.json()
-        ),
-    transports,
-  })
+  const destination = options.stream ?? { write: writeConsoleLine }
+  const backend = pino(
+    {
+      // Opt-in debug verbosity only; essential info/warn/error never disabled.
+      level:
+        options.level ??
+        (process.env.OBSERVABILITY_LOG_DETAIL_ENABLED === "1"
+          ? "debug"
+          : "info"),
+      base: null,
+      messageKey: "message",
+      timestamp: () => `,"timestamp":"${new Date().toISOString()}"`,
+      formatters: { level: (label) => ({ level: label }) },
+      redact: {
+        paths: [
+          "err",
+          "error",
+          "req",
+          "res",
+          "body",
+          "headers",
+          "query",
+          "input",
+          "output",
+          "password",
+          "token",
+          "authorization",
+          "cookie",
+        ],
+        remove: true,
+      },
+    },
+    destination
+  )
   function scoped(context: LogContext): Logger {
     const log = (level: LogLevel, event: string, fields: LogFields = {}) => {
-      backend.log({
-        ...safeFields({ ...logContext.getStore(), ...context, ...fields }),
-        level,
-        message: event,
+      const entry = safeFields({
+        ...context,
+        ...fields,
+        ...logContext.getStore(),
+        traceId: undefined,
+        spanId: undefined,
+        ...currentTraceFields(),
       })
+      backend[level](entry, safeEventName(event))
     }
     return {
       child: (more) => scoped(safeFields({ ...context, ...more })),
@@ -154,10 +211,7 @@ export function createLogger(
   }
   return scoped(safeFields(options.context ?? {}))
 }
-
 export const logger = createLogger()
-
-/** Called by each application's Next.js server error hook. */
 export function logRequestError(
   app: string,
   error: unknown,
@@ -176,3 +230,5 @@ export function logRequestError(
     routeType: context.routeType,
   })
 }
+
+export { emitOperationalMetric } from "@packages/observability/metrics-server"

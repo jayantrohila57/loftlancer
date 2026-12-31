@@ -22,6 +22,11 @@ to write entries.
 
 ## [Unreleased]
 
+### Changed
+
+- Present personal account and organization settings in separate, responsive workspace dialogs while retaining their existing routes and permissions.
+- Show the Loftlancer mark in the signed-in sidebar with its collapse control at the bottom.
+
 ## [0.1.1] - 2026-12-27
 
 ### Changed

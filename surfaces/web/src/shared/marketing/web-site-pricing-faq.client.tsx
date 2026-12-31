@@ -104,7 +104,7 @@ export function WebSitePricingFaqClient() {
         type="search"
         value={searchQuery}
         onValueChange={setSearchQuery}
-        messages={{ clearSearch: "Clear search" }}
+        messages={{ clearSearch: t("faqClearSearch") }}
       />
 
       <div className="grid w-full gap-6 md:grid-cols-[3fr_5fr] md:gap-12">
@@ -118,6 +118,7 @@ export function WebSitePricingFaqClient() {
 
             return (
               <Button
+                aria-pressed={isActive}
                 className={cn(
                   "h-9 shrink-0 justify-start gap-2 px-3 font-normal",
                   isActive && "bg-muted/50 text-foreground"
@@ -142,20 +143,32 @@ export function WebSitePricingFaqClient() {
 
           <div
             className="w-full"
-            style={{ minHeight: `${accordionMinHeightRem}rem` }}
+            style={
+              filteredItems.length
+                ? { minHeight: `${accordionMinHeightRem}rem` }
+                : undefined
+            }
           >
-            <Accordion className="w-full" key={activeCategory}>
-              {filteredItems.map((item, index) => (
-                <AccordionItem key={item.question} value={`faq-${index}`}>
-                  <AccordionTrigger className="text-base text-foreground hover:no-underline">
-                    {item.question}
-                  </AccordionTrigger>
-                  <AccordionPanel>
-                    <p className="leading-relaxed text-pretty">{item.answer}</p>
-                  </AccordionPanel>
-                </AccordionItem>
-              ))}
-            </Accordion>
+            {filteredItems.length === 0 ? (
+              <p role="status" className="text-sm text-muted-foreground">
+                {t("faqNoResults")}
+              </p>
+            ) : (
+              <Accordion className="w-full" key={activeCategory}>
+                {filteredItems.map((item, index) => (
+                  <AccordionItem key={item.question} value={`faq-${index}`}>
+                    <AccordionTrigger className="text-base text-foreground hover:no-underline">
+                      {item.question}
+                    </AccordionTrigger>
+                    <AccordionPanel>
+                      <p className="leading-relaxed text-pretty">
+                        {item.answer}
+                      </p>
+                    </AccordionPanel>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            )}
           </div>
         </div>
       </div>

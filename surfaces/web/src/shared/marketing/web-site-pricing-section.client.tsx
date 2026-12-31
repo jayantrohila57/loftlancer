@@ -3,11 +3,13 @@
 import { Badge } from "@packages/ui/components/badge"
 import { PricingCard } from "@packages/ui/components/pricing-card"
 import { Tabs, TabsList, TabsTab } from "@packages/ui/components/tabs"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { WebSitePricingComparisonClient } from "@/shared/marketing/web-site-pricing-comparison.client"
 import { WebSitePricingCta } from "@/shared/marketing/web-site-pricing-cta.client"
 import { WebSitePricingFaqClient } from "@/shared/marketing/web-site-pricing-faq.client"
+import type { PricingPeriod } from "@/shared/pricing/web-pricing-preview"
+import { sandboxCheckoutPrice } from "@/shared/pricing/web-pricing-preview"
 import type { WebPricingPlanView } from "@/shared/pricing/web-pricing-types"
 
 const PRICING_TIERS = [
@@ -18,7 +20,6 @@ const PRICING_TIERS = [
 ] as const
 
 type PricingTierId = (typeof PRICING_TIERS)[number]["id"]
-type BillingPeriod = "monthly" | "yearly"
 
 export interface WebSitePricingSectionClientProps {
   readonly paidPlan: WebPricingPlanView | null
@@ -47,7 +48,9 @@ export function WebSitePricingSectionClient({
   signInHref,
 }: WebSitePricingSectionClientProps) {
   const t = useTranslations("pricingPage")
-  const [billing, setBilling] = useState<BillingPeriod>("monthly")
+  const locale = useLocale()
+  const [billing, setBilling] = useState<PricingPeriod>("monthly")
+  const sandboxPrice = sandboxCheckoutPrice(paidPlan, billing, locale)
 
   return (
     <section className="mx-auto flex w-full flex-col items-center gap-10 px-4 py-8 sm:px-6 md:py-12">
@@ -100,7 +103,11 @@ export function WebSitePricingSectionClient({
           const monthlyPrice = t(tierPath(tierId, "priceMonthly"))
           const yearlyPrice = t(tierPath(tierId, "priceYearly"))
           const displayPrice =
-            billing === "monthly" ? monthlyPrice : yearlyPrice
+            tierId === "pro" && sandboxPrice !== null
+              ? sandboxPrice
+              : billing === "monthly"
+                ? monthlyPrice
+                : yearlyPrice
           const periodLabel =
             billing === "monthly" ? t("perMonth") : t("perYear")
 
@@ -119,6 +126,7 @@ export function WebSitePricingSectionClient({
                 action={
                   <WebSitePricingCta
                     className="w-full"
+                    billing={billing}
                     kind={
                       contactSales
                         ? "contact"
@@ -142,6 +150,7 @@ export function WebSitePricingSectionClient({
       <div className="w-full self-start border-t border-border/60 pt-10">
         <WebSitePricingComparisonClient
           billing={billing}
+          sandboxPrice={sandboxPrice}
           paidPlan={paidPlan}
           signInHref={signInHref}
         />

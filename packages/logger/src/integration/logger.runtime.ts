@@ -4,7 +4,7 @@ import type {
   Logger,
   LogLevel,
 } from "../types/logger.types"
-import { safeFields } from "../utils/logger.fields"
+import { safeEventName, safeFields } from "../utils/logger.fields"
 import {
   formatDevLogFields,
   formatRuntimeDevLine,
@@ -12,13 +12,15 @@ import {
   runtimeLogFields,
 } from "../utils/logger.format"
 
-/** Runtime-safe JSON output for browser and Edge, where Winston cannot run. */
+/** Runtime-safe JSON output for browser and Edge, where the Node.js Pino transport cannot run. */
 export function createRuntimeLogger(context: LogContext = {}): Logger {
   const log = (level: LogLevel, message: string, fields: LogFields = {}) => {
+    if (level === "debug" && !isDevLogging()) return
+    const event = safeEventName(message)
     const entry = {
       ...safeFields({ ...context, ...fields }),
       level,
-      message,
+      message: event,
       timestamp: new Date().toISOString(),
     }
     const emit =
@@ -31,7 +33,7 @@ export function createRuntimeLogger(context: LogContext = {}): Logger {
             : console.debug
     if (isDevLogging()) {
       const fields = runtimeLogFields(entry)
-      const line = formatRuntimeDevLine(level, message, entry.timestamp)
+      const line = formatRuntimeDevLine(level, event, entry.timestamp)
       if (Object.keys(fields).length > 0) emit(line, formatDevLogFields(fields))
       else emit(line)
       return

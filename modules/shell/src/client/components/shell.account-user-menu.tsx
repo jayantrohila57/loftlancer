@@ -29,7 +29,11 @@ import { useEffect, useRef, useState } from "react"
 
 const api = { auth: authSessionApi }
 
-function AccountUserMenuContent() {
+function AccountUserMenuContent({
+  onOpenAccount,
+}: {
+  readonly onOpenAccount?: () => void
+}) {
   const t = useTranslations("ui")
 
   const [mounted, setMounted] = useState(false)
@@ -106,10 +110,17 @@ function AccountUserMenuContent() {
           </div>
         </div>
         <MenuSeparator />
-        <MenuLinkItem href={accountUrl}>
-          <UserRound />
-          {t("account")}
-        </MenuLinkItem>
+        {onOpenAccount ? (
+          <MenuItem onClick={onOpenAccount}>
+            <UserRound />
+            {t("account")}
+          </MenuItem>
+        ) : (
+          <MenuLinkItem href={accountUrl}>
+            <UserRound />
+            {t("account")}
+          </MenuLinkItem>
+        )}
         <MenuItem closeOnClick={false} disabled={signingOut} onClick={signOut}>
           {signingOut ? <Spinner className="size-4" /> : <LogOut />}
           {signingOut ? t("signingOut") : t("signOut")}
@@ -119,10 +130,14 @@ function AccountUserMenuContent() {
   )
 }
 
-export function AccountUserMenu() {
+export function AccountUserMenu({
+  onOpenAccount,
+}: {
+  readonly onOpenAccount?: () => void
+}) {
   return (
     <QueryProvider>
-      <AccountUserMenuContent />
+      <AccountUserMenuContent onOpenAccount={onOpenAccount} />
     </QueryProvider>
   )
 }

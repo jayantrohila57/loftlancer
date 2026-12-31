@@ -75,16 +75,13 @@ export async function aiUsageLimitsAlertsUpdateService(input: {
   isOrgOwner: boolean
   payload: z.infer<typeof aiUsageLimitsAlertsUpdatePayloadSchema>
 }) {
-  const db = await assertOrgEntitlementReady(input.organizationId)
-  if (
-    input.payload.monthlySpendCapEnabled &&
-    input.payload.monthlySpendCapCredits === null
-  ) {
-    throw new ORPCError("BAD_REQUEST", {
-      message: "Set a monthly credit cap when the cap is enabled.",
-      data: { code: "INVALID_INPUT" },
+  if (!input.isOrgOwner) {
+    throw new ORPCError("FORBIDDEN", {
+      message: "Only organization owners can change AI usage alerts.",
+      data: { code: "rbac.org_owner_required" },
     })
   }
+  const db = await assertOrgEntitlementReady(input.organizationId)
   const policy = await upsertOrgAiUsagePolicy({
     db,
     organizationId: input.organizationId,

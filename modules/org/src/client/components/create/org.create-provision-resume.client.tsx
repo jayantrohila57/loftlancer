@@ -7,9 +7,11 @@ import { Button } from "@packages/ui/components/button"
 import { Spinner } from "@packages/ui/components/spinner"
 import { toastManager } from "@packages/ui/components/toast"
 import { useTranslations } from "next-intl"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import { isOrganizationOwnerRole } from "../../../utils/org.member-role"
+import type { OrgProvisioningOverview } from "../../../utils/org.provisioning-readiness"
+import { isOrgProvisioningReady } from "../../../utils/org.provisioning-readiness"
 import { readActiveOrganizationId } from "../../../utils/org.session"
 import { useOrgListOrganizations } from "../../hooks/org.hook.list-organizations"
 import {
@@ -20,19 +22,11 @@ import {
 import { switchActiveOrganization } from "../../utils/org.switch-active.client"
 import { useOrgAppPaths } from "../org.app-paths.client"
 
-type BillingOverviewShape = {
-  provisioningStep: string
-  autumnBound: boolean
-}
-
-async function readBillingOverview(): Promise<BillingOverviewShape | null> {
+async function readBillingOverview(): Promise<OrgProvisioningOverview | null> {
   return withClientRetry(async () => {
     const result = await securityRpc.security.billing.overview()
     if (result.status !== "success" || !result.data) return null
-    return {
-      provisioningStep: result.data.provisioningStep,
-      autumnBound: result.data.autumnBound,
-    }
+    return result.data
   })
 }
 
@@ -46,35 +40,40 @@ async function resumeOrgProvisioning() {
   })
 }
 
-function provisioningIncomplete(overview: BillingOverviewShape | null) {
-  if (!overview) return false
-  return overview.provisioningStep !== "complete" || !overview.autumnBound
-}
-
 export function useOrgCreateProvisionResume() {
   const organizationId = useOrgSessionActiveId()
   const orgResolving = useOrgSessionActiveIdPending()
   const { role, isPending: rolePending } = useOrgActiveMemberRole()
   const { data: organizations, isPending: orgsPending } =
     useOrgListOrganizations()
-  const [overview, setOverview] = useState<BillingOverviewShape | null>(null)
+  const [overview, setOverview] = useState<OrgProvisioningOverview | null>(null)
   const [checking, setChecking] = useState(false)
+  const [checkedOrganization, setCheckedOrganization] = useState<string | null>(
+    null
+  )
 
+  const requestVersion = useRef(0)
   const isOwner = Boolean(role && isOrganizationOwnerRole(role))
 
   const loadOverview = useCallback(async () => {
+    const version = ++requestVersion.current
     if (!organizationId) {
       setOverview(null)
+      setCheckedOrganization(null)
       return
     }
     setChecking(true)
     try {
       const data = await readBillingOverview()
-      setOverview(data)
+      if (version === requestVersion.current)
+        setOverview(data?.organizationId === organizationId ? data : null)
     } catch {
-      setOverview(null)
+      if (version === requestVersion.current) setOverview(null)
     } finally {
-      setChecking(false)
+      if (version === requestVersion.current) {
+        setCheckedOrganization(organizationId)
+        setChecking(false)
+      }
     }
   }, [organizationId])
 
@@ -104,11 +103,21 @@ export function useOrgCreateProvisionResume() {
     !orgsPending &&
     !rolePending &&
     Boolean(organizationId) &&
-    (checking || provisioningIncomplete(overview))
+    !checking &&
+    overview?.organizationId === organizationId &&
+    !isOrgProvisioningReady(overview)
 
   return {
     showResume,
-    checking,
+    checking:
+      orgResolving ||
+      orgsPending ||
+      rolePending ||
+      Boolean(
+        isOwner &&
+          organizationId &&
+          (checking || checkedOrganization !== organizationId)
+      ),
     organizationId,
     organizations,
     overview,
@@ -220,6 +229,17 @@ export function OrgCreateScreenProvisionerGate({
     }).catch(() => {})
   }, [resume.organizationId, resume.showResume, session, t])
 
+  if (resume.checking) {
+    return (
+      <div
+        role="status"
+        className="flex min-h-24 items-center justify-center gap-2 text-sm text-muted-foreground"
+      >
+        <Spinner aria-hidden="true" />
+        {t("loading")}
+      </div>
+    )
+  }
   if (resume.showResume && resume.organizationId) {
     return (
       <OrgCreateProvisionResume

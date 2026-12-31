@@ -1090,18 +1090,136 @@
     "close": "Cerrar"
   },
   "pricingPage": {
-    "sandboxNotice": "Vista previa antes del lanzamiento. Los precios mostrados son orientativos; el proceso de prueba utiliza los precios del entorno de pruebas. No se realizarán cargos reales.",
+    "sandboxNotice": "Vista previa antes del lanzamiento. Pro muestra el precio de pruebas configurado para los periodos de facturación disponibles. Los demás precios son ilustrativos y los periodos no disponibles son solo una vista previa. No se realizarán cargos reales.",
     "eyebrow": "Planes",
     "title": "Precios que crecen con tu trabajo con clientes",
     "subtitle": "Empieza a planificar y validar el alcance gratis. Mejora cuando necesites más proyectos activos, asientos de cliente y herramientas de entrega.",
+    "sandboxCheckoutCta": "Pago de prueba",
+    "sandboxCheckoutUnavailable": "Solo vista previa",
+    "faqClearSearch": "Borrar búsqueda",
+    "faqNoResults": "No hay preguntas coincidentes. Prueba otra búsqueda o tema.",
     "billingToggleLabel": "Periodo de facturación",
     "billingMonthly": "Mensual",
     "billingYearly": "Anual",
-    "yearlySaveBadge": "−20 %",
-    "billingNote": "La facturación anual incluye un 20 % de descuento en los planes de pago.",
+    "yearlySaveBadge": "Vista previa",
+    "billingNote": "Los precios anuales son ilustrativos hasta que esté disponible un plan de facturación correspondiente.",
     "perMonth": "/mes",
     "perYear": "/año",
     "popularBadge": "Más popular",
+    "comparisonLabels": [
+      {
+        "source": "Platform",
+        "label": "Plataforma"
+      },
+      {
+        "source": "Usage",
+        "label": "Uso"
+      },
+      {
+        "source": "Limited",
+        "label": "Limitado"
+      },
+      {
+        "source": "Standard",
+        "label": "Estándar"
+      },
+      {
+        "source": "4× Pro",
+        "label": "4× Pro"
+      },
+      {
+        "source": "Custom",
+        "label": "Personalizado"
+      },
+      {
+        "source": "Active projects",
+        "label": "Proyectos activos"
+      },
+      {
+        "source": "Agent-ready work breakdowns",
+        "label": "Desglose de trabajo para agentes"
+      },
+      {
+        "source": "Scope templates & versioning",
+        "label": "Plantillas de alcance y versiones"
+      },
+      {
+        "source": "Integrations & webhooks",
+        "label": "Integraciones y webhooks"
+      },
+      {
+        "source": "Collaboration",
+        "label": "Colaboración"
+      },
+      {
+        "source": "Team seats",
+        "label": "Puestos del equipo"
+      },
+      {
+        "source": "1 (+ add-ons)",
+        "label": "1 (+ complementos)"
+      },
+      {
+        "source": "Up to 10",
+        "label": "Hasta 10"
+      },
+      {
+        "source": "Unlimited",
+        "label": "Ilimitado"
+      },
+      {
+        "source": "Shared workspaces",
+        "label": "Espacios de trabajo compartidos"
+      },
+      {
+        "source": "Client portal branding",
+        "label": "Marca del portal del cliente"
+      },
+      {
+        "source": "Audit trail & approvals",
+        "label": "Registro de auditoría y aprobaciones"
+      },
+      {
+        "source": "SSO & advanced security",
+        "label": "SSO y seguridad avanzada"
+      },
+      {
+        "source": "Support",
+        "label": "Soporte"
+      },
+      {
+        "source": "Email support",
+        "label": "Soporte por correo"
+      },
+      {
+        "source": "Priority support SLA",
+        "label": "SLA de soporte prioritario"
+      },
+      {
+        "source": "48h",
+        "label": "48 h"
+      },
+      {
+        "source": "24h",
+        "label": "24 h"
+      },
+      {
+        "source": "4h",
+        "label": "4 h"
+      },
+      {
+        "source": "1h",
+        "label": "1 h"
+      },
+      {
+        "source": "Dedicated success manager",
+        "label": "Gestor de éxito dedicado"
+      },
+      {
+        "source": "Custom contracts & compliance",
+        "label": "Contratos y cumplimiento personalizados"
+      }
+    ],
     "comparisonTitle": "Compara las funciones de cada plan",
     "comparisonDescription": "Consulta qué incluye cada plan: límites de proyectos, herramientas de colaboración y tiempos de respuesta del soporte.",
     "comparisonIncluded": "Incluido",
@@ -1131,17 +1249,17 @@
     "faqItems": [
       {
         "question": "¿Cuándo se me cobra?",
-        "answer": "Los planes de pago se cobran al inicio de cada periodo—mensual o anual, según lo que elijas. Starter sigue siendo gratis hasta que mejores el plan. Las facturas y recibos están en la configuración de facturación de tu cuenta.",
+        "answer": "Esta es una vista previa antes del lanzamiento. Solo se pueden probar los periodos de facturación configurados; no se realizarán cargos reales. Las condiciones definitivas se mostrarán antes de la compra.",
         "category": "billing"
       },
       {
         "question": "¿Hay prueba gratis en Pro?",
-        "answer": "Sí. Pro incluye 14 días de prueba con todas las funciones Pro. No hace falta tarjeta para empezar con Starter; puedes añadir el pago cuando quieras pasar a de pago tras la prueba.",
+        "answer": "La prueba de Pro aún no está confirmada para el lanzamiento. Puedes usar Starter gratis y explorar el pago de prueba disponible.",
         "category": "gettingStarted"
       },
       {
         "question": "¿Necesito tarjeta para usar Starter?",
-        "answer": "No. Starter es gratis sin método de pago. Añade datos de facturación solo cuando mejores a un plan de pago o cuando una prueba Pro pase a suscripción de pago.",
+        "answer": "No. Starter es gratuito y no requiere un método de pago. Las condiciones definitivas del plan de pago se mostrarán antes de suscribirte.",
         "category": "gettingStarted"
       },
       {
@@ -1275,18 +1393,40 @@
     "subtitle": "Disponibilidad en vivo del sitio, las aplicaciones y la API de Loftlancer. Las barras de tiempo activo se actualizan aproximadamente cada minuto.",
     "historyTitle": "Historial de estado",
     "historySubtitle": "Incidencias anteriores y mantenimientos programados de los servicios de Loftlancer.",
+    "statusNavigation": "Estado",
+    "timezoneLabel": "Zona horaria",
+    "timezoneOptions": {
+      "newYork": "Nueva York",
+      "chicago": "Chicago",
+      "denver": "Denver",
+      "losAngeles": "Los Ángeles",
+      "utc": "UTC",
+      "london": "Londres",
+      "paris": "París",
+      "kolkata": "Kolkata",
+      "tokyo": "Tokio"
+    },
     "overviewTab": "Resumen",
     "historyTab": "Historial",
-    "updatedPrefix": "Actualizado",
-    "updatedAtEmpty": "Actualizado: —",
+    "updatedPrefix": "Última actualización de la página del proveedor",
+    "updatedAtEmpty": "Última actualización de la página del proveedor: —",
     "daysLabel": "90 días",
-    "noIncidentsTitle": "No hay incidencias activas",
-    "noIncidentsBody": "No conocemos incidencias publicadas que afecten a nuestros servicios.",
+    "reportsUnavailableTitle": "Informes de incidencias no disponibles",
+    "reportsUnavailableBody": "No se han podido recuperar los informes de incidencias; esto no significa que no haya incidencias.",
+    "retiredMonitorNotice": "El monitor retirado de Consola se ha excluido de la supervisión de los servicios actuales. El estado general del proveedor puede ser incierto hasta que se concilie el monitor anterior.",
+    "groupStatus": {
+      "operational": "Operativo",
+      "degraded": "Degradado",
+      "outage": "Interrupción",
+      "unknown": "Desconocido"
+    },
+    "noIncidentsTitle": "No hay informes de incidencias activas publicados",
+    "noIncidentsBody": "El proveedor no ha devuelto informes de incidencias activas. El estado de los monitores puede ser diferente.",
     "incidentsTitle": "Incidencias",
     "incidentStatusAt": "{status} · {time}",
     "updatedUnavailable": "—",
-    "historyEmptyTitle": "Sin historial de incidencias",
-    "historyEmptyBody": "Los informes resueltos y de mantenimiento aparecerán aquí cuando Better Stack reciba un token de API válido.",
+    "historyEmptyTitle": "No hay historial de incidencias",
+    "historyEmptyBody": "El proveedor no ha devuelto un historial de incidencias.",
     "historyIncidentRange": "{status} · {start} – {end}",
     "historyOngoing": "en curso",
     "bannerOperationalTitle": "Todos los sistemas operativos",
@@ -1296,7 +1436,7 @@
     "bannerOutageTitle": "Interrupción del servicio",
     "bannerOutageDescription": "Uno o más servicios de Loftlancer no están disponibles.",
     "bannerUnknownTitle": "Estado no disponible",
-    "bannerUnknownDescription": "No pudimos cargar datos de monitorización en vivo. Vuelve a intentarlo pronto.",
+    "bannerUnknownDescription": "No se ha podido confirmar el estado de los servicios en directo. Se muestran los resultados de cada monitor cuando están disponibles.",
     "groups": {
       "website": "Sitio web",
       "auth": "Auth",

@@ -8,6 +8,7 @@ import {
   studioOrgPath,
 } from "@/shared/org/studio-org.paths"
 import { completeJoinOnboarding } from "./studio-onboarding.actions.server"
+import { useStudioOnboardingPlanSelection } from "./studio-onboarding-plan-selection.client"
 
 export function StudioOnboardingJoinFinish({
   organizations,
@@ -16,6 +17,7 @@ export function StudioOnboardingJoinFinish({
 }) {
   const t = useTranslations("ui")
   const locale = useLocale()
+  const { pending, setPending } = useStudioOnboardingPlanSelection()
   const schema = z.object({
     organization: z
       .string()
@@ -28,16 +30,25 @@ export function StudioOnboardingJoinFinish({
   return (
     <FormKit
       id="join-onboarding-finish"
-      className="flex min-h-0 flex-1 flex-col"
+      className="flex min-h-0 w-full max-w-2xl flex-1 flex-col"
       lang={locale}
       schema={schema}
       defaultValues={{ organization: organizations[0]?.id ?? "" }}
       fallbackError={t("operationFailed")}
+      isPending={pending}
+      mapServerError={() => ({ form: t("operationFailed") })}
       onSubmit={async ({ organization }) => {
-        const result = await completeJoinOnboarding(locale, organization)
-        window.location.replace(
-          studioAbsolutePath(locale, studioOrgPath(result.slug))
-        )
+        if (pending) return
+        setPending(true)
+        try {
+          const result = await completeJoinOnboarding(locale, organization)
+          window.location.replace(
+            studioAbsolutePath(locale, studioOrgPath(result.slug))
+          )
+        } catch {
+          setPending(false)
+          throw new Error(t("operationFailed"))
+        }
       }}
     >
       {({ register, control, watch, formState }) => (
@@ -55,7 +66,7 @@ export function StudioOnboardingJoinFinish({
             </p>
           </div>
           {organizations.length === 1 ? (
-            <div className="mt-5 rounded-lg border p-4 text-sm font-medium">
+            <div className="mt-4 text-sm font-medium">
               <input type="hidden" {...register("organization")} />
               {organizations[0]?.name}
             </div>
@@ -72,8 +83,8 @@ export function StudioOnboardingJoinFinish({
                   onValueChange={(next) => field.onChange(next ?? "")}
                   label={t("joinFinishTitle")}
                   hideLabel
-                  appearance="card"
-                  className="mt-5"
+                  appearance="plain"
+                  className="mt-4 [&_[data-slot=field-item]]:w-full [&_[data-slot=field-label]]:items-start [&_[data-slot=field-label]]:justify-start"
                   options={organizations.map((org) => ({
                     value: org.id,
                     label: org.name,

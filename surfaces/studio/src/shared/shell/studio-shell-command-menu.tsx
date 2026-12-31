@@ -66,6 +66,9 @@ export function StudioShellCommandMenu({
         ...organizations,
         ...studioWorkspaceNavigationItems({
           slug: organization.slug,
+          settingsSection: studioOrgRoleAccess(organization.role).canViewGeneral
+            ? "general"
+            : "roles",
           t: tUiKey,
           tCommand,
         }),

@@ -42,7 +42,8 @@ export function readOrgSlugFromPathname(pathname: string): string | null {
   const first = parts[0]
   if (first === "settings") {
     const slug = parts[1]
-    if (!slug || isReservedStudioOrgSlug(slug)) return null
+    if (!slug || slug === "_account" || isReservedStudioOrgSlug(slug))
+      return null
     return slug
   }
   if (!first || isReservedStudioOrgSlug(first)) return null

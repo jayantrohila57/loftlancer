@@ -42,11 +42,13 @@ import { useShellNavigation } from "./shell.navigation-context"
 export interface ShellBreadcrumbsProps {
   readonly items?: ShellBreadcrumbItem[]
   readonly homeHref?: string
+  readonly labelsByHref?: Readonly<Record<string, string>>
 }
 
 export function ShellBreadcrumbs({
   items,
   homeHref = "/",
+  labelsByHref,
 }: ShellBreadcrumbsProps) {
   const t = useTranslations("ui")
   const labels: Readonly<Record<string, string>> = {
@@ -72,8 +74,9 @@ export function ShellBreadcrumbs({
     currency: t("currency"),
     measurements: t("measurements"),
   }
-  const labelFor = (value: string) =>
-    items ? value : (labels[value] ?? slugToTitle(value))
+  const labelFor = (item: ShellBreadcrumbItem) =>
+    labelsByHref?.[item.href] ??
+    (items ? item.label : (labels[item.label] ?? slugToTitle(item.label)))
 
   const { Link, usePathname } = useShellNavigation()
   const pathname = usePathname()
@@ -149,7 +152,7 @@ export function ShellBreadcrumbs({
                             key={crumb.href}
                             render={<Link href={crumb.href} />}
                           >
-                            {labelFor(crumb.label)}
+                            {labelFor(crumb)}
                           </MenuLinkItem>
                         ))}
                       </MenuPopup>
@@ -167,9 +170,9 @@ export function ShellBreadcrumbs({
                 {index === visible.length - 1 ? (
                   <BreadcrumbPage
                     className="min-w-0 truncate font-normal text-foreground"
-                    title={labelFor(item.label)}
+                    title={labelFor(item)}
                   >
-                    {labelFor(item.label)}
+                    {labelFor(item)}
                   </BreadcrumbPage>
                 ) : (
                   <Tooltip>
@@ -177,15 +180,15 @@ export function ShellBreadcrumbs({
                       render={
                         <BreadcrumbLink
                           className="min-w-0 truncate"
-                          title={labelFor(item.label)}
+                          title={labelFor(item)}
                           render={<Link href={item.href} />}
                         />
                       }
                     >
-                      {labelFor(item.label)}
+                      {labelFor(item)}
                     </TooltipTrigger>
                     <TooltipPopup>
-                      {t("goToPage", { page: labelFor(item.label) })}
+                      {t("goToPage", { page: labelFor(item) })}
                     </TooltipPopup>
                   </Tooltip>
                 )}

@@ -4,7 +4,6 @@ import { LoftlancerForm } from "@features/form/composition"
 import { authClient } from "@packages/better-auth/client"
 import {
   Alert,
-  AlertAction,
   AlertDescription,
   AlertTitle,
 } from "@packages/ui/components/alert"
@@ -265,7 +264,12 @@ function OrgOrganizationInvitationsBody({
                 />
                 {hideInviteSubmit ? null : (
                   <LoftlancerForm.Actions>
-                    <LoftlancerForm.Submit />
+                    <LoftlancerForm.Submit
+                      aria-label={t("onboardingSendInvitation")}
+                      pendingChildren={t("organizationInviteSending")}
+                    >
+                      {t("onboardingSendInvitation")}
+                    </LoftlancerForm.Submit>
                   </LoftlancerForm.Actions>
                 )}
               </div>
@@ -314,13 +318,16 @@ function OrgOrganizationInvitationsBody({
                 return (
                   <Alert
                     key={invitation.id}
-                    className="my-2 flex flex-wrap items-center gap-3 sm:flex-nowrap"
+                    className="my-2 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:flex sm:flex-nowrap"
+                    role="group"
                   >
                     <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                       <Building2 aria-hidden className="size-6" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <AlertTitle>{invitation.email}</AlertTitle>
+                      <AlertTitle className="break-all">
+                        {invitation.email}
+                      </AlertTitle>
                       <AlertDescription className="mt-1 text-sm">
                         {formatInvitationRoleLabel(invitation.role, t)}
                       </AlertDescription>
@@ -330,7 +337,7 @@ function OrgOrganizationInvitationsBody({
                         {t("organizationInvitationExpired")}
                       </Badge>
                     ) : null}
-                    <AlertAction className="ms-auto mt-0 flex shrink-0 gap-2">
+                    <div className="col-span-2 flex flex-wrap justify-end gap-2 sm:ms-auto sm:shrink-0">
                       <Button
                         variant="outline"
                         disabled={
@@ -346,22 +353,22 @@ function OrgOrganizationInvitationsBody({
                       >
                         {t("organizationInvitationResend")}
                       </Button>
-                    </AlertAction>
-                    <Button
-                      variant="outline"
-                      disabled={
-                        busyId !== null ||
-                        (!allowAdmin &&
-                          isOrganizationAdminRole(invitation.role ?? ""))
-                      }
-                      onClick={() => {
-                        cancelInvite(invitation).catch(() =>
-                          setError(t("organizationInvitationCancelError"))
-                        )
-                      }}
-                    >
-                      {t("organizationInvitationCancel")}
-                    </Button>
+                      <Button
+                        variant="outline"
+                        disabled={
+                          busyId !== null ||
+                          (!allowAdmin &&
+                            isOrganizationAdminRole(invitation.role ?? ""))
+                        }
+                        onClick={() => {
+                          cancelInvite(invitation).catch(() =>
+                            setError(t("organizationInvitationCancelError"))
+                          )
+                        }}
+                      >
+                        {t("organizationInvitationCancel")}
+                      </Button>
+                    </div>
                   </Alert>
                 )
               })}

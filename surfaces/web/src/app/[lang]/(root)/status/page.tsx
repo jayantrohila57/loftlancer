@@ -24,10 +24,7 @@ export default async function StatusPage({ params }: LangPageProps) {
   await initRequestI18n(params)
   const t = await getServerTranslations(params, "statusPage")
   const loaded = await getWebStatusPageSnapshot()
-  const aggregateState =
-    loaded.aggregateState === "unknown"
-      ? worstAggregateLevel(loaded)
-      : loaded.aggregateState
+  const aggregateState = worstAggregateLevel(loaded)
   const snapshot = { ...loaded, aggregateState }
 
   const copy = {
@@ -38,6 +35,15 @@ export default async function StatusPage({ params }: LangPageProps) {
     daysLabel: t("daysLabel"),
     noIncidentsTitle: t("noIncidentsTitle"),
     noIncidentsBody: t("noIncidentsBody"),
+    reportsUnavailableTitle: t("reportsUnavailableTitle"),
+    reportsUnavailableBody: t("reportsUnavailableBody"),
+    retiredMonitorNotice: t("retiredMonitorNotice"),
+    statusLabels: {
+      operational: t("groupStatus.operational"),
+      degraded: t("groupStatus.degraded"),
+      outage: t("groupStatus.outage"),
+      unknown: t("groupStatus.unknown"),
+    },
     incidentsTitle: t("incidentsTitle"),
     incidentStatusAt: (status: string, time: string) =>
       t("incidentStatusAt", { status, time }),

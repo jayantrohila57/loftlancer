@@ -7,9 +7,9 @@ import { AppearancePreferencesEffects } from "@modules/appearance-preferences/ef
 import { PrivacyCookieConsentBanner } from "@modules/privacy/client/components/privacy.cookie-consent-banner.client"
 import { brand, brandSeo } from "@packages/brand"
 import { DirectionProvider } from "@packages/ui"
-import { ToastProvider } from "@packages/ui/components/toast"
 import type { Metadata, Viewport } from "next"
 import { getTranslations } from "next-intl/server"
+import type { ReactNode } from "react"
 import { StudioProductAnalytics } from "@/shared/analytics/studio.product-analytics.client"
 import { StudioSentry } from "@/shared/analytics/studio.sentry.client"
 import { StudioQueryProvider } from "@/shared/auth/studio.query-provider"
@@ -21,7 +21,9 @@ import {
   initRequestI18n,
 } from "@/shared/i18n/studio.i18n.server"
 import { StudioOrgAppPathsProvider } from "@/shared/org/studio-org-app-paths"
+import { StudioSettingsOverlayRoot } from "@/shared/shell/studio-settings-overlay-root.client"
 import { StudioShellNavigationProvider } from "@/shared/shell/studio-shell-navigation"
+import { StudioToastProvider } from "@/shared/shell/studio-toast-provider.client"
 import type { LangLayoutProps } from "@/shared/types/studio.app.types"
 
 export async function generateMetadata({
@@ -67,7 +69,8 @@ export const viewport: Viewport = {
 export default async function LangLayout({
   children,
   params,
-}: LangLayoutProps) {
+  settings,
+}: LangLayoutProps & { readonly settings?: ReactNode }) {
   const { direction, locale, messages } = await initRequestI18n(params)
 
   return (
@@ -82,7 +85,7 @@ export default async function LangLayout({
           <I18nProvider locale={locale} messages={messages}>
             <DirectionProvider direction={direction}>
               <ThemeProvider {...themeProviderProps}>
-                <ToastProvider position="bottom-center">
+                <StudioToastProvider>
                   <StudioQueryProvider>
                     <StudioProductAnalytics />
                     <StudioSentry />
@@ -90,11 +93,13 @@ export default async function LangLayout({
                     <AppearancePreferencesEffects />
                     <StudioOrgAppPathsProvider>
                       <StudioShellNavigationProvider>
-                        {children}
+                        <StudioSettingsOverlayRoot settings={settings}>
+                          {children}
+                        </StudioSettingsOverlayRoot>
                       </StudioShellNavigationProvider>
                     </StudioOrgAppPathsProvider>
                   </StudioQueryProvider>
-                </ToastProvider>
+                </StudioToastProvider>
               </ThemeProvider>
             </DirectionProvider>
           </I18nProvider>

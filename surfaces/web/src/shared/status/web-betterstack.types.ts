@@ -40,6 +40,7 @@ export type WebStatusPageSnapshot = {
   readonly aggregateState: WebStatusLevel
   readonly updatedAt: string | null
   readonly resources: readonly WebBetterStackResourceSnapshot[]
+  readonly reportsAvailable: boolean
   readonly activeReports: readonly WebBetterStackStatusReport[]
   readonly historyReports: readonly WebBetterStackStatusReport[]
 }

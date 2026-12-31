@@ -5,6 +5,11 @@ import {
   studioJoinOnboarding,
   studioOnboardingProgress,
 } from "@packages/drizzle/schema"
+import {
+  emitOperationalMetric,
+  logger,
+  withLoggedOperation,
+} from "@packages/logger/server"
 import { eq } from "drizzle-orm"
 import type { StudioOnboardingStepId } from "@/shared/onboarding/studio-onboarding.config"
 import {
@@ -180,12 +185,49 @@ export async function markStudioOnboardingStepComplete(
   stepId: StudioOnboardingStepId,
   organizations: readonly StudioUserOrganization[]
 ) {
+  if (stepId === "invite") {
+    const db = await requireDb()
+    const started = Date.now()
+    await withLoggedOperation(
+      "studio.onboarding.finish",
+      { app: "studio", module: "onboarding", procedure: "finish" },
+      async () => {
+        const changed = await db.transaction(async (tx) => {
+          const [row] = await tx
+            .select()
+            .from(studioOnboardingProgress)
+            .where(eq(studioOnboardingProgress.userId, userId))
+            .for("update")
+          if (!row?.completedSteps.includes("plan"))
+            throw new Error("Onboarding plan is incomplete.")
+          if (row.finishedAt) return false
+          const completedSteps = [
+            ...new Set([...row.completedSteps, "organization", "invite"]),
+          ]
+          await tx
+            .update(studioOnboardingProgress)
+            .set({ completedSteps, finishedAt: new Date() })
+            .where(eq(studioOnboardingProgress.userId, userId))
+          return true
+        })
+        if (changed) {
+          // Emit only after the transaction committed the first transition.
+          emitOperationalMetric("loftlancer.onboarding.completed", 1)
+          emitOperationalMetric(
+            "loftlancer.onboarding.finish_duration_ms",
+            Date.now() - started
+          )
+          logger.info("onboarding.completed", { outcome: "success" })
+        }
+      }
+    )
+    return
+  }
   const view = await loadStudioOnboardingView(userId, organizations)
   const completed = new Set(view.completedSteps)
   completed.add(stepId)
   await upsertStudioOnboardingProgress(userId, {
     completedSteps: [...completed],
-    finished: stepId === "invite",
   })
 }
 

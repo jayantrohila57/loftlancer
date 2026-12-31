@@ -10,7 +10,6 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -18,19 +17,12 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@packages/ui/components/sidebar"
-import { Skeleton } from "@packages/ui/components/skeleton"
 import { ChevronRight } from "lucide-react"
 import type { ReactNode } from "react"
 import { lazy, Suspense, useEffect, useState } from "react"
 import type { ShellSidebarNavGroup } from "../types/shell-nav.types"
 import { isShellSidebarSubItemActive } from "../utils/shell-nav.utils"
 import { useShellNavigation } from "./shell.navigation-context"
-
-const ShellSidebarToggle = lazy(() =>
-  import("./shell.sidebar-toggle").then((module) => ({
-    default: module.ShellSidebarToggle,
-  }))
-)
 
 const ShellSidebarRail = lazy(() =>
   import("./shell.sidebar-rail").then((module) => ({
@@ -39,7 +31,7 @@ const ShellSidebarRail = lazy(() =>
 )
 
 export interface ShellSidebarNavProps {
-  /** Slot at the top of the sidebar body, below the header (collapse) row. */
+  /** Slot at the top of the sidebar body, below the sidebar brand. */
   readonly leading?: ReactNode
   /** Optional group label above `leading`; omit for an unlabeled block (e.g. org switcher). */
   readonly leadingLabel?: string
@@ -91,17 +83,6 @@ export function ShellSidebarNav({
 
   return (
     <>
-      <SidebarHeader className="flex h-12 shrink-0 flex-row items-center gap-2 border-b p-2">
-        <Suspense
-          fallback={<Skeleton aria-hidden="true" className="size-8 shrink-0" />}
-        >
-          {mounted ? (
-            <ShellSidebarToggle />
-          ) : (
-            <Skeleton aria-hidden="true" className="size-8 shrink-0" />
-          )}
-        </Suspense>
-      </SidebarHeader>
       <SidebarContent className="gap-0">
         {leading ? (
           <div className="border-b border-sidebar-border p-2">

@@ -8,6 +8,8 @@ export interface LogContext {
   activityId?: string
   correlationId?: string
   requestId?: string
+  traceId?: string
+  spanId?: string
 }
 
 export interface LogFields extends LogContext {
@@ -17,6 +19,15 @@ export interface LogFields extends LogContext {
   errorDigest?: string
   routeType?: "render" | "route" | "action" | "proxy"
   procedure?: string
+  provider?: string
+  model?: string
+  inputTokens?: number
+  outputTokens?: number
+  totalTokens?: number
+  attempt?: number
+  queue?: string
+  jobKind?: string
+  /** Legacy fields deliberately discarded by safeFields in every environment. */
   input?: unknown
   output?: unknown
   query?: unknown

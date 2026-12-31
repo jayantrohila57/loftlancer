@@ -9,7 +9,11 @@ const UserMenu = lazy(() =>
   }))
 )
 
-export function AccountUserMenuLoader() {
+export function AccountUserMenuLoader({
+  onOpenAccount,
+}: {
+  readonly onOpenAccount?: () => void
+} = {}) {
   return (
     <Suspense
       fallback={
@@ -19,7 +23,7 @@ export function AccountUserMenuLoader() {
         />
       }
     >
-      <UserMenu />
+      <UserMenu onOpenAccount={onOpenAccount} />
     </Suspense>
   )
 }

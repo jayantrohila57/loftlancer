@@ -15,12 +15,18 @@ type Translate = (key: string) => string
 
 export function studioWorkspaceNavigationItems(input: {
   readonly slug: string | null
+  readonly settingsSection?: "general" | "roles"
   readonly t: Translate
   readonly tCommand: Translate
 }) {
   const { slug, t, tCommand } = input
   const href = (suffix = "") => (slug ? studioOrgPath(slug, suffix) : "/")
-  const settingsHref = slug ? studioSettingsPath(slug) : "/settings"
+  const settingsHref = slug
+    ? studioSettingsPath(
+        slug,
+        input.settingsSection ? `/${input.settingsSection}` : ""
+      )
+    : "/organizations"
   return [
     {
       description: tCommand("homeDescription"),

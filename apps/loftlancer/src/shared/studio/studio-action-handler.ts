@@ -30,10 +30,11 @@ const rejected = (message: string, status: number) =>
 
 async function readActionBody(request: Request): Promise<unknown> {
   if (
-    !request.headers
+    request.headers
       .get("content-type")
-      ?.toLowerCase()
-      .startsWith("application/json")
+      ?.split(";", 1)[0]
+      ?.trim()
+      .toLowerCase() !== "application/json"
   )
     throw new Error("Invalid content type.")
   const length = request.headers.get("content-length")

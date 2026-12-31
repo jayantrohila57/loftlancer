@@ -5,7 +5,7 @@ import {
   bindOrganizationAutumnCustomer,
   trackBillingUsage,
 } from "@packages/billing"
-import { logger } from "@packages/logger/server"
+import { logger, withLoggedOperation } from "@packages/logger/server"
 import type {
   MinimalOrganizationSetup,
   OrganizationSetup,
@@ -25,25 +25,30 @@ import {
 
 export async function assertUserCanCreateOwnedOrg(input: { userId: string }) {
   const db = requireProvisioningDb()
-  await db.transaction(async (tx) => {
-    await lockUserForOrgCreate({ userId: input.userId, tx })
-    const ownedCount = await countOwnedOrganizationsForUser({
-      userId: input.userId,
-      executor: tx,
-    })
-    const limit = await loadMaxOwnedOrganizationLimitForUser({
-      userId: input.userId,
-      executor: tx,
-      fallback: FREE_OWNED_ORG_LIMIT,
-      paidLimit: BILLING_PAID_ORGANIZATION_COUNT,
-    })
-    if (ownedCount >= limit) {
-      throw APIError.from("FORBIDDEN", {
-        message: "entitlement.org_limit",
-        code: "ENTITLEMENT_ORG_LIMIT",
+  await withLoggedOperation(
+    "db.org.eligibility",
+    { app: "auth", module: "org", procedure: "organization.eligibility" },
+    async () =>
+      db.transaction(async (tx) => {
+        await lockUserForOrgCreate({ userId: input.userId, tx })
+        const ownedCount = await countOwnedOrganizationsForUser({
+          userId: input.userId,
+          executor: tx,
+        })
+        const limit = await loadMaxOwnedOrganizationLimitForUser({
+          userId: input.userId,
+          executor: tx,
+          fallback: FREE_OWNED_ORG_LIMIT,
+          paidLimit: BILLING_PAID_ORGANIZATION_COUNT,
+        })
+        if (ownedCount >= limit) {
+          throw APIError.from("FORBIDDEN", {
+            message: "entitlement.org_limit",
+            code: "ENTITLEMENT_ORG_LIMIT",
+          })
+        }
       })
-    }
-  })
+  )
 }
 
 /**
@@ -58,26 +63,31 @@ export async function provisionOrganizationOnCreate(input: {
 }) {
   const db = requireProvisioningDb()
   try {
-    await db.transaction(async (tx) => {
-      if (input.setup)
-        await provisionOrganizationSetupRows({
-          organizationId: input.organizationId,
-          setup: input.setup,
-          tx,
+    await withLoggedOperation(
+      "db.org.provision",
+      { app: "auth", module: "org", procedure: "organization.provision" },
+      async () =>
+        db.transaction(async (tx) => {
+          if (input.setup)
+            await provisionOrganizationSetupRows({
+              organizationId: input.organizationId,
+              setup: input.setup,
+              tx,
+            })
+          await ensureOrgEntitlementRow({
+            organizationId: input.organizationId,
+            tx,
+          })
+          await ensureDefaultOrgStorageRoot({
+            organizationId: input.organizationId,
+            tx,
+          })
+          await markOrgProvisioningAutumnPending({
+            organizationId: input.organizationId,
+            tx,
+          })
         })
-      await ensureOrgEntitlementRow({
-        organizationId: input.organizationId,
-        tx,
-      })
-      await ensureDefaultOrgStorageRoot({
-        organizationId: input.organizationId,
-        tx,
-      })
-      await markOrgProvisioningAutumnPending({
-        organizationId: input.organizationId,
-        tx,
-      })
-    })
+    )
     await bindOrganizationAutumnCustomer({
       organizationId: input.organizationId,
       organizationName: input.organizationName,
@@ -95,10 +105,6 @@ export async function provisionOrganizationOnCreate(input: {
       module: "org",
       outcome: "error",
       errorCode: "org_provision_failed",
-      output: {
-        organizationId: input.organizationId,
-        message: error instanceof Error ? error.message : "unknown",
-      },
     })
     throw error
   }

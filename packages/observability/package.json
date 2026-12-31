@@ -7,13 +7,17 @@
     "typecheck": "SKIP_ENV_VALIDATION=true tsc --noEmit"
   },
   "dependencies": {
-    "@opentelemetry/api": "^1.9.0",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.301.2",
-    "@opentelemetry/instrumentation": "^0.301.2",
-    "@opentelemetry/resources": "^3.1.1",
-    "@opentelemetry/sdk-node": "^0.301.2",
+    "@opentelemetry/api": "1.9.0",
+    "@opentelemetry/api-logs": "0.223.0",
+    "@opentelemetry/exporter-trace-otlp-http": "0.223.3",
+    "@opentelemetry/instrumentation": "0.223.3",
+    "@opentelemetry/resources": "2.12.2",
+    "@opentelemetry/sdk-node": "0.223.3",
+    "@opentelemetry/sdk-trace-base": "2.12.2",
     "@opentelemetry/semantic-conventions": "^1.45.0",
-    "@packages/t3-env": "workspace:*"
+    "@packages/t3-env": "workspace:*",
+    "@vercel/functions": "4.0.8",
+    "@vercel/otel": "2.3.0"
   },
   "devDependencies": {
     "@packages/typescript-config": "workspace:*",
@@ -22,6 +26,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./instrument-server": "./src/integration/observability.instrument-server.ts"
+    "./instrument-server": "./src/integration/observability.instrument-server.ts",
+    "./metrics-server": "./src/integration/observability.metrics-server.ts"
   }
 }

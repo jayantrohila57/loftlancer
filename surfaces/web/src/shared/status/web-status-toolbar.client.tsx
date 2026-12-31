@@ -2,6 +2,7 @@
 
 import { ModeToggle } from "@features/theme"
 import { cn } from "@packages/ui/lib/utils"
+import { useTranslations } from "next-intl"
 import { Link, usePathname } from "@/shared/i18n/web.i18n"
 import {
   WEB_STATUS_TIMEZONE_OPTIONS,
@@ -18,11 +19,15 @@ export function WebStatusToolbar({
   historyLabel,
 }: WebStatusToolbarInput) {
   const pathname = usePathname() ?? ""
+  const t = useTranslations("statusPage")
   const onHistory = pathname.includes("/status/history")
 
   return (
     <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
-      <nav aria-label="Status" className="flex flex-wrap items-center gap-2">
+      <nav
+        aria-label={t("statusNavigation")}
+        className="flex flex-wrap items-center gap-2"
+      >
         <Link
           className={cn(
             "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",

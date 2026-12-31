@@ -9,6 +9,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@packages/ui/components/empty"
+import { Spinner } from "@packages/ui/components/spinner"
 import { Mail } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { ReactNode } from "react"
@@ -16,6 +17,7 @@ import { orgRoleHasPermission } from "../../../shared/org.organization-access-co
 import {
   useOrgActiveMemberRole,
   useOrgSessionActiveId,
+  useOrgSessionActiveIdPending,
 } from "../../hooks/org.session.client"
 
 export function OrgInvitationAccessGate(props: {
@@ -26,10 +28,25 @@ export function OrgInvitationAccessGate(props: {
   const t = useTranslations("ui")
   const { Link } = useShellNavigation()
   const activeId = useOrgSessionActiveId()
+  const activeIdPending = useOrgSessionActiveIdPending()
   const active = useOrgActiveMemberRole()
   const organizationId = props.organizationId ?? activeId
   const role = props.organizationRole ?? active.role
   const rolePending = props.organizationRole ? false : active.isPending
+
+  // Auth and organization data hydrate independently. Do not render a false
+  // no-organization or permission state while either lookup is still pending.
+  if ((!props.organizationId && activeIdPending) || rolePending) {
+    return (
+      <div
+        className="flex min-h-24 items-center justify-center gap-2 text-sm text-muted-foreground"
+        role="status"
+      >
+        <Spinner aria-hidden />
+        {t("loading")}
+      </div>
+    )
+  }
 
   if (!organizationId) {
     return (
@@ -52,10 +69,7 @@ export function OrgInvitationAccessGate(props: {
     )
   }
 
-  if (
-    !rolePending &&
-    (!role || !orgRoleHasPermission(role, "invitationsManage"))
-  ) {
+  if (!role || !orgRoleHasPermission(role, "invitationsManage")) {
     return (
       <Empty>
         <EmptyHeader>
@@ -70,8 +84,6 @@ export function OrgInvitationAccessGate(props: {
       </Empty>
     )
   }
-
-  if (rolePending) return null
 
   return props.children
 }

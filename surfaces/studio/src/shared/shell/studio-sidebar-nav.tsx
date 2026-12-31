@@ -20,14 +20,16 @@ import { studioWorkspaceNavigationItems } from "@/shared/shell/studio-workspace-
 
 export function StudioSidebarNav({
   organization,
+  area: areaOverride,
 }: {
   readonly organization?: { slug: string; role: string }
+  readonly area?: "workspace" | "settings" | "organizations"
 } = {}) {
   const t = useTranslations("ui")
   const tCommand = useTranslations("command")
   const pathname = usePathname()
-  const slug = readOrgSlugFromPathname(pathname)
-  const area = readStudioNavArea(pathname)
+  const slug = organization?.slug ?? readOrgSlugFromPathname(pathname)
+  const area = areaOverride ?? readStudioNavArea(pathname)
   const active = useOrgActiveMemberRole()
   const role = organization?.slug === slug ? organization.role : active.role
   const rolePending = organization?.slug === slug ? false : active.isPending
@@ -50,6 +52,7 @@ export function StudioSidebarNav({
           })
         : studioWorkspaceNavigationItems({
             slug,
+            settingsSection: access?.canViewGeneral ? "general" : "roles",
             t: translate,
             tCommand: translateCommand,
           })

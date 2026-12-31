@@ -42,6 +42,7 @@ export {
   type ShellLocaleSwitcherProps,
 } from "./capability/shell-locale-switcher"
 export { ShellSectionSubnav } from "./capability/shell-section-subnav"
+export { ShellSettingsDialog } from "./capability/shell-settings-dialog"
 export { ShellSidebarNav } from "./capability/shell-sidebar-nav"
 export { ShellSidebarSkeleton } from "./capability/shell-sidebar-skeleton"
 export type {

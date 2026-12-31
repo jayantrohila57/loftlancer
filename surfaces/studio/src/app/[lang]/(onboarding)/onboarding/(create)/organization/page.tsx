@@ -3,7 +3,6 @@ import {
   member,
   organization,
   organizationProfile,
-  studioOnboardingProgress,
 } from "@packages/drizzle/schema"
 import { Spinner } from "@packages/ui/components/spinner"
 import { and, eq } from "drizzle-orm"
@@ -37,44 +36,35 @@ async function OrganizationPageContent({ params }: LangPageProps) {
   }
   const db = getDb()
   if (!db) throw new Error("Database unavailable")
-  const [progress] = await db
-    .select()
-    .from(studioOnboardingProgress)
-    .where(eq(studioOnboardingProgress.userId, session.user.id))
-    .limit(1)
   const activeId =
     "activeOrganizationId" in session.session
       ? session.session.activeOrganizationId
       : null
-  if (
-    progress?.completedSteps.includes("organization") &&
-    typeof activeId === "string"
-  ) {
-    const [created] = await db
-      .select({
-        name: organization.name,
-        slug: organization.slug,
-        type: organizationProfile.type,
-        description: organizationProfile.description,
-      })
-      .from(organization)
-      .innerJoin(
-        member,
-        and(
-          eq(member.organizationId, organization.id),
-          eq(member.userId, session.user.id),
-          eq(member.role, "owner")
-        )
+  const owned = await db
+    .select({
+      id: organization.id,
+      name: organization.name,
+      slug: organization.slug,
+      type: organizationProfile.type,
+      description: organizationProfile.description,
+    })
+    .from(organization)
+    .innerJoin(
+      member,
+      and(
+        eq(member.organizationId, organization.id),
+        eq(member.userId, session.user.id),
+        eq(member.role, "owner")
       )
-      .leftJoin(
-        organizationProfile,
-        eq(organizationProfile.organizationId, organization.id)
-      )
-      .where(eq(organization.id, activeId))
-      .limit(1)
-    if (created)
-      return <StudioOnboardingOrganizationCreated organization={created} />
-  }
+    )
+    .leftJoin(
+      organizationProfile,
+      eq(organizationProfile.organizationId, organization.id)
+    )
+    .orderBy(organization.id)
+  const created = owned.find((item) => item.id === activeId) ?? owned[0]
+  if (created)
+    return <StudioOnboardingOrganizationCreated organization={created} />
   return <StudioOnboardingMinimalOrganization />
 }
 

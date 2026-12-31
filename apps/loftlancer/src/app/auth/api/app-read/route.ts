@@ -1,3 +1,4 @@
+import { withRequestLogging } from "@packages/logger/server"
 import "server-only"
 
 import {
@@ -33,7 +34,7 @@ const privateJson = (data: unknown, status = 200) =>
     headers: { "Cache-Control": "private, no-store" },
   })
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   const params = new URL(request.url).searchParams
   const operation = params.get("operation")
   if (operation === "social-providers")
@@ -105,22 +106,13 @@ export async function GET(request: Request) {
       return privateJson({ row: row ?? null, join: join ?? null })
     }
     case "created-organization": {
-      const [progress] = await db
-        .select()
-        .from(studioOnboardingProgress)
-        .where(eq(studioOnboardingProgress.userId, userId))
-        .limit(1)
       const activeId =
         "activeOrganizationId" in session.session
           ? session.session.activeOrganizationId
           : null
-      if (
-        !progress?.completedSteps.includes("organization") ||
-        typeof activeId !== "string"
-      )
-        return privateJson(null)
-      const [created] = await db
+      const owned = await db
         .select({
+          id: organization.id,
           name: organization.name,
           slug: organization.slug,
           type: organizationProfile.type,
@@ -139,8 +131,10 @@ export async function GET(request: Request) {
           organizationProfile,
           eq(organizationProfile.organizationId, organization.id)
         )
-        .where(eq(organization.id, activeId))
-        .limit(1)
+        .orderBy(organization.id)
+      // Recovery after create succeeds but active-session/progress sync fails.
+      // Return only an owned identity; explicit Continue confirms the selected org.
+      const created = owned.find((item) => item.id === activeId) ?? owned[0]
       return privateJson(created ?? null)
     }
     case "invitation-preview": {
@@ -217,7 +211,7 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const origin = request.headers.get("origin")
   if (!origin || !getTrustedAuthOrigins().includes(origin))
     return privateJson({ error: "Forbidden" }, 403)
@@ -299,3 +293,6 @@ export async function POST(request: Request) {
   }
   return privateJson({ error: "Unknown operation" }, 400)
 }
+
+export const GET = withRequestLogging("auth", "app-read", handleGET)
+export const POST = withRequestLogging("auth", "app-write", handlePOST)

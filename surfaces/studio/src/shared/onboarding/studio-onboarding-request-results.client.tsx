@@ -77,7 +77,7 @@ export function StudioOnboardingRequestResults({
   }
 
   return (
-    <ul className="space-y-3 pt-2">
+    <ul className="space-y-0 pt-1">
       {organizations.map((organization) => {
         const status = organization.requestStatus
         const disabled =
@@ -97,9 +97,9 @@ export function StudioOnboardingRequestResults({
           <li key={organization.id}>
             <Alert
               role="group"
-              className="my-2 flex flex-wrap items-center gap-3 sm:flex-nowrap"
+              className="flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap"
             >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                 <Building2 aria-hidden className="size-6" />
               </span>
               <div className="min-w-0 flex-1 space-y-1">

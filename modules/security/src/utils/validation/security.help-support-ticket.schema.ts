@@ -1,4 +1,5 @@
 import { userSupportTicketStatus } from "@packages/drizzle/schema"
+import { serviceResponseSchema } from "@packages/orpc"
 import { z } from "zod"
 
 export const supportTicketCategorySchema = z.enum([
@@ -30,27 +31,15 @@ export const supportTicketDetailSchema = supportTicketSummarySchema.extend({
   message: z.string(),
 })
 
-export const supportTicketListResponseSchema = z.object({
-  status: z.enum(["success", "error"]),
-  message: z.string(),
-  data: z.array(supportTicketSummarySchema).optional(),
-  error: z
-    .object({
-      code: z.string().optional(),
-    })
-    .optional(),
-})
+// Use the same discriminated success/failure envelope as the service. A
+// missing or inaccessible ticket has data: null, not undefined.
+export const supportTicketListResponseSchema = serviceResponseSchema(
+  z.array(supportTicketSummarySchema)
+)
 
-export const supportTicketDetailResponseSchema = z.object({
-  status: z.enum(["success", "error"]),
-  message: z.string(),
-  data: supportTicketDetailSchema.optional(),
-  error: z
-    .object({
-      code: z.string().optional(),
-    })
-    .optional(),
-})
+export const supportTicketDetailResponseSchema = serviceResponseSchema(
+  supportTicketDetailSchema
+)
 
 export const supportTicketCreateResponseSchema =
   supportTicketDetailResponseSchema

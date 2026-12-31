@@ -13,10 +13,12 @@ export interface ShellSectionSubnavProps {
     tabs: readonly ShellSectionTabItem[]
   ) => string
   readonly tabs: readonly ShellSectionTabItem[]
+  readonly wrapOnMobile?: boolean
 }
 
 export function ShellSectionSubnav({
   tabs,
+  wrapOnMobile = false,
   resolveTabValue = resolveShellSectionTabValue,
 }: ShellSectionSubnavProps) {
   const { Link, usePathname } = useShellNavigation()
@@ -52,13 +54,31 @@ export function ShellSectionSubnav({
       ref={scrollRef}
       className="min-w-0 [scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"
     >
-      <Tabs className="w-max min-w-full items-start" value={activeValue}>
-        <TabsList className="w-max" variant="underline">
+      <Tabs
+        className={
+          wrapOnMobile
+            ? "w-full min-w-0 items-start sm:w-max sm:min-w-full"
+            : "w-max min-w-full items-start"
+        }
+        value={activeValue}
+      >
+        <TabsList
+          className={
+            wrapOnMobile
+              ? "w-full flex-wrap justify-start sm:w-max sm:flex-nowrap"
+              : "w-max"
+          }
+          variant="underline"
+        >
           {tabs.map((tab) => {
             return (
               <TabsTab
                 key={tab.value}
-                className="gap-1.5"
+                className={
+                  wrapOnMobile
+                    ? "min-w-0 gap-1 max-sm:shrink max-sm:grow-0 max-sm:px-2 max-sm:text-xs max-sm:whitespace-normal"
+                    : "gap-1.5"
+                }
                 nativeButton={false}
                 render={<Link href={tab.href} />}
                 value={tab.value}

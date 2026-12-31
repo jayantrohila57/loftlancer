@@ -238,6 +238,8 @@ export interface WebSitePricingComparisonClientProps {
   ) => ReactNode
   readonly tierCount?: 3 | 4
   readonly starterPrice?: string
+  readonly priceOverrides?: Partial<Record<ComparisonTierId, string>>
+  readonly textLabels?: Readonly<Record<string, string>>
   readonly formatStarterPrice?: (amount: number) => string
 }
 
@@ -246,9 +248,12 @@ export function SharedPricingComparison({
   renderAction,
   tierCount = 4,
   starterPrice,
+  priceOverrides,
+  textLabels,
   formatStarterPrice,
 }: WebSitePricingComparisonClientProps) {
   const t = useTranslations("pricingPage")
+  const localized = (label: string) => textLabels?.[label] ?? label
   const periodLabel = billing === "monthly" ? t("perMonth") : t("perYear")
 
   return (
@@ -273,14 +278,15 @@ export function SharedPricingComparison({
                 {t(tierPath(tier.id, "name"))}
               </span>
               <p className="font-heading text-xl font-semibold tracking-tight tabular-nums">
-                {tier.id === "starter" && (formatStarterPrice || starterPrice)
-                  ? (formatStarterPrice?.(0) ?? starterPrice)
-                  : t(
-                      tierPath(
-                        tier.id,
-                        billing === "monthly" ? "priceMonthly" : "priceYearly"
-                      )
-                    )}
+                {priceOverrides?.[tier.id] ??
+                  (tier.id === "starter" && (formatStarterPrice || starterPrice)
+                    ? (formatStarterPrice?.(0) ?? starterPrice)
+                    : t(
+                        tierPath(
+                          tier.id,
+                          billing === "monthly" ? "priceMonthly" : "priceYearly"
+                        )
+                      ))}
                 <span className="text-sm font-normal text-muted-foreground">
                   {periodLabel}
                 </span>
@@ -295,14 +301,14 @@ export function SharedPricingComparison({
             label: (
               <span className="flex items-center gap-2 font-medium">
                 <group.icon aria-hidden className="size-4 shrink-0" />
-                {group.title}
+                {localized(group.title)}
               </span>
             ),
             values: {},
           },
           ...group.rows.map((row) => ({
             id: `${group.id}-${row.label}`,
-            label: row.label,
+            label: localized(row.label),
             values: Object.fromEntries(
               PRICING_COMPARISON_TIERS.slice(0, tierCount).map((tier) => [
                 tier.id,
@@ -310,7 +316,11 @@ export function SharedPricingComparison({
                   key={tier.id}
                   includedLabel={t("comparisonIncluded")}
                   notIncludedLabel={t("comparisonNotIncluded")}
-                  value={row.values[tier.id]}
+                  value={
+                    typeof row.values[tier.id] === "string"
+                      ? localized(row.values[tier.id] as string)
+                      : row.values[tier.id]
+                  }
                 />,
               ])
             ),

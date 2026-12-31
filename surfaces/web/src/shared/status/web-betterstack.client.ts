@@ -3,6 +3,7 @@ import type { WebStatusLevel } from "@/shared/status/web-better-stack-status"
 import {
   mapAggregateState,
   resolveMonitorGroupId,
+  worstAggregateLevel,
 } from "@/shared/status/web-betterstack.mapper"
 import type {
   WebBetterStackHistoryDay,
@@ -133,6 +134,7 @@ function unknownSnapshot(): WebStatusPageSnapshot {
     aggregateState: "unknown",
     updatedAt: null,
     resources: [],
+    reportsAvailable: false,
     activeReports: [],
     historyReports: [],
   }
@@ -185,6 +187,7 @@ async function fetchPublicSnapshot(): Promise<WebStatusPageSnapshot | null> {
     aggregateState,
     updatedAt,
     resources,
+    reportsAvailable: false,
     activeReports: [],
     historyReports: [],
   }
@@ -248,6 +251,9 @@ async function fetchAuthorizedSnapshot(
     aggregateState,
     updatedAt,
     resources,
+    reportsAvailable:
+      Array.isArray(reportsPayload?.data) &&
+      reportsPayload.data.length === reports.length,
     activeReports,
     historyReports,
   }
@@ -268,17 +274,5 @@ export async function getWebStatusPageSnapshot(): Promise<WebStatusPageSnapshot>
 }
 
 export async function getWebStatusAggregateLevel(): Promise<WebStatusLevel> {
-  const snapshot = await getWebStatusPageSnapshot()
-  if (snapshot.aggregateState !== "unknown") {
-    return snapshot.aggregateState
-  }
-
-  const resourceStates = snapshot.resources.map((resource) => resource.status)
-  if (resourceStates.some((status) => status === "downtime")) return "outage"
-  if (resourceStates.some((status) => status === "degraded")) return "degraded"
-  if (resourceStates.some((status) => status === "operational")) {
-    return "operational"
-  }
-
-  return "unknown"
+  return worstAggregateLevel(await getWebStatusPageSnapshot())
 }

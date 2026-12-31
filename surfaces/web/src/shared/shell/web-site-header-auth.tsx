@@ -35,12 +35,18 @@ export function WebSiteHeaderAuth() {
 
   return (
     <Button
-      render={<a href={buildAuthSignInLocation({ locale })} />}
+      className="max-[374px]:size-9 max-[374px]:p-0"
+      render={
+        <a
+          href={buildAuthSignInLocation({ locale })}
+          aria-label={t("signIn")}
+        />
+      }
       size="sm"
       variant="ghost"
     >
       <LogIn aria-hidden className="size-4" />
-      {t("signIn")}
+      <span className="max-[374px]:sr-only">{t("signIn")}</span>
     </Button>
   )
 }

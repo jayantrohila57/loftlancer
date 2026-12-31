@@ -11,6 +11,8 @@ export async function proxyAuthBillingRequest(
   if (cookie) {
     headers.set("cookie", cookie)
   }
+  const origin = request.headers.get("origin")
+  if (origin) headers.set("origin", origin)
   const contentType = request.headers.get("content-type")
   if (contentType) {
     headers.set("content-type", contentType)

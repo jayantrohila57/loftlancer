@@ -21,7 +21,7 @@ export async function StudioOnboardingWelcome({ params }: LangPageProps) {
   ] as const
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto bg-background px-5 py-12 sm:px-6">
-      <div className="w-full max-w-xl space-y-8">
+      <div className="w-full max-w-xl space-y-7">
         <div className="space-y-2">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             {t("onboarding")}
@@ -33,14 +33,14 @@ export async function StudioOnboardingWelcome({ params }: LangPageProps) {
             {t("onboardingWelcomeDescription")}
           </p>
         </div>
-        <div className="space-y-3">
+        <div className="space-y-2">
           {choices.map(({ href, icon: Icon, title, description }) => (
             <Link
               key={href}
               href={href}
-              className="group flex items-center gap-4 rounded-xl border bg-card p-4 text-card-foreground transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="group flex items-center gap-4 rounded-lg px-3 py-3 text-foreground transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                 <Icon aria-hidden className="size-5" />
               </span>
               <span className="min-w-0 flex-1 space-y-1">

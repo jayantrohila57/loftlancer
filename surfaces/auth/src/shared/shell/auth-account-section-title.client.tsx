@@ -1,5 +1,6 @@
 "use client"
 
+import { useShellNavigation } from "@features/shell"
 import type { AccountSectionKey } from "@modules/shell"
 import {
   accountHubDestinationDescription,
@@ -10,7 +11,6 @@ import {
 } from "@modules/shell"
 import { useTranslations } from "next-intl"
 import type { ReactNode } from "react"
-import { usePathname } from "@/shared/i18n/auth.i18n"
 
 export function AuthAccountSectionIdentity({
   section,
@@ -24,6 +24,7 @@ export function AuthAccountSectionIdentity({
   readonly children: ReactNode
 }) {
   const t = useTranslations("ui")
+  const { usePathname } = useShellNavigation()
   const pathname = usePathname()
   const tabs = accountSectionTabs(t)[section]
   const value = resolveAccountSectionTabValue(pathname, tabs)

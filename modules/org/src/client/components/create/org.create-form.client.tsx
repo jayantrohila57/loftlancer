@@ -14,6 +14,7 @@ import {
   activateOrganizationAfterJoin,
   readOrganizationSlugFromResponse,
 } from "../../../utils/org.organization-id"
+import { isOrgProvisioningReady } from "../../../utils/org.provisioning-readiness"
 import { useOrgAppPaths } from "../org.app-paths.client"
 import {
   buildOrgCountryOptions,
@@ -231,10 +232,7 @@ export function OrgCreateForm({
           const provisioningComplete = await withClientRetry(async () => {
             const overview = await securityRpc.security.billing.overview()
             if (overview.status !== "success" || !overview.data) return false
-            return (
-              overview.data.provisioningStep === "complete" &&
-              overview.data.autumnBound
-            )
+            return isOrgProvisioningReady(overview.data)
           }).catch(() => false)
           const createdSlug = readOrganizationSlugFromResponse(response.data)
           const createUrl = new URL(

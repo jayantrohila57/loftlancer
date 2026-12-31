@@ -33,11 +33,8 @@ export function InvitationLoadMore({
       {loading ? (
         <div className="space-y-2" aria-hidden="true">
           {[0, 1].map((item) => (
-            <div
-              key={item}
-              className="flex items-center gap-3 rounded-xl border p-3"
-            >
-              <Skeleton className="size-11 shrink-0 rounded-lg" />
+            <div key={item} className="flex items-center gap-3 py-3">
+              <Skeleton className="size-10 shrink-0 rounded-lg" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-40" />
                 <Skeleton className="h-3 w-20" />

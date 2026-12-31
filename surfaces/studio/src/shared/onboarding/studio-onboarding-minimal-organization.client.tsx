@@ -4,13 +4,13 @@ import { LoftlancerForm } from "@features/form/composition"
 import { formatOrgClientError } from "@modules/org"
 import { securityRpc } from "@modules/security/client"
 import { authClient } from "@packages/better-auth/client"
-import { Button } from "@packages/ui/components/button"
 import { toastManager } from "@packages/ui/components/toast"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { useRouter } from "@/shared/i18n/studio.i18n"
 import { syncStudioOnboardingAfterOrganizationCreate } from "./studio-onboarding.actions.server"
 import { studioOnboardingOrganizationSchema } from "./studio-onboarding-organization-schema.client"
+import { useStudioOnboardingPlanSelection } from "./studio-onboarding-plan-selection.client"
 import {
   StudioOnboardingSlugAutoFill,
   StudioOnboardingSlugField,
@@ -22,7 +22,7 @@ export function StudioOnboardingMinimalOrganization() {
   const locale = useLocale()
   const router = useRouter()
   const [createdId, setCreatedId] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const { pending, setPending } = useStudioOnboardingPlanSelection()
   const schema = studioOnboardingOrganizationSchema(t).pick({
     name: true,
     slug: true,
@@ -36,6 +36,7 @@ export function StudioOnboardingMinimalOrganization() {
     type: "freelancer" | "studio" | "agency" | "company"
     description?: string
   }) {
+    if (pending) return
     setPending(true)
     try {
       await toastManager.promise(
@@ -84,7 +85,6 @@ export function StudioOnboardingMinimalOrganization() {
           const provision = await securityRpc.security.org.provisioning.resume()
           if (provision.status !== "success") throw new Error(provision.message)
           await syncStudioOnboardingAfterOrganizationCreate(locale)
-          router.refresh()
         })(),
         {
           loading: t("creatingOrganization"),
@@ -93,6 +93,7 @@ export function StudioOnboardingMinimalOrganization() {
             error instanceof Error ? error.message : t("operationFailed"),
         }
       )
+      router.replace("/onboarding/plan")
     } catch {
       // The toast reports the failure; a retry resumes the created organization.
     } finally {
@@ -101,8 +102,9 @@ export function StudioOnboardingMinimalOrganization() {
   }
 
   return (
-    <div className="w-full max-w-4xl">
+    <div className="w-full max-w-2xl">
       <LoftlancerForm
+        formId="studio-onboarding-organization-form"
         schema={schema}
         defaultValues={{
           name: "",
@@ -146,11 +148,6 @@ export function StudioOnboardingMinimalOrganization() {
               label={t("organizationDescriptionOptional")}
               maxLength={500}
             />
-            <div>
-              <Button disabled={pending} type="submit">
-                {pending ? t("creatingOrganization") : t("createOrganization")}
-              </Button>
-            </div>
           </div>
         </LoftlancerForm.Section>
       </LoftlancerForm>

@@ -38,7 +38,7 @@ export function AuthAccountSectionLayout({
           icon={icon}
           title={<AuthAccountSectionText />}
         >
-          <div className="min-w-0 md:hidden">
+          <div className="min-w-0 md:hidden" data-settings-redundant-nav="true">
             <AccountSectionSubnav section={section} />
           </div>
         </ShellSubHeader>

@@ -87,19 +87,47 @@ export function mapAggregateState(state: string | undefined): WebStatusLevel {
   }
 }
 
+/** The consolidated app retired the exact legacy Console monitor. Do not discard unknown monitors. */
+export function isRetiredConsoleMonitor(
+  resource: WebBetterStackResourceSnapshot
+): boolean {
+  return (
+    resource.groupId === "console" &&
+    resource.publicName.trim().toLowerCase() === "console"
+  )
+}
+
+export function currentServiceResources(
+  resources: readonly WebBetterStackResourceSnapshot[]
+): WebBetterStackResourceSnapshot[] {
+  return resources.filter((resource) => !isRetiredConsoleMonitor(resource))
+}
+
 export function worstAggregateLevel(
   snapshot: WebStatusPageSnapshot
 ): WebStatusLevel {
-  if (snapshot.aggregateState !== "unknown") {
-    return snapshot.aggregateState
-  }
-  const resourceLevels = snapshot.resources.map((resource) =>
-    mapResourceStatus(resource.status)
-  )
-  if (resourceLevels.includes("outage")) return "outage"
-  if (resourceLevels.includes("degraded")) return "degraded"
-  if (resourceLevels.includes("operational")) return "operational"
-  return "unknown"
+  const resources = currentServiceResources(snapshot.resources)
+  const currentLevel = aggregateGroupStatus(resources)
+  // Preserve evidence of a current service failure. A legacy alarm cannot mask it.
+  if (currentLevel === "outage") return currentLevel
+  const retiredLevels = snapshot.resources
+    .filter(isRetiredConsoleMonitor)
+    .map((resource) => mapResourceStatus(resource.status))
+  // Never downgrade a provider alarm unless the precisely identified retired
+  // monitor also reports that level. Current service failure remains visible.
+  const retiredAlarm =
+    (snapshot.aggregateState === "outage" ||
+      snapshot.aggregateState === "degraded") &&
+    retiredLevels.includes(snapshot.aggregateState)
+  if (snapshot.aggregateState === "outage" && !retiredAlarm) return "outage"
+  if (currentLevel === "degraded") return currentLevel
+  // The provider's aggregate still includes the retired monitor. If it conflicts
+  // with the current resources, uncertainty is more truthful than claiming that
+  // current services are down (or that everything is operational).
+  if (retiredAlarm) return "unknown"
+  return snapshot.aggregateState === "unknown"
+    ? currentLevel
+    : snapshot.aggregateState
 }
 
 export function computeGroupUptimePercent(

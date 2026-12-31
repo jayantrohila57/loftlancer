@@ -7,16 +7,13 @@ import {
 import type { WebBetterStackResourceSnapshot } from "@/shared/status/web-betterstack.types"
 import { WebStatusDayBar } from "@/shared/status/web-status-day-bar"
 
-const GROUP_STATUS_LABEL: Record<string, string> = {
-  operational: "Operational",
-  degraded: "Degraded",
-  outage: "Outage",
-  unknown: "Unknown",
-}
-
 type WebStatusGroupSectionInput = {
   readonly groupLabel: string
   readonly daysLabel: string
+  readonly statusLabels: Record<
+    "operational" | "degraded" | "outage" | "unknown",
+    string
+  >
   readonly resources: readonly WebBetterStackResourceSnapshot[]
 }
 
@@ -24,6 +21,7 @@ export function WebStatusGroupSection({
   groupLabel,
   daysLabel,
   resources,
+  statusLabels,
 }: WebStatusGroupSectionInput) {
   if (resources.length === 0) {
     return null
@@ -52,7 +50,7 @@ export function WebStatusGroupSection({
             level === "unknown" && "text-muted-foreground"
           )}
         >
-          {GROUP_STATUS_LABEL[level] ?? "Unknown"}
+          {statusLabels[level]}
         </span>
       </header>
 

@@ -31,7 +31,7 @@ export function StudioOnboardingStepLayout({
   const content = (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
       {header}
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 pt-4 pb-6 sm:px-6">
         {children}
       </div>
       <Suspense fallback={<StudioOnboardingStepFooter step={step} />}>
@@ -39,11 +39,9 @@ export function StudioOnboardingStepLayout({
       </Suspense>
     </div>
   )
-  return step === "plan" ? (
+  return (
     <StudioOnboardingPlanSelectionProvider>
       {content}
     </StudioOnboardingPlanSelectionProvider>
-  ) : (
-    content
   )
 }
